@@ -45,7 +45,7 @@ public class JwtService implements JwtServicePort {
         return createToken(claims, email, millis);
     }
 
-    private String createToken(Map<String, Object> claims, String email,Long duration) {
+    private String createToken(Map<String, Object> claims, String email, Long duration) {
 
         return Jwts.builder()
                 .setClaims(claims)
@@ -65,8 +65,21 @@ public class JwtService implements JwtServicePort {
         return extractClaim(token, Claims::getSubject);
     }
 
-    public Date extractExpiration(String token) {
-        return extractClaim(token, Claims::getExpiration);
+    @Override
+    public LocalDateTime extractExpiration(String token) {
+        Date date = extractClaim(token, Claims::getExpiration);
+        return LocalDateTime.ofInstant(date.toInstant(), ZoneId.systemDefault());
+    }
+
+    public String extractEmail(String token) {
+        if (token == null || token.trim().isEmpty()) {
+            throw new IllegalArgumentException("Token cannot be null or empty");
+        }
+        try {
+            return extractClaim(token, Claims::getSubject);
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Failed to extract email from token: " + e.getMessage(), e);
+        }
     }
 
     public <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {
@@ -83,7 +96,7 @@ public class JwtService implements JwtServicePort {
     }
 
     private Boolean isTokenExpired(String token) {
-        return extractExpiration(token).before(new Date());
+        return extractExpiration(token).isBefore(LocalDateTime.now());
     }
 
     public Boolean validateToken(String token, UserDetails userDetails) {
@@ -125,19 +138,25 @@ public class JwtService implements JwtServicePort {
         return validateToken(token, userDetails) && isAccessToken(token);
     }
 
-    /**
-     * Validates a refresh token
-     * Only accepts refresh tokens
-     */
-    public Boolean validateRefreshToken(String token) {
-        return !isTokenExpired(token) && isRefreshToken(token);
-    }
 
     @Override
     public UserLoginResponse getTokens(String email) {
         String token = getAccessToken(email);
         String refreshToken = getRefreshToken(email);
-        Date date = extractExpiration(refreshToken);
-        return new UserLoginResponse(token, refreshToken, LocalDateTime.ofInstant(date.toInstant(), ZoneId.systemDefault()));
+        LocalDateTime date = extractExpiration(token);
+        return new UserLoginResponse(token, refreshToken, date);
+    }
+
+    @Override
+    public boolean isValidRefreshToken(String token) {
+        return !isTokenExpired(token) && isRefreshToken(token);
+    }
+
+    @Override
+    public String getAccessTokenByRefreshToken(String token){
+        if(!isTokenExpired(token) && isRefreshToken(token)){
+            return getAccessToken(extractEmail(token));
+        }
+        return null;
     }
 }

@@ -64,7 +64,6 @@ public class UserManagementService implements UserManagementUseCase {
             throw new CommonException(Exceptions.USER_NOT_EXIST);
         }
         if (verifyPassword(password, passwordByEmail)) {
-            String previousToken = tokenManagementPort.getTokenByUserEmail(email);
             UserLoginResponse tokens = jwtPort.getTokens(email);
             tokenManagementPort.storeToken(email, tokens.refreshToken(),tokens.expiresAt());
             return tokens;

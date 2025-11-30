@@ -1,0 +1,24 @@
+-- Create sequence starting at 1,000,000
+CREATE SEQUENCE common_seq_gen
+    START WITH 1000000
+    INCREMENT BY 1
+    MINVALUE 1000000
+    NO MAXVALUE
+    CACHE 1;
+
+-- Create Users table
+CREATE TABLE users (
+    id BIGINT PRIMARY KEY DEFAULT nextval('common_seq_gen'),
+    username VARCHAR(255) NOT NULL UNIQUE,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    created_time TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
+ALTER TABLE users
+    ALTER COLUMN created_time SET DEFAULT CURRENT_TIMESTAMP;
+
+ALTER TABLE users
+    ALTER COLUMN updated_time SET DEFAULT CURRENT_TIMESTAMP;

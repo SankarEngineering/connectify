@@ -41,7 +41,7 @@ public class JwtService implements JwtServicePort {
     public String getRefreshToken(String email) { // Use email as username
         Map<String, Object> claims = new HashMap<>();
         claims.put(TOKEN_TYPE_CLAIM, REFRESH_TOKEN_TYPE);
-        long millis = TimeUnit.DAYS.toMillis(7);
+        long millis = TimeUnit.DAYS.toMillis(1);
         return createToken(claims, email, millis);
     }
 

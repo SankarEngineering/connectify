@@ -45,8 +45,8 @@ dependencies {
     runtimeOnly   "io.jsonwebtoken:jjwt-impl:${versions.jjwt}"
     runtimeOnly   "io.jsonwebtoken:jjwt-jackson:${versions.jjwt}"
 
-    // OpenAPI/Swagger
-    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.6.0'
+    // OpenAPI/Swagger - SpringDoc 3.x for Spring Boot 4
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.0'
 }
 
 tasks.named('test') {

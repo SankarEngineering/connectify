@@ -26,3 +26,10 @@ spring:
 auth:
   token:
     secret: rmacY0ePU/JBob35baQmwi8xRku0O3HpKYqrgAPpBdc=
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true

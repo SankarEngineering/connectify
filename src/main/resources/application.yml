@@ -23,3 +23,6 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
         format_sql: true
+auth:
+  token:
+    secret: rmacY0ePU/JBob35baQmwi8xRku0O3HpKYqrgAPpBdc=

@@ -54,12 +54,12 @@ export function Card({ children, style, variant = 'default' }: CardProps) {
         getCardStyles(),
         // Only apply default background if no custom background is provided
         !hasCustomBackground && {
-          backgroundColor: isDark ? '#1F2937' : '#FFFFFF',
+          backgroundColor: isDark ? '#18181b' : '#ffffff',
           shadowColor: isDark ? '#000' : '#000',
         },
         // Only apply default border if no custom border is provided
         !hasCustomBorder && {
-          borderColor: isDark ? '#374151' : '#E5E7EB',
+          borderColor: isDark ? '#27272a' : '#e4e4e7',
         },
         // Custom style will override everything
         style,

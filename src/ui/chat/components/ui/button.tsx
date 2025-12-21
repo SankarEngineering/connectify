@@ -28,20 +28,21 @@ export function Button({
   const isDark = colorScheme === 'dark';
 
   const getBackgroundColor = () => {
-    if (disabled) return isDark ? '#374151' : '#E5E7EB';
-    if (variant === 'destructive') return '#DC2626';
-    if (variant === 'secondary') return isDark ? '#374151' : '#F3F4F6';
+    if (disabled) return isDark ? '#27272a' : '#f4f4f5';
+    if (variant === 'destructive') return isDark ? '#ef4444' : '#ef4444';
+    if (variant === 'secondary') return isDark ? '#27272a' : '#f4f4f5';
     if (variant === 'outline') return 'transparent';
     if (variant === 'ghost') return 'transparent';
-    return '#1DB9A6';
+    return '#1DB9A6'; // Primary accent
   };
 
   const getTextColor = () => {
-    if (disabled) return isDark ? '#6B7280' : '#9CA3AF';
-    if (variant === 'secondary') return isDark ? '#F9FAFB' : '#111827';
+    if (disabled) return isDark ? '#71717a' : '#a1a1aa';
+    if (variant === 'destructive') return '#fafafa';
+    if (variant === 'secondary') return isDark ? '#fafafa' : '#09090b';
     if (variant === 'outline') return '#1DB9A6';
-    if (variant === 'ghost') return isDark ? '#E5E7EB' : '#374151';
-    return '#FFFFFF';
+    if (variant === 'ghost') return isDark ? '#fafafa' : '#09090b';
+    return '#09090b'; // Dark text on light accent
   };
 
   const getBorderColor = () => {

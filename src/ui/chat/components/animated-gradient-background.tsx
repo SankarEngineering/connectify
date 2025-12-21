@@ -55,11 +55,11 @@ export function AnimatedGradientBackground({ children }: AnimatedGradientBackgro
     { start: '#F5FBF9', end: '#EBF7F4' }, // Pale teal
   ];
 
-  // Dark mode: Slack-like dark background
+  // Dark mode: shadcn dark background
   const darkGradients = [
-    { start: '#1A1D21', end: '#1F2328' }, // Dark gray-blue
-    { start: '#1F2328', end: '#25282D' }, // Slightly lighter
-    { start: '#25282D', end: '#2A2E33' }, // Even lighter
+    { start: '#09090b', end: '#18181b' }, // shadcn dark
+    { start: '#18181b', end: '#27272a' }, // Slightly lighter
+    { start: '#27272a', end: '#18181b' }, // Even lighter
   ];
 
   const gradients = isDark ? darkGradients : lightGradients;

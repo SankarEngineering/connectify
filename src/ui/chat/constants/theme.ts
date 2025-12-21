@@ -5,38 +5,57 @@
 
 import { Platform } from 'react-native';
 
-// Slack-like color scheme with teal/cyan shades instead of purple
-const tintColorLight = '#1DB9A6'; // Teal accent
-const tintColorDark = '#1DB9A6';
+// shadcn/ui color scheme
+const accentColor = '#1DB9A6'; // Teal accent (keeping your brand color)
 
 export const Colors = {
   light: {
-    text: '#1D1C1D', // Slack's dark text
-    background: '#FFFFFF',
-    sidebar: '#3F0E40', // Dark sidebar (Slack uses purple, we use dark teal-ish)
-    sidebarText: '#FFFFFF',
-    sidebarHover: '#350D36',
-    tint: tintColorLight,
-    icon: '#616061',
-    tabIconDefault: '#616061',
-    tabIconSelected: tintColorLight,
-    border: '#E8E8E8',
-    inputBackground: '#F8F8F8',
-    cardBackground: '#FFFFFF',
+    // shadcn light mode colors
+    text: '#09090b',
+    background: '#ffffff',
+    sidebar: '#fafafa',
+    sidebarText: '#09090b',
+    sidebarHover: '#f4f4f5',
+    tint: accentColor,
+    icon: '#71717a',
+    tabIconDefault: '#71717a',
+    tabIconSelected: accentColor,
+    border: '#e4e4e7',
+    inputBackground: '#ffffff',
+    cardBackground: '#ffffff',
+    muted: '#f4f4f5',
+    mutedForeground: '#71717a',
+    primary: accentColor,
+    primaryForeground: '#ffffff',
+    secondary: '#f4f4f5',
+    secondaryForeground: '#09090b',
+    destructive: '#ef4444',
+    destructiveForeground: '#ffffff',
+    ring: accentColor,
   },
   dark: {
-    text: '#D1D2D3', // Slack's light text
-    background: '#1A1D21', // Dark background
-    sidebar: '#2D2D2D', // Dark sidebar
-    sidebarText: '#D1D2D3',
-    sidebarHover: '#3A3A3A',
-    tint: tintColorDark,
-    icon: '#9BA1A6',
-    tabIconDefault: '#9BA1A6',
-    tabIconSelected: tintColorDark,
-    border: '#3A3A3A',
-    inputBackground: '#2D2D2D',
-    cardBackground: '#25282D',
+    // shadcn dark mode colors
+    text: '#fafafa',
+    background: '#09090b',
+    sidebar: '#18181b',
+    sidebarText: '#fafafa',
+    sidebarHover: '#27272a',
+    tint: accentColor,
+    icon: '#a1a1aa',
+    tabIconDefault: '#a1a1aa',
+    tabIconSelected: accentColor,
+    border: '#27272a',
+    inputBackground: '#18181b',
+    cardBackground: '#18181b',
+    muted: '#27272a',
+    mutedForeground: '#a1a1aa',
+    primary: accentColor,
+    primaryForeground: '#09090b',
+    secondary: '#27272a',
+    secondaryForeground: '#fafafa',
+    destructive: '#ef4444',
+    destructiveForeground: '#fafafa',
+    ring: accentColor,
   },
 };
 

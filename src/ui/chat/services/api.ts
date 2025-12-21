@@ -1,6 +1,5 @@
+import { API_BASE_URL } from '@/config/api.config';
 import { storage } from './storage';
-
-const API_BASE_URL = 'http://localhost:9090';
 
 // Types based on OpenAPI spec
 export interface UserCreationRequest {
@@ -118,6 +117,9 @@ class ApiClient {
 
   constructor(baseUrl: string = API_BASE_URL) {
     this.baseUrl = baseUrl;
+    if (__DEV__) {
+      console.log(`[ApiClient] Initialized with base URL: ${this.baseUrl}`);
+    }
     this.initializeToken();
   }
 
@@ -147,17 +149,30 @@ class ApiClient {
       headers['Authorization'] = `Bearer ${this.authToken}`;
     }
 
-    const response = await fetch(url, {
-      ...options,
-      headers,
-    });
+    try {
+      const response = await fetch(url, {
+        ...options,
+        headers,
+      });
 
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({ message: response.statusText }));
-      throw new Error(error.message || `HTTP error! status: ${response.status}`);
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({ message: response.statusText }));
+        throw new Error(error.message || `HTTP error! status: ${response.status}`);
+      }
+
+      return response.json();
+    } catch (error: any) {
+      // Provide helpful error messages for connection issues
+      if (error.message?.includes('Network request failed') || error.message?.includes('Failed to fetch')) {
+        console.error(`[ApiClient] Connection failed to: ${url}`);
+        console.error(`[ApiClient] Make sure:`);
+        console.error(`  1. Backend server is running on ${this.baseUrl}`);
+        console.error(`  2. Mobile device and computer are on the same network`);
+        console.error(`  3. Backend is accessible from your network (not just localhost)`);
+        throw new Error(`Cannot connect to server at ${this.baseUrl}. Check your network connection and API configuration.`);
+      }
+      throw error;
     }
-
-    return response.json();
   }
 
   // User Management

@@ -10,6 +10,7 @@ import { apiClient, CreateOrgRequest, OrganizationType } from '@/services/api';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const ORGANIZATION_TYPES: OrganizationType[] = [
   'IT',
@@ -105,11 +106,12 @@ export default function OrganizationScreen() {
   };
 
   return (
-    <AnimatedGradientBackground>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        style={styles.container}
-      >
+    <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
+      <AnimatedGradientBackground>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          style={styles.container}
+        >
         <ResponsiveContainer maxWidth={440}>
           <ScrollView
             contentContainerStyle={styles.scrollContent}
@@ -176,40 +178,54 @@ export default function OrganizationScreen() {
         </ResponsiveContainer>
       </KeyboardAvoidingView>
     </AnimatedGradientBackground>
+    </SafeAreaView>
   );
 }
 
-const getStyles = (isDark: boolean) => {
+const getStyles = (isDark: boolean, deviceType: 'phone' | 'tablet') => {
+  const isTablet = deviceType === 'tablet';
+  const isWeb = Platform.OS === 'web';
+  // Reduce font sizes for web (web fonts render larger than native)
+  const webFontScale = isWeb ? 0.85 : 1;
+  const padding = isTablet ? 48 : 40;
+  const paddingTop = isTablet ? 100 : 80;
+  const titleFontSize = Math.round((isTablet ? 40 : 32) * webFontScale);
+  const titleLineHeight = Math.round((isTablet ? 48 : 40) * webFontScale);
+  const maxWidth = isTablet ? 600 : 440;
+
   const baseStyles = StyleSheet.create({
+    safeArea: {
+      flex: 1,
+    },
     container: {
       flex: 1,
     },
     scrollContent: {
-      padding: 40,
-      paddingTop: 80,
+      padding: padding,
+      paddingTop: paddingTop,
       justifyContent: 'center',
       minHeight: '100%',
     },
   title: {
-    marginBottom: 32,
+    marginBottom: isTablet ? 40 : 32,
     textAlign: 'left',
-    color: isDark ? '#F9FAFB' : '#111827',
+    color: isDark ? '#fafafa' : '#09090b',
     fontWeight: '600',
-    fontSize: 32,
-    lineHeight: 40,
+    fontSize: titleFontSize,
+    lineHeight: titleLineHeight,
     letterSpacing: -0.5,
   },
   card: {
-    backgroundColor: isDark ? '#1F2937' : '#FFFFFF',
+    backgroundColor: isDark ? '#18181b' : '#ffffff',
     shadowOpacity: 0.05,
     shadowRadius: 4,
     shadowOffset: { width: 0, height: 1 },
     elevation: 1,
     borderWidth: 1,
-    borderColor: isDark ? '#374151' : '#E5E7EB',
+    borderColor: isDark ? '#27272a' : '#e4e4e7',
   },
   typeLabel: {
-    fontSize: 13,
+    fontSize: Math.round(13 * webFontScale),
     fontWeight: '500',
     marginBottom: 10,
     marginTop: 8,
@@ -230,12 +246,12 @@ const getStyles = (isDark: boolean) => {
     borderRadius: 4,
   },
   typeButtonText: {
-    fontSize: 13,
+    fontSize: Math.round(13 * webFontScale),
     fontWeight: '600',
   },
     errorText: {
-      color: '#DC2626',
-      fontSize: 13,
+      color: '#ef4444',
+      fontSize: Math.round(13 * webFontScale),
       marginTop: 4,
       marginBottom: 8,
       fontWeight: '400',
@@ -244,9 +260,9 @@ const getStyles = (isDark: boolean) => {
 
   // Web-specific styles
   const webScrollContent = Platform.OS === 'web' ? {
-    padding: 24,
-    paddingTop: 40,
-    maxWidth: 440,
+    padding: isTablet ? 32 : 24,
+    paddingTop: isTablet ? 60 : 40,
+    maxWidth: maxWidth,
     width: '100%',
     alignSelf: 'center' as const,
   } : {};

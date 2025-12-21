@@ -21,7 +21,7 @@ public class TokenEntity extends BaseEntity {
     String token;
 
     @OneToOne(cascade = CascadeType.REMOVE)
-    @JoinColumn(nullable = false,name = "user_id",unique = true)
+    @JoinColumn(nullable = false, name = "user_id", unique = true)
     UserEntity user;
 
     @Column(nullable = false)

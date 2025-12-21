@@ -1,8 +1,13 @@
 package com.sankar.core.adapter.output.entity;
 
 import com.sankar.core.entity.BaseEntity;
-import jakarta.persistence.*;
-import lombok.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @AllArgsConstructor
@@ -18,10 +23,10 @@ public class UserEntity extends BaseEntity {
     @Column(nullable = false)
     String lastName;
 
-    @Column(unique = true,nullable = false)
+    @Column(unique = true, nullable = false)
     String email;
 
-    @Column( nullable = false)
+    @Column(nullable = false)
     boolean isActive;
 
     @Column(nullable = false)

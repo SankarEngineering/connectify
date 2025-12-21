@@ -1,6 +1,6 @@
 package com.sankar.core.config;
 
-import com.sankar.core.adapter.output.JwtService;
+import com.sankar.core.adapter.output.service.JwtService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

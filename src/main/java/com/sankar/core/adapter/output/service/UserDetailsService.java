@@ -1,25 +1,24 @@
-package com.sankar.core.adapter.output;
+package com.sankar.core.adapter.output.service;
 
 
 import com.sankar.core.adapter.output.entity.UserEntity;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 @Service
-public class UserDetailsServiceImpl implements UserDetailsService {
+public class UserDetailsService implements org.springframework.security.core.userdetails.UserDetailsService {
 
     @Autowired
-    UserManagementRepository userManagementRepository;
+    UserManagementRepositoryService userManagementRepositoryService;
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        UserEntity userByEmail = userManagementRepository.getUserByEmail(username);
+        UserEntity userByEmail = userManagementRepositoryService.getUserByEmail(username);
 
-        if(userByEmail==null){
+        if (userByEmail == null) {
             throw new UsernameNotFoundException(username);
         }
         return User.builder()
@@ -30,5 +29,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
                 .authorities("ROLE_USER")
                 .build();
     }
+
+
 }
 

@@ -8,11 +8,12 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDateTime;
 
 @Repository
-public interface JpaTokenRepository extends JpaRepository<TokenEntity,Long> {
+public interface JpaTokenRepository extends JpaRepository<TokenEntity, Long> {
 
 
     @Query("""
-            SELECT t FROM TokenEntity t WHERE t.user.email = :email and t.expiresAt > :now
+            SELECT t FROM TokenEntity t WHERE t.user.email = :email
             """)
-    TokenEntity getTokenByEmail(String email, LocalDateTime now);
+    TokenEntity getTokenByEmail(String email);
+
 }

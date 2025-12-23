@@ -42,8 +42,6 @@ public class SecurityConfig {
                         .requestMatchers("/api/user/signup").permitAll()
                         .requestMatchers("/api/user/login").permitAll()
                         .requestMatchers("/api/token/refresh").permitAll()
-                        .requestMatchers("/ws/**").permitAll()
-                        .requestMatchers("/ws/chat").permitAll()
                         .requestMatchers("/error").permitAll()
                         .requestMatchers("/actuator/health").permitAll()
                         // Swagger/OpenAPI endpoints

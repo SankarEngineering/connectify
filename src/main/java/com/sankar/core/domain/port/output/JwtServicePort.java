@@ -9,7 +9,11 @@ public interface JwtServicePort {
 
     UserLoginResponse getTokens(String email);
 
+    UserLoginResponse getTokens(String email, String organization);
+
     boolean isValidRefreshToken(String token);
 
     String getAccessTokenByRefreshToken(String token);
+
+    String extractOrganization(String token);
 }

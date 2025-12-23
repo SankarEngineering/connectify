@@ -1,18 +1,19 @@
 package com.sankar.core.domain.service;
 
+import com.sankar.core.adapter.output.entity.OrganizationEntity;
+import com.sankar.core.adapter.output.entity.OrganizationUserEntity;
+import com.sankar.core.adapter.output.entity.UserEntity;
+import com.sankar.core.adapter.util.SecurityUtil;
+import com.sankar.core.adapter.util.UserUtil;
 import com.sankar.core.domain.dto.request.UserCreationRequest;
 import com.sankar.core.domain.dto.request.UserLoginRequest;
 import com.sankar.core.domain.dto.response.UserCreationResponse;
+import com.sankar.core.domain.dto.response.UserInfoResponse;
 import com.sankar.core.domain.dto.response.UserLoginResponse;
 import com.sankar.core.domain.exception.CommonException;
-import com.sankar.core.domain.exception.Exceptions;
+import com.sankar.core.domain.exception.ErrorCode;
 import com.sankar.core.domain.port.input.UserManagementUseCase;
-import com.sankar.core.domain.port.output.EmailPort;
-import com.sankar.core.domain.port.output.JwtServicePort;
-import com.sankar.core.domain.port.output.TokenManagementPort;
-import com.sankar.core.domain.port.output.UserManagementPort;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
+import com.sankar.core.domain.port.output.*;
 
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
@@ -21,11 +22,11 @@ import java.security.SecureRandom;
 import java.security.spec.InvalidKeySpecException;
 import java.util.Arrays;
 import java.util.Base64;
+import java.util.logging.Logger;
 
-@Service
-@Slf4j
 public class UserManagementService implements UserManagementUseCase {
 
+    private static final Logger logger = Logger.getLogger(UserManagementService.class.getName());
     public static final String SHA_256 = "PBKDF2WithHmacSHA256";
     private final UserManagementPort managementPort;
     private final EmailPort emailPort;
@@ -45,7 +46,7 @@ public class UserManagementService implements UserManagementUseCase {
         String email = userCreationRequest.getEmail();
         boolean isEmailExist = managementPort.isEmailExist(email);
         if (isEmailExist) {
-            throw new CommonException(Exceptions.USER_ALREADY_EXISTS);
+            throw new CommonException(ErrorCode.USER_ALREADY_EXISTS);
         }
         String password = hashPassword(userCreationRequest.getPassword());
         userCreationRequest.setPassword(password);
@@ -61,15 +62,28 @@ public class UserManagementService implements UserManagementUseCase {
         String passwordByEmail = managementPort.getPasswordByEmail(email);
 
         if (passwordByEmail == null) {
-            throw new CommonException(Exceptions.USER_NOT_EXIST);
+            throw new CommonException(ErrorCode.USER_NOT_EXIST);
         }
         if (verifyPassword(password, passwordByEmail)) {
             UserLoginResponse tokens = jwtPort.getTokens(email);
-            tokenManagementPort.storeToken(email, tokens.refreshToken(),tokens.expiresAt());
+            tokenManagementPort.storeToken(email, tokens.refreshToken(), tokens.expiresAt());
             return tokens;
         } else {
-            throw new CommonException(Exceptions.WRONG_EMAIL_PASSWORD);
+            throw new CommonException(ErrorCode.WRONG_EMAIL_PASSWORD);
         }
+    }
+
+    @Override
+    public UserInfoResponse getUserInfo() {
+        OrganizationUserEntity currentOrganization = SecurityUtil.getCurrentOrganizationUser();
+        UserCreationResponse userEntity = UserUtil.toUserEntity(currentOrganization.getUser());
+        UserInfoResponse userInfoResponse=new UserInfoResponse();
+        userInfoResponse.setUser(userEntity);
+        userInfoResponse.setOrgId(currentOrganization.getId());
+        userInfoResponse.setOrgName(currentOrganization.getOrganization().getName());
+        userInfoResponse.setOrgType(currentOrganization.getOrganization().getType());
+        userInfoResponse.setRole(currentOrganization.getRole());
+        return userInfoResponse;
     }
 
 
@@ -88,7 +102,7 @@ public class UserManagementService implements UserManagementUseCase {
             SecretKeyFactory skf = SecretKeyFactory.getInstance(SHA_256);
             testHash = skf.generateSecret(spec).getEncoded();
         } catch (NoSuchAlgorithmException | InvalidKeySpecException e) {
-            log.error("Error while verifying password ", e);
+            logger.severe("Error while verifying password: " + e.getMessage());
             return false;
         }
         return Arrays.equals(hash, testHash);

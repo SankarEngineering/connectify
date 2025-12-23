@@ -1,0 +1,4928 @@
+<?xml version='1.0' encoding='ISO-8859-1'?>
+<data-dictionary name="adsm">
+	<description>
+		
+		Workflow related tables
+		
+	</description>
+	<table name="ADSMACCDetails">
+	        <description>
+	            
+	                Store access certification campaign
+	            
+	        </description>
+	            <columns>
+	                <column name="CAMPAIGN_ID">
+	                    <description>A unique id for each campaign.</description>
+	                    <data-type>BIGINT</data-type>
+	                    <nullable>false</nullable>
+	                    <unique>true</unique>
+	                    <uniquevalue-generation>
+	                        <generator-name>ADSMACCDetails.CAMPAIGN_ID</generator-name>
+	                    </uniquevalue-generation>
+	                </column>
+	                <column name="SCHEDULE_ID">
+	                    <description>Mapped with sheduler ID</description>
+	                    <data-type>BIGINT</data-type>
+	                    <nullable>false</nullable>
+	                    <unique>true</unique>
+	                </column>
+	                <column name="CAMPAIGN_NAME">
+	                    <data-type>CHAR</data-type>
+	                    <max-size>150</max-size>
+	                    <nullable>false</nullable>
+	                    <unique>true</unique>
+	                </column>
+	                <column name="DESCRIPTION">
+	                    <data-type>CHAR</data-type>
+	                    <max-size>1000</max-size>
+	                    <nullable>true</nullable>
+	                    <unique>false</unique>
+	                </column>
+	                <column name="DOMAIN_NAME">
+	                    <data-type>CHAR</data-type>
+	                    <max-size>250</max-size>
+	                    <nullable>false</nullable>
+	                    <unique>false</unique>
+	                </column>
+	                <column name="PRIORITY">
+	                    <data-type>INTEGER</data-type>
+	                    <nullable>false</nullable>
+	                    <unique>false</unique>
+	                </column>
+	                <column name="CREATED_BY">
+	                    <data-type>BIGINT</data-type>
+	                    <nullable>false</nullable>
+	                    <unique>false</unique>
+	                </column>
+	                <column name="MODIFIED_TIME">
+	                    <data-type>BIGINT</data-type>
+	                    <nullable>false</nullable>
+	                    <unique>false</unique>
+	                </column>
+	                <column name="OBJ_SELECTION_TYPE">
+	                    <data-type>INTEGER</data-type>
+	                    <nullable>false</nullable>
+	                    <unique>false</unique>
+	                </column>
+	                <column name="OBJECT_TYPE">
+	                    <data-type>INTEGER</data-type>
+	                    <nullable>false</nullable>
+	                    <unique>false</unique>
+	                </column>
+	                <column name="CERTIFIER_TYPE">
+	                    <data-type>INTEGER</data-type>
+	                    <nullable>false</nullable>
+	                    <unique>false</unique>
+	                </column>
+	                <column name="CERTIFICATION_RULE">
+	                    <data-type>BIGINT</data-type>
+	                    <nullable>true</nullable>
+	                    <unique>false</unique>
+	                </column>
+	                <column name="START_DATE">
+	                    <data-type>BIGINT</data-type>
+	                    <nullable>false</nullable>
+	                    <unique>false</unique>
+	                </column>
+	                <column name="END_DATE">
+	                    <data-type>BIGINT</data-type>
+	                    <nullable>false</nullable>
+	                    <unique>false</unique>
+	                </column>
+	                <column name="TIME_SUMMARY">
+	                    <data-type>CHAR</data-type>
+	                    <max-size>1000</max-size>
+	                    <nullable>true</nullable>
+	                    <unique>false</unique>
+	                </column>
+	                <column name="CUSTOM_SCHEDULER">
+	                    <data-type>BOOLEAN</data-type>
+	                    <nullable>true</nullable>
+	                    <unique>false</unique>
+	                </column>
+	                <column name="EXPIRATION">
+	                    <data-type>CHAR</data-type>
+	                    <max-size>250</max-size>
+	                    <nullable>false</nullable>
+	                    <unique>false</unique>
+	                </column>
+	                <column name="SLA_ID">
+	                    <description>Mapped with sla ID</description>
+	                    <data-type>BIGINT</data-type>
+	                    <default-value>0</default-value>
+	                    <nullable>false</nullable>
+	                </column>
+	                <column name="CLOSING_ACTION">
+	                    <data-type>INTEGER</data-type>
+	                    <nullable>false</nullable>
+	                    <unique>false</unique>
+	                </column>
+	                <column name="COMMENTS_ON_CERTIFY">
+	                    <data-type>BOOLEAN</data-type>
+	                    <nullable>false</nullable>
+	                    <unique>false</unique>
+	                </column>
+	                <column name="COMMENTS_ON_REVOKE">
+	                    <data-type>BOOLEAN</data-type>
+	                    <nullable>false</nullable>
+	                    <unique>false</unique>
+	                </column>
+	                <column name="ALLOW_REASSIGNMENT">
+	                    <data-type>BOOLEAN</data-type>
+	                    <nullable>false</nullable>
+	                    <unique>false</unique>
+	                </column>
+	                <column name="PREVENT_SELF_CERTIFICATION">
+	                    <data-type>BOOLEAN</data-type>
+	                    <nullable>false</nullable>
+	                    <unique>false</unique>
+	                </column>
+	                <column name="ALLOW_BULK_CERTIFICATION">
+	                    <data-type>BOOLEAN</data-type>
+	                    <nullable>false</nullable>
+	                    <unique>false</unique>
+	                </column>
+	                <column name="M365_ACCOUNT">
+	                    <data-type>CHAR</data-type>
+	                    <max-size>250</max-size>
+	
+	                    <unique>false</unique>
+	                </column>
+	            </columns>
+	            <primary-key name="ADSMACCDetails_PK">
+	                <primary-key-column>CAMPAIGN_ID</primary-key-column>
+	            </primary-key>
+	            <foreign-keys>
+	                <foreign-key reference-table-name="Schedule" name="ADSMACCDetails_FK" isbidirectional="true">
+	                    <fk-columns>
+	                        <fk-column>
+	                            <fk-local-column>SCHEDULE_ID</fk-local-column>
+	                            <fk-reference-column>SCHEDULE_ID</fk-reference-column>
+	                        </fk-column>
+	                    </fk-columns>
+	                    <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+	                </foreign-key>
+	        </foreign-keys>
+	    </table>
+	<table name="ADSMAutoRequests">
+		<description>
+			
+	 This is the master table for automation request . This will be created by the ScheduledAutomation. So need to maintain the scheduled automation info like Automation Name, Desc, Domain, Category...While deleting the Automation we will delete the yet to executed automation request by default.
+		If cx want to delete the executed automated request, then we delete remaining things also. So no need to maintain foreign key mapping with automation_id.
+			
+		</description>
+		<columns>
+			<column name="AUTO_RAISED_ID">
+				<description>unique id</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+				<uniquevalue-generation>
+					<generator-name>ADSMAutoRequests.AUTO_RAISED_ID</generator-name>
+				</uniquevalue-generation>
+			</column>
+			<column name="AUTOMATION_ID">
+				<description>AutomationId mapping with ADSMAutomation</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="DOMAIN_NAME">
+				<description>Domain Name.</description>
+				<data-type>CHAR</data-type>
+				<max-size>250</max-size>
+			</column>
+			<column name="OBJECT_TYPE">
+				<description>will be the Top category for the Request workflow(user modification,computer modification...), Automation(User automation, computer automation....), AD Workflow..... - so no need of the foreign key</description>
+				<data-type>INTEGER</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="AUTOMATION_NAME">
+				<description />
+				<data-type>CHAR</data-type>
+				<max-size>250</max-size>
+			</column>
+			<column name="AUTOMATION_DESC">
+				<description />
+				<data-type>CHAR</data-type>
+				<max-size>1000</max-size>
+			</column>
+			<column name="IS_POLICYBASED_AUTOMATION">
+				<description />
+				<data-type>BOOLEAN</data-type>
+				<default-value>false</default-value>
+				<nullable>false</nullable>
+			</column>
+			<column name="START_TIME">
+				<description>Start time of this automation.</description>
+				<data-type>BIGINT</data-type>
+				<max-size>250</max-size>
+			</column>
+			<column name="END_TIME">
+				<description>Finish time of this automation.</description>
+				<data-type>BIGINT</data-type>
+				<max-size>250</max-size>
+			</column>
+			<column name="STATUS_MESSAGE">
+				<description>Consolidated status message of this automation.</description>
+				<data-type>CHAR</data-type>
+				<max-size>250</max-size>
+			</column>
+		</columns>
+		<primary-key name="ADSMAutoRequests_PK">
+			<primary-key-column>AUTO_RAISED_ID</primary-key-column>
+		</primary-key>
+	</table>
+	<table name="ADSMRequesterRole">
+		<description>
+			<![CDATA[
+				Contains ADMP Role Details
+			]]>
+		</description>
+		<columns>
+			<column name="REQUESTER_ROLE_ID">
+				<description>A Unique Description for Requester Each Role</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+				<uniquevalue-generation>
+					<generator-name>ADSMRequesterRole.REQUESTER_ROLE_ID</generator-name>
+				</uniquevalue-generation>
+			</column>
+			<column name="REQUESTER_ROLE_NAME">
+				<description>Name for Role</description>
+				<data-type>CHAR</data-type>
+				<max-size>100</max-size>
+				<nullable>false</nullable>
+				<unique>true</unique>
+			</column>
+			<column name="REQUESTER_ROLE_DESCRIPTION">
+				<description>Description for Role</description>
+				<data-type>CHAR</data-type>
+				<max-size>250</max-size>
+				<nullable>true</nullable>
+			</column>
+			<column name="CREATION_TIME">
+				<description>Template Creation Time.</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+				<unique>false</unique>
+			</column>
+			<column name="MODIFIED_TIME">
+				<description>Template Modification Time.</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+				<unique>false</unique>
+			</column>
+		</columns>
+		<primary-key name="ADSMRequesterRole_PK">
+			<primary-key-column>REQUESTER_ROLE_ID</primary-key-column>
+		</primary-key>
+	</table>
+    <table name="ADSMRequesters">
+		<description>
+			
+		List Of Requsters
+			
+		</description>
+		<columns>
+			<column name="REQUESTER_ID">
+                <description>Login id of requester</description>
+				<data-type>BIGINT</data-type>
+			</column>
+			<column name="REQUESTER_STATUS">
+				<description>Status of User</description>
+				<data-type>CHAR</data-type>
+				<max-size>20</max-size>
+				<default-value>ACTIVE</default-value>
+				<nullable>false</nullable>
+				<allowed-values>
+					<value>ACTIVE</value>
+					<value>DISABLED</value>
+					<value>FORCEDOUT</value>
+				</allowed-values>
+			</column>
+			<column name="IS_MIGRATED">
+				<description>Status of User</description>
+				<data-type>CHAR</data-type>
+				<max-size>20</max-size>
+				<default-value>TRUE</default-value>
+				<nullable>false</nullable>
+				<allowed-values>
+					<value>TRUE</value>
+					<value>FALSE</value>
+				</allowed-values>
+			</column>
+		</columns>
+		<primary-key name="ADSMRequesters_PK">
+			<primary-key-column>REQUESTER_ID</primary-key-column>
+		</primary-key>
+		<foreign-keys>
+			<foreign-key name="ADSMRequesters_FK" reference-table-name="AaaLogin" isbidirectional="false">
+				<fk-columns>
+					<fk-column>
+						<fk-local-column>REQUESTER_ID</fk-local-column>
+						<fk-reference-column>LOGIN_ID</fk-reference-column>
+					</fk-column>
+				</fk-columns>
+				<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+			</foreign-key>
+		</foreign-keys>
+	</table>
+	<table name="ADSMRequests">
+		<description>
+			
+		Request Details. Request master table
+			
+		</description>
+		<columns>
+			<column name="REQUEST_ID">
+				<description>A unique id for each Request.</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+				<unique>false</unique>
+				<uniquevalue-generation>
+					<generator-name>ADSMRequests.REQUEST_ID</generator-name>
+				</uniquevalue-generation>
+			</column>
+			<column name="REQUESTER">
+				<description>Requester. Who created that request, if it is Robo mode then scheduledId will be the value.</description>
+				<data-type>BIGINT</data-type>
+				<nullable>true</nullable>
+				<unique>false</unique>
+			</column>
+			<column name="CREATION_TIME">
+				<description>Creation Time.</description>
+				<data-type>BIGINT</data-type>
+				<nullable>true</nullable>
+				<unique>false</unique>
+			</column>
+			<column name="MODIFIED_TIME">
+				<description>Last Modified Time.</description>
+				<data-type>BIGINT</data-type>
+				<nullable>true</nullable>
+				<unique>false</unique>
+			</column>
+			<column name="COMPLETED_TIME">
+				<description>Completed Time.</description>
+				<data-type>BIGINT</data-type>
+				<nullable>true</nullable>
+				<unique>false</unique>
+			</column>
+			<column name="STATUS">
+				<description>STATUS of Requests</description>
+				<data-type>INTEGER</data-type>
+				<default-value>1</default-value>
+				<nullable>false</nullable>
+				<unique>false</unique>
+			</column>
+			<column name="WORKFLOW_STATUS">
+				<description>WorkFlow Status of Requests</description>
+				<data-type>INTEGER</data-type>
+				<default-value>1</default-value>
+				<nullable>false</nullable>
+				<unique>false</unique>
+			</column>
+			<column name="NEXT_WORKFLOW_STATUS">
+				<description>Next WorkFlow Status of Requests</description>
+				<data-type>INTEGER</data-type>
+				<unique>false</unique>
+			</column>
+			<column name="PRIORITY">
+				<description>Priority of Requests</description>
+				<data-type>INTEGER</data-type>
+				<default-value>1</default-value>
+				<nullable>false</nullable>
+				<unique>false</unique>
+			</column>
+			<column name="LEVEL">
+				<description>Priority of Requests</description>
+				<data-type>INTEGER</data-type>
+				<default-value>1</default-value>
+				<nullable>false</nullable>
+				<unique>false</unique>
+			</column>
+			<column name="DUE_DATE">
+				<description>Due Date.</description>
+				<data-type>BIGINT</data-type>
+				<nullable>true</nullable>
+				<unique>false</unique>
+			</column>
+			<column name="ASSIGNED_TO">
+				<description>Assigned Technicians LOGIN_ID</description>
+				<data-type>BIGINT</data-type>
+				<default-value>0</default-value>
+				<nullable>true</nullable>
+				<unique>false</unique>
+			</column>
+			<column name="RULE_ID">
+				<description>WORKFLOW RULE ID</description>
+				<data-type>BIGINT</data-type>
+				<unique>false</unique>
+			</column>
+			<column name="WORKFLOW_PROCESS_COUNT">
+				<description>Number of process count done for this workflow staut</description>
+				<data-type>BIGINT</data-type>
+				<default-value>0</default-value>
+			</column>
+			<column name="REQUEST_MODE">
+				<description>MODE of Request. O - for workflow mode, 1 - for robo mode</description>
+				<data-type>BIGINT</data-type>
+				<default-value>0</default-value>
+				<nullable>true</nullable>
+				<unique>false</unique>
+			</column>
+			<column name="IS_POLICYBASED_REQUEST">
+				<description />
+				<data-type>BOOLEAN</data-type>
+				<default-value>false</default-value>
+				<nullable>false</nullable>
+			</column>
+			<column name="IS_REQ_MONITOR_FOLLOWED">
+				<description>If this is TRUE then it will get all the request details info , deleted guid info, what are all the task came from policy and its input details will get from new table. other wise we will get it from previous design. Whenever insert value in this table for this column need to push this value as TRUE.  ( default value is FALSE is to avoid writng the code for service pack, since it will automatically push this value as FALSE)</description>
+				<data-type>BOOLEAN</data-type>
+				<default-value>FALSE</default-value>
+				<nullable>false</nullable>
+			</column>
+			<column name="IS_CVC_REQUEST">
+				<description />
+				<data-type>BOOLEAN</data-type>
+				<default-value>false</default-value>
+				<nullable>false</nullable>
+			</column>
+			<column name="WF_EXECUTION_TIME">
+				<description>Request Execution Time.</description>
+				<data-type>CHAR</data-type>
+				<max-size>1025</max-size>
+				<nullable>true</nullable>
+				<unique>false</unique>
+			</column>
+	            <column name="EXPIRY_TIME">
+	                <description>Request Expire Time.</description>
+	                <data-type>BIGINT</data-type>
+	                <nullable>true</nullable>
+	                <unique>false</unique>
+	            </column>
+		</columns>
+		<primary-key name="ADSMRequests_PK">
+			<primary-key-column>REQUEST_ID</primary-key-column>
+		</primary-key>
+	</table>
+	<table name="ADSMSchMgmtReportsMapping">
+		<description>
+			
+		Scheduling Reports Mapping
+			
+		</description>
+		<columns>
+			<column name="SCHEDULER_VALUES_MAPPING">
+				<description>UNIQUE_ID</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+				<uniquevalue-generation>
+					<generator-name>ADSMSchMgmtReportsMapping.UNIQUE_ID</generator-name>
+				</uniquevalue-generation>
+			</column>
+			<column name="REPORT_ID">
+				<description>id for User Details List</description>
+				<data-type>INTEGER</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="SCHEDULE_ID">
+				<description>MemberOf field of the User.</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+			</column>
+		</columns>
+		<primary-key name="ADSMSchMgmtReportsMapping_PK">
+			<primary-key-column>SCHEDULER_VALUES_MAPPING</primary-key-column>
+			
+		</primary-key>
+		<foreign-keys>
+			<foreign-key reference-table-name="Schedule" name="ADSMSchMgmtReportsMapping_FK">
+				<fk-columns>
+					<fk-column>
+						<fk-local-column>SCHEDULE_ID</fk-local-column>
+						<fk-reference-column>SCHEDULE_ID</fk-reference-column>
+					</fk-column>
+				</fk-columns>
+				<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+			</foreign-key>
+		</foreign-keys>
+	</table>
+	<table name="ADSMViewColumnWorkFlows">
+		<description>
+			
+		Contains the View Columns for all kinds of Request Details view
+			
+		</description>
+		<columns>
+			<column name="WF_VIEW_ID">
+				<description>View Column for RequestView ID of the Types Table</description>
+				<data-type>BIGINT</data-type>
+				<uniquevalue-generation>
+					<generator-name>ADSMViewColumnWorkFlows.WF_VIEW_ID</generator-name>
+				</uniquevalue-generation>
+			</column>
+			<column name="LOGIN_ID">
+				<description>Unique identifier</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="WF_ATTRIB_ID">
+				<description>Attribute ID of the ADSMAttributeTypes Table</description>
+				<data-type>INTEGER</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="PRIORITY">
+				<description>Priority Sequencing for View column request and workflow details Table</description>
+				<data-type>INTEGER</data-type>
+				<nullable>true</nullable>
+			</column>
+		</columns>
+		<primary-key name="ADSMViewColumnWF_PK">
+			<primary-key-column>WF_VIEW_ID</primary-key-column>
+		</primary-key>
+		<foreign-keys>
+			<foreign-key name="ADSMViewColumnWF_FK1" reference-table-name="AaaLogin" isbidirectional="false">
+				<fk-columns>
+					<fk-column>
+						<fk-local-column>LOGIN_ID</fk-local-column>
+						<fk-reference-column>LOGIN_ID</fk-reference-column>
+					</fk-column>
+				</fk-columns>
+				<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+			</foreign-key>
+		</foreign-keys>
+	</table>
+	<table name="ADSMViewRequestAttributes">
+		<description>
+			
+		Displaying default attributes for viewing the particular requests
+			
+		</description>
+		<columns>
+            <column name="UNIQUE_ID">
+                <description>Unique Identifier for each row</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <uniquevalue-generation>
+                    <generator-name>ADSMViewRequestAttributes.UNIQUE_ID</generator-name>
+                </uniquevalue-generation>
+            </column>
+			<column name="SUB_CATEGORY">
+				<description>Category id of the request</description>
+				<data-type>INTEGER</data-type>
+				<nullable>false</nullable>
+				<unique>false</unique>
+			</column>
+			<column name="ATTRIB_ID">
+				<description>Id for the attributes</description>
+				<data-type>INTEGER</data-type>
+				<nullable>false</nullable>
+			</column>
+		</columns>
+		<primary-key name="ViewRequestAttributes_PK">
+			<primary-key-column>UNIQUE_ID</primary-key-column>
+		</primary-key>
+		<foreign-keys>
+			<foreign-key reference-table-name="ADSMAttributeDetails" name="ADSMViewRequestAttributes_FK2">
+				<fk-columns>
+					<fk-column>
+						<fk-local-column>ATTRIB_ID</fk-local-column>
+						<fk-reference-column>ATTRIB_ID</fk-reference-column>
+					</fk-column>
+				</fk-columns>
+				<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+			</foreign-key>
+		</foreign-keys>
+	</table>
+    <table name="ADSMWFTechnicians">
+        <description>
+            
+				List Of Board Members
+			
+        </description>
+        <columns>
+            <column name="LOGIN_ID">
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="STATUS">
+                <description>Status of User</description>
+                <data-type>CHAR</data-type>
+                <max-size>20</max-size>
+                <default-value>ACTIVE</default-value>
+                <nullable>false</nullable>
+                <allowed-values>
+                    <value>ACTIVE</value>
+                    <value>DISABLED</value>
+                    <value>FORCEDOUT</value>
+                </allowed-values>
+            </column>
+        </columns>
+        <primary-key name="ADSMWFTechnicians_PK">
+            <primary-key-column>LOGIN_ID</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <foreign-key name="ADSMWFTechnicians_FK1" reference-table-name="AaaLogin" isbidirectional="false">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>LOGIN_ID</fk-local-column>
+                        <fk-reference-column>LOGIN_ID</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+	<table name="ADSMWorkFlowOrderDetails">
+		<description>
+			
+		ADSM workflow Order Details
+			
+		</description>
+		<columns>
+			<column name="WORKFLOW_ID">
+				<description>Unique Id for the Workflow</description>
+				<data-type>INTEGER</data-type>
+				<nullable>false</nullable>
+				<unique>false</unique>
+			</column>
+			<column name="WF_ELEMENT_ID">
+				<description>Unique Id for the Workflow of an element</description>
+				<data-type>INTEGER</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="PROCESS_ORDER">
+				<description>Order Workflow of an element</description>
+				<data-type>INTEGER</data-type>
+				<nullable>false</nullable>
+			</column>
+		</columns>
+		<primary-key name="ADSMWorkFlowOrderDetails_PK">
+			<primary-key-column>WORKFLOW_ID</primary-key-column>
+			<primary-key-column>WF_ELEMENT_ID</primary-key-column>
+		</primary-key>
+		<foreign-keys>
+			<foreign-key reference-table-name="ADSMWorkFlowDetails" name="ADSMWorkFlowOrderDetails_FK1">
+				<fk-columns>
+					<fk-column>
+						<fk-local-column>WORKFLOW_ID</fk-local-column>
+						<fk-reference-column>WORKFLOW_ID</fk-reference-column>
+					</fk-column>
+				</fk-columns>
+				<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+			</foreign-key>
+		</foreign-keys>
+	</table>
+	<table name="ADSMWorkflowRule">
+		<description>
+			 workflow rules with condition 
+		</description>
+		<columns>
+			<column name="RULE_ID">
+				<description>ID for Particular Rule</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+				<unique>true</unique>
+				<uniquevalue-generation>
+					<generator-name>ADSMWorkflowRule.Rule_ID</generator-name>
+				</uniquevalue-generation>
+			</column>
+			<column name="RULE_NAME">
+				<description>Rule name for the action</description>
+				<data-type>CHAR</data-type>
+				<max-size>300</max-size>
+				<nullable>false</nullable>
+				<unique>false</unique>
+			</column>
+			<column name="RULE_DESC">
+				<description>WorkFlow Description</description>
+				<data-type>CHAR</data-type>
+				<max-size>1025</max-size>
+				<nullable>false</nullable>
+				<unique>false</unique>
+			</column>
+			<column name="RULE_STATUS">
+				<description>Rule is selected or not</description>
+				<data-type>CHAR</data-type>
+				<default-value>ENABLED</default-value>
+				<nullable>false</nullable>
+				<unique>false</unique>
+			</column>
+			<column name="PRIORITY">
+				<description>Order of execution of rule criteria</description>
+				<data-type>INTEGER</data-type>
+				<nullable>true</nullable>
+				<unique>false</unique>
+			</column>
+			<column name="CREATED_TIME">
+				<description>Created Time of the workflow rule</description>
+				<data-type>BIGINT</data-type>
+				<default-value>0</default-value>
+				<nullable>true</nullable>
+			</column>
+			<column name="MODIFIED_TIME">
+				<description>Modified time of the workflow rule</description>
+				<data-type>BIGINT</data-type>
+				<default-value>0</default-value>
+				<nullable>true</nullable>
+			</column>
+			<column name="RULE_TYPE_ID">
+	                <description>WF Rule id or ACC Rule id</description>
+	                <data-type>INTEGER</data-type>
+	                <default-value>1</default-value>
+	                <nullable>false</nullable>
+	                <unique>false</unique>
+	                <allowed-values>
+	                    <value>1</value>
+	                    
+	                    <value>2</value>
+	                    
+	                </allowed-values>
+	            </column>
+		</columns>
+		<primary-key name="ADSMWORKFLOWRULE_PK">
+			<primary-key-column>RULE_ID</primary-key-column>
+		</primary-key>
+	</table>
+	<table name="PolicyBasedWFT">
+	        <description>
+	            Base table for ADMP WorkFlow technician group.
+	        </description>
+	        <columns>
+	            <column name="POLICY_ID">
+	                <description>group Id</description>
+	                <data-type>BIGINT</data-type>
+	                <nullable>false</nullable>
+	                <unique>false</unique>
+	                <uniquevalue-generation>
+	                    <generator-name>PolicyBasedWFT.POLICY_ID</generator-name>
+	                </uniquevalue-generation>
+	            </column>
+	            <column name="OBJECT_GUID">
+	                <description>Object Guid</description>
+	                <data-type>CHAR</data-type>
+	                <max-size>50</max-size>
+	                <nullable>false</nullable>
+	                <unique>false</unique>
+	            </column>
+	            <column name="OBJECT_CLASS">
+	                <description>Object Class</description>
+	                <data-type>CHAR</data-type>
+	                <max-size>100</max-size>
+	                <nullable>false</nullable>
+	                <unique>false</unique>
+	            </column>
+	            <column name="DOMAIN_NAME">
+	                <description>Domain Name.</description>
+	                <data-type>CHAR</data-type>
+	                <max-size>250</max-size>
+	                <nullable>false</nullable>
+	            </column>
+	            <column name="DESCRIPTION">
+	                <description>Description message about group</description>
+	                <data-type>CHAR</data-type>
+	                <max-size>1025</max-size>
+	            </column>
+	            <column name="STATUS">
+	                <description>Status of group</description>
+	                <data-type>CHAR</data-type>
+	                <max-size>20</max-size>
+	                <default-value>ACTIVE</default-value>
+	                <nullable>false</nullable>
+	                <allowed-values>
+	                    <value>ACTIVE</value>
+	                    <value>DEACTIVATED</value>
+	                    <value>FORCEDOUT</value>
+	                </allowed-values>
+	            </column>
+	            <column name="HDT_GROUP_ID">
+	                <description>Reference to the HDTGroupbased Table</description>
+	                <data-type>BIGINT</data-type>
+	                <nullable>true</nullable>
+	            </column>
+	        </columns>
+	        <primary-key name="PolicyBasedWFT_PK">
+	            <primary-key-column>POLICY_ID</primary-key-column>
+	        </primary-key>
+	    </table>
+	<table name="WFRuleTrigger">
+		<description>
+			
+			WFRule Menu
+			
+		</description>
+		<columns>
+			<column name="RULE_TRIGGER_ID">
+				<description>ID for Particular action</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+				<unique>true</unique>
+				<uniquevalue-generation>
+					<generator-name>WFRuleTrigger.RULE_TRIGGER_ID</generator-name>
+				</uniquevalue-generation>
+			</column>
+			<column name="TRIGGER_NAME">
+				<description>TRIGGER name for the action</description>
+				<data-type>CHAR</data-type>
+				<max-size>300</max-size>
+				<nullable>false</nullable>
+				<unique>false</unique>
+			</column>
+			<column name="TRIGGER_DISPLAY_NAME">
+				<description>TRIGGER name for the action</description>
+				<data-type>CHAR</data-type>
+				<max-size>300</max-size>
+				<nullable>false</nullable>
+				<unique>false</unique>
+			</column>
+		</columns>
+		<primary-key name="UNIQUE_RULE_TRIGGER_ID_PK">
+			<primary-key-column>RULE_TRIGGER_ID</primary-key-column>
+		</primary-key>
+	</table>
+	<table name="WFSLAConditionFields">
+		<description>
+				It contains all the condition fields for the SLA	
+		</description>
+		<columns>
+			<column name="FIELD_ID">
+				<description>Unique ID for SLA condition fields</description>
+				<data-type>BIGINT</data-type>
+			</column>
+			<column name="DEFAULT_COMPONENT_ID">
+				<description>Default Component ID</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="FIELD_NAME">
+				<description>Field name</description>
+				<data-type>CHAR</data-type>
+				<max-size>100</max-size>
+				<nullable>false</nullable>
+			</column>
+			<column name="PROPERTY_NAME">
+				<description>It can be used in creation page</description>
+				<data-type>CHAR</data-type>
+				<max-size>100</max-size>
+			</column>
+			<column name="FIELD_GROUP">
+				<description>Field group</description>
+				<data-type>CHAR</data-type>
+				<max-size>100</max-size>
+				<nullable>false</nullable>
+			</column>
+		</columns>
+		<primary-key name="WFSLAConditionFields_PK">
+			<primary-key-column>FIELD_ID</primary-key-column>
+		</primary-key>
+	</table>
+    <table name="ADSMReqMonitor">
+		<description>
+			
+		Each workflow request should have, 1 to many relation(Eact ticket needs to be raised for each task set) or 1 to 1 relation(one ticket for all the taskset comes under Automation Policy) in this table.
+		From this relation you can get all the info related RequestAction/Task, Input details, schudled or not. for each task deleted GUID info.
+			
+		</description>
+		<columns>
+			<column name="REQ_MONITOR_ID">
+				<description>Unique Id</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+				<unique>true</unique>
+				<uniquevalue-generation>
+					<generator-name>ADSMReqMonitor.REQ_MONITOR_ID</generator-name>
+				</uniquevalue-generation>
+			</column>
+		</columns>
+		<primary-key name="ADSMReqMonitor_PK">
+			<primary-key-column>REQ_MONITOR_ID</primary-key-column>
+		</primary-key>
+	</table>
+	<table name="ADSMBusinessWorkflowRule">
+		<description>
+			Business workflow rules with condition 
+		</description>
+		<columns>
+			<column name="BUSINESS_RULE_ID">
+				<description>ID for Particular Rule</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+				<unique>true</unique>
+				<uniquevalue-generation>
+					<generator-name>ADSMBusinessWorkflowRule.BUSINESS_RULE_ID</generator-name>
+				</uniquevalue-generation>
+			</column>
+			<column name="BUSINESS_RULE_NAME">
+				<description>Rule name for the action</description>
+				<data-type>CHAR</data-type>
+				<max-size>300</max-size>
+				<nullable>false</nullable>
+			</column>
+			<column name="BUSINESS_RULE_DESC">
+				<description>WorkFlow Description</description>
+				<data-type>CHAR</data-type>
+				<max-size>1025</max-size>
+				<nullable>false</nullable>
+				<unique>false</unique>
+			</column>
+		</columns>
+		<primary-key name="ADSMBUSINESSWORKFLOWRULE_PK">
+			<primary-key-column>BUSINESS_RULE_ID</primary-key-column>
+		</primary-key>
+	</table>
+	<table name="ADSMWorkflowSLA">
+		<description>
+				Workflow Service Level Agreements	
+		</description>
+		<columns>
+			<column name="SLA_ID">
+				<description>Unique ID for SLA</description>
+				<data-type>BIGINT</data-type>
+				<uniquevalue-generation>
+					<generator-name>ADSMWorkflowSLA.SLA_ID</generator-name>
+				</uniquevalue-generation>
+			</column>
+			<column name="SLA_NAME">
+				<description>SLA Name</description>
+				<data-type>CHAR</data-type>
+				<max-size>250</max-size>
+				<nullable>false</nullable>
+			</column>
+			<column name="SLA_DESCRIPTION">
+				<description>SLA Description</description>
+				<data-type>CHAR</data-type>
+				<max-size>1000</max-size>
+			</column>
+			<column name="IS_ENABLED">
+				<description>Specifies if the SLA is enabled or not</description>
+				<data-type>BOOLEAN</data-type>
+				<default-value>true</default-value>
+				<nullable>false</nullable>
+			</column>
+	            <column name="SLA_TYPE_ID">
+	                <description>
+	                    Specifies if the SLA is created by Access Certification Campaign
+	                    1 -&gt; WF SLA
+	                    2 -&gt; SLA while creating ACCampaign
+	                </description>
+	                <data-type>INTEGER</data-type>
+	                <default-value>1</default-value>
+	                <nullable>false</nullable>
+	            </column>
+			<column name="PRIORITY">
+				<description>Priority of the SLA</description>
+				<data-type>INTEGER</data-type>
+				<default-value>1</default-value>
+				<nullable>false</nullable>
+				<unique>false</unique>
+			</column>
+			<column name="RESPONSE_TIME">
+				<description>Response time of SLA</description>
+				<data-type>CHAR</data-type>
+				<max-size>250</max-size>
+				<nullable>false</nullable>
+			</column>
+			<column name="CREATED_BY">
+				<description>Who created the SLA?</description>
+	                <data-type>CHAR</data-type>
+	                <max-size>250</max-size>
+	                <nullable>false</nullable>
+			</column>
+			<column name="CREATED_TIME">
+				<description>Created time of the SLA</description>
+				<data-type>BIGINT</data-type>
+	                <nullable>false</nullable>
+			</column>
+			<column name="LAST_MODIFIED_BY">
+				<description>Who modified the SLA recently?</description>
+	                <data-type>CHAR</data-type>
+	                <max-size>250</max-size>
+			</column>
+			<column name="LAST_MODIFIED_TIME">
+				<description>Recently modified time of the SLA</description>
+				<data-type>BIGINT</data-type>
+			</column>
+		</columns>
+		<primary-key name="ADSMWorkflowSLA_PK">
+			<primary-key-column>SLA_ID</primary-key-column>
+		</primary-key>
+	</table>
+	<table name="WFAssigneeMacro">
+		<description>
+		
+			List of Workflow assignee macros
+		
+		</description>
+		<columns>
+			<column name="MACRO_ID">
+				<description>unique id</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+				<uniquevalue-generation>
+						<generator-name>WFAssigneeMacro.UNIQUE_ID</generator-name>
+				</uniquevalue-generation>
+			</column>
+			<column name="MACRO">
+			<data-type>CHAR</data-type>
+				<max-size>100</max-size>
+				<nullable>false</nullable>
+				<unique>true</unique>
+			</column>
+			<column name="MACRO_NAME">
+				<data-type>CHAR</data-type>
+				<max-size>250</max-size>
+				<nullable>false</nullable>
+				<unique>fasle</unique>
+			</column>
+			<column name="DESCRIPTION">
+				<description>Used for tool tip</description>
+				<data-type>CHAR</data-type>
+				<max-size>500</max-size>
+				<nullable>true</nullable>
+				<unique>false</unique>
+			</column>
+		</columns>
+		<primary-key name="WFAssigneeMacro_PK">
+			<primary-key-column>MACRO_ID</primary-key-column>
+		</primary-key>
+	</table>
+	<table name="ADSMManualRequests">
+        <description>
+            
+		This is the master table for Manually creating the  request . This will be created by the user whenver he raises request. Previously we will not store the domain name and object type since from report also they can raise the request.
+			
+        </description>
+        <columns>
+            <column name="MANUAL_REQ_ID">
+                <description>unique id</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <uniquevalue-generation>
+                    <generator-name>ADSMManualRequests.MANUAL_REQ_ID</generator-name>
+                </uniquevalue-generation>
+            </column>
+            <column name="DOMAIN_NAME">
+                <description>Domain Name.</description>
+                <data-type>CHAR</data-type>
+                <max-size>250</max-size>
+            </column>
+            <column name="OBJECT_TYPE">
+                <description>will be the Top category for the Request workflow(user modification,computer modification...), Automation(User automation, computer automation....), AD Workflow..... - so no need of the foreign key</description>
+                <data-type>INTEGER</data-type>
+                <nullable>false</nullable>
+            </column>
+            <column name="SUBJECT">
+                <data-type>CHAR</data-type>
+                <max-size>-1</max-size>
+                <nullable>true</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="DESCRIPTION">
+                <data-type>CHAR</data-type>
+                <max-size>1025</max-size>
+                <nullable>true</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="IS_POLICYBASED_REQUEST">
+                <description>This value will be always flase. since in near future we will not use automation policy for request creation or in mgmt also</description>
+                <data-type>BOOLEAN</data-type>
+                <default-value>false</default-value>
+                <nullable>false</nullable>
+            </column>
+        </columns>
+        <primary-key name="ADSMManualRequests_PK">
+            <primary-key-column>MANUAL_REQ_ID</primary-key-column>
+        </primary-key>
+    </table>
+    <table name="ADSMACCToEntitlements">
+        <description>
+            
+            
+        </description>
+        <columns>
+            <column name="ENTITLEMENT_MAPPING_ID">
+                <description>A unique id</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>true</unique>
+                <uniquevalue-generation>
+                    <generator-name>ADSMACCToEntitlements.ENTITLEMENT_MAPPING_ID</generator-name>
+                </uniquevalue-generation>
+            </column>
+            <column name="CAMPAIGN_ID">
+                <description>Mapped with ADSMACCDetails</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="ENTITLEMENT_ACTION_ID">
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+        </columns>
+        <primary-key name="ADSMACCToEntitlements_PK">
+            <primary-key-column>ENTITLEMENT_MAPPING_ID</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <foreign-key name="ADSMACCToEntitlements_FK1" reference-table-name="ADSMACCDetails" isbidirectional="false">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>CAMPAIGN_ID</fk-local-column>
+                        <fk-reference-column>CAMPAIGN_ID</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+    <table name="ADSMACCCertifiers">
+        <description>
+            
+            
+        </description>
+        <columns>
+            <column name="CERTIFIED_MAPPING_ID">
+                <description>A unique id</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>true</unique>
+                <uniquevalue-generation>
+                    <generator-name>ADSMACCCertifiers.CERTIFIED_MAPPING_ID</generator-name>
+                </uniquevalue-generation>
+            </column>
+            <column name="CAMPAIGN_ID">
+                <description>Mapped with ADSMACCDetails</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="LOGIN_ID">
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+        </columns>
+        <primary-key name="ADSMACCCertifiers_PK">
+            <primary-key-column>CERTIFIED_MAPPING_ID</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <foreign-key name="ADSMACCCertifiers_FK" reference-table-name="ADSMACCDetails" isbidirectional="false">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>CAMPAIGN_ID</fk-local-column>
+                        <fk-reference-column>CAMPAIGN_ID</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+    <table name="ADSMACCObjectDetails">
+        <description>
+            
+                Store Status of each input object
+            
+        </description>
+        <columns>
+            <column name="UNIQUE_ID">
+                <description>A unique id</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>true</unique>
+                <uniquevalue-generation>
+                    <generator-name>ADSMACCObjectDetails.UNIQUE_ID</generator-name>
+                </uniquevalue-generation>
+            </column>
+            <column name="CAMPAIGN_ID">
+                <description>Mapped with ADSMACCDetails</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="OBJECT_UNIQUE_ID">
+                <data-type>CHAR</data-type>
+                <max-size>250</max-size>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+        </columns>
+        <primary-key name="ADSMACCObjectDetails_PK">
+            <primary-key-column>UNIQUE_ID</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <foreign-key name="ADSMACCObjectDetails_FK" reference-table-name="ADSMACCDetails" isbidirectional="false">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>CAMPAIGN_ID</fk-local-column>
+                        <fk-reference-column>CAMPAIGN_ID</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+    <table name="ADSMRequesterRolePermissions">
+        <description>
+            
+				Contains Method Permisions for each role
+			
+        </description>
+        <columns>
+            <column name="REQUESTER_ROLE_ID">
+                <description>A Unique Id for Each Role</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+            </column>
+            <column name="WF_ACTION_ID">
+                <description>A Unique Id for Each Method</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+            </column>
+        </columns>
+        <primary-key name="RequesterRolePermissions_PK">
+            <primary-key-column>REQUESTER_ROLE_ID</primary-key-column>
+            <primary-key-column>WF_ACTION_ID</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <foreign-key reference-table-name="ADSMRequesterRole" name="RequesterRolePermissions_FK1">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>REQUESTER_ROLE_ID</fk-local-column>
+                        <fk-reference-column>REQUESTER_ROLE_ID</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+	<table name="ADSMWorkFlowComment">
+        <description>
+            
+				Table used to manage workflow comments
+			
+        </description>
+        <columns>
+            <column name="UNIQUE_ID">
+                <description>Unique id for each comments.</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <uniquevalue-generation>
+                    <generator-name>ADSMWorkFlowComment.UNIQUE_ID</generator-name>
+                </uniquevalue-generation>
+            </column>
+            <column name="COMMENT">
+                <description>Workflow Comment.</description>
+                <data-type>CHAR</data-type>
+                <max-size>1024</max-size>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="LOGIN_ID">
+                <description>Login Id of the Workflow requester or technician.</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="NAME">
+                <description>Commentor name.</description>
+                <data-type>CHAR</data-type>
+                <max-size>250</max-size>
+                <nullable>true</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="REQUEST_ID">
+                <description>Workflow Request id.</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="ADDED_TIME">
+                <description>Comment Added Time.</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="IS_EDITED">
+                <description>Comment Editable or not.</description>
+                <data-type>BOOLEAN</data-type>
+                <default-value>true</default-value>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="LAST_MODIFIED_TIME">
+                <description>Comment Last Modified Time.</description>
+                <data-type>BIGINT</data-type>
+                <default-value>0</default-value>
+                <nullable>true</nullable>
+            </column>
+        </columns>
+        <primary-key name="ADSMWorkFlowComment_PK">
+            <primary-key-column>UNIQUE_ID</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <foreign-key name="ADSMWorkFlowComment_FK" reference-table-name="ADSMRequests" isbidirectional="false">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>REQUEST_ID</fk-local-column>
+                        <fk-reference-column>REQUEST_ID</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+    <table name="WFRequestScheduleMapping">
+        <description>
+            
+			Request Execution Schedule Details.
+			
+        </description>
+        <columns>
+            <column name="REQUEST_ID">
+                <description>A unique id for each Request.</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="SCHEDULE_ID">
+                <description>A scheduleId for each Request.</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="LOGIN_ID">
+                <description>A loginId id for each Request.</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="COMMENT">
+                <data-type>CHAR</data-type>
+                <max-size>1025</max-size>
+                <nullable>true</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="PREV_WORKFLOW_STATUS">
+                <description>A previous workflow status for scheduled Request.</description>
+                <data-type>BIGINT</data-type>
+                <nullable>true</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="ADDITIONAL_ACTIONS">
+                <data-type>CHAR</data-type>
+                <max-size>-1</max-size>
+                <nullable>true</nullable>
+                <unique>false</unique>
+            </column>
+        </columns>
+        <primary-key name="WFRequestScheduleMapping_PK">
+            <primary-key-column>REQUEST_ID</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <foreign-key reference-table-name="ADSMRequests" name="WFRequestScheduleMapping_FK">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>REQUEST_ID</fk-local-column>
+                        <fk-reference-column>REQUEST_ID</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+    <table name="WFRequestSLAAudit">
+		<description>
+				This table stores the Audit details of SLA Escalation	
+		</description>
+		<columns>
+			<column name="AUDIT_ID">
+				<description>Unique ID of the audit details</description>
+				<data-type>BIGINT</data-type>
+				<uniquevalue-generation>
+					<generator-name>WFRequestSLAAudit.AUDIT_ID</generator-name>
+				</uniquevalue-generation>
+			</column>
+			<column name="REQUEST_ID">
+				<description>Unique ID of the request</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="SLA_NAME">
+				<description>SLA escalated by?</description>
+				<data-type>CHAR</data-type>
+	                <max-size>250</max-size>
+				<nullable>false</nullable>
+			</column>
+			<column name="LEVEL">
+				<description>Escalation level</description>
+				<data-type>INTEGER</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="AUDIT_TIME">
+				<description>Executed time of the Escalation</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="IS_SCHEDULED_NOTIFICATION">
+				<description>Is scheduled notification?</description>
+				<data-type>BOOLEAN</data-type>
+				<default-value>false</default-value>
+			</column>
+			<column name="EXECUTION_STATUS">
+				<description>Status of the Escalation action</description>
+				<data-type>INTEGER</data-type>
+				<nullable>false</nullable>
+				<allowed-values>
+					<value>0</value>	
+					<value>1</value>	
+					<value>2</value>	
+				</allowed-values>
+			</column>
+		</columns>
+		<primary-key name="WFRequestSLAAudit_PK">
+			<primary-key-column>AUDIT_ID</primary-key-column>
+		</primary-key>
+		<foreign-keys>
+			<foreign-key reference-table-name="ADSMRequests" name="WFRequestSLAAudit_FK">
+				<fk-columns>
+					<fk-column>
+						<fk-local-column>REQUEST_ID</fk-local-column>
+						<fk-reference-column>REQUEST_ID</fk-reference-column>
+					</fk-column>
+				</fk-columns>
+				<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+			</foreign-key>
+		</foreign-keys>
+	</table>
+	<table name="WFRequestPriorityAudit">
+        <description>
+               Request and its priority history    
+        </description>
+        <columns>
+            <column name="UNIQUE_ID">
+                <description>Unique ID of the table</description>
+                <data-type>BIGINT</data-type>
+                <uniquevalue-generation>
+                    <generator-name>WFRequestPriorityAudit.UNIQUE_ID</generator-name>
+                </uniquevalue-generation>
+            </column>
+            <column name="REQUEST_ID">
+                <description>Unique ID of the request</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+            </column>
+            <column name="NEW_PRIORITY">
+                <description>New priority ID of the request</description>
+                <data-type>INTEGER</data-type>
+                <nullable>false</nullable>
+            </column>
+            <column name="AUDIT_TIME">
+                <description>Audit time</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+            </column>
+        </columns>
+        <primary-key name="WFRequestPriorityAudit_PK">
+            <primary-key-column>UNIQUE_ID</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <foreign-key reference-table-name="ADSMRequests" name="WFRequestPriorityAudit_FK1">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>REQUEST_ID</fk-local-column>
+                        <fk-reference-column>REQUEST_ID</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+    <table name="WFRequestVsTechnicianMapping">
+		<description>
+			
+
+			
+		</description>
+		<columns>
+			<column name="UNIQUE_ID">
+				<description>ID for Particular action</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+				<unique>true</unique>
+				<uniquevalue-generation>
+					<generator-name>WFRequestVsTechnicianMapping.UNIQUE_ID</generator-name>
+				</uniquevalue-generation>
+			</column>
+			<column name="REQUEST_ID">
+				<description>ID for Particular Rule</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+				<unique>false</unique>
+			</column>
+			<column name="WORKFLOW_STATUS">
+				<data-type>INTEGER</data-type>
+				<max-size>10</max-size>
+				<nullable>false</nullable>
+				<unique>false</unique>
+			</column>
+			<column name="RULE_ID">
+				<description>ID for Particular Rule</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+				<unique>false</unique>
+			</column>
+			<column name="LOGIN_ID">
+				<description>Unique identifier</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+	            </column>
+			<column name="IS_ASSIGNED_BY_MACRO">
+				<description />
+				<data-type>BOOLEAN</data-type>
+				<default-value>false</default-value>
+				<nullable>false</nullable>
+			</column>
+			<column name="MACRO">
+				<description />
+				<data-type>CHAR</data-type>
+				<max-size>100</max-size>
+				<nullable>true</nullable>
+			</column>
+	            <column name="EXCLUDE_TYPE">
+	                <description>Exclude Technician from getting assigned to particular request</description>
+	                <data-type>BIGINT</data-type>
+	                <default-value>0</default-value>
+	                <nullable>false</nullable>
+	                <allowed-values>
+	                    <value>0</value> 
+	                    <value>1</value> 
+	                    <value>2</value> 
+	                </allowed-values>
+	            </column>
+		</columns>
+		<primary-key name="WFRequestVsTechMapping_PK1">
+			<primary-key-column>UNIQUE_ID</primary-key-column>
+		</primary-key>
+		<foreign-keys>
+			<foreign-key reference-table-name="ADSMRequests" name="WFRequestVsTechMapping_FK1">
+				<fk-columns>
+					<fk-column>
+						<fk-local-column>REQUEST_ID</fk-local-column>
+						<fk-reference-column>REQUEST_ID</fk-reference-column>
+					</fk-column>
+				</fk-columns>
+				<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+			</foreign-key>
+			<foreign-key reference-table-name="AaaLogin" name="WFRequestVsTechMapping_FK3">
+				<fk-columns>
+					<fk-column>
+						<fk-local-column>LOGIN_ID</fk-local-column>
+						<fk-reference-column>LOGIN_ID</fk-reference-column>
+					</fk-column>
+				</fk-columns>
+				<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+			</foreign-key>
+		</foreign-keys>
+	</table>
+	<table name="ADSMRequestDetails">
+        <description>
+            
+			Request Details.
+			
+        </description>
+        <columns>
+            <column name="REQUEST_ID">
+                <description>A unique id for each Request.</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="SUBJECT">
+                <data-type>CHAR</data-type>
+                <max-size>250</max-size>
+                <nullable>true</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="DESCRIPTION">
+                <data-type>CHAR</data-type>
+                <max-size>1025</max-size>
+                <nullable>true</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="CATEGORY">
+                <description />
+                <data-type>INTEGER</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="SUB_CATEGORY">
+                <description />
+                <data-type>INTEGER</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+        </columns>
+        <primary-key name="ADSMRequestDetails_PK">
+            <primary-key-column>REQUEST_ID</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <foreign-key reference-table-name="ADSMRequests" name="ADSMRequestDetails_FK">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>REQUEST_ID</fk-local-column>
+                        <fk-reference-column>REQUEST_ID</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+    <table name="ADSMRequestWorkflowDetails">
+		<description>
+			
+			It contains the request workflow history like who reviewed and what comments and what time.
+			
+		</description>
+		<columns>
+			<column name="REQ_WORKFLOW_DETAILS_ID">
+				<description>A unique id for each workflow changes for each request</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+				<unique>true</unique>
+				<uniquevalue-generation>
+					<generator-name>ADSMRequestWorkflowDetails.REQ_WORKFLOW_DETAILS_ID</generator-name>
+				</uniquevalue-generation>
+			</column>
+			<column name="REQUEST_ID">
+				<description>A unique id for each Request.</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+				<unique>false</unique>
+			</column>
+			<column name="WORKFLOW_STATUS">
+				<data-type>INTEGER</data-type>
+				<max-size>10</max-size>
+				<nullable>false</nullable>
+				<unique>false</unique>
+			</column>
+			<column name="MODIFIED_STATUS">
+				<data-type>INTEGER</data-type>
+				<max-size>10</max-size>
+				<nullable>true</nullable>
+				<unique>false</unique>
+			</column>
+			<column name="MODIFIER">
+				<description>Who did the modification</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+				<unique>false</unique>
+			</column>
+			<column name="MODIFIER_NAME">
+				<description>Who did the modification</description>
+	                <data-type>CHAR</data-type>
+	                <max-size>500</max-size>
+			</column>
+			<column name="MODIFIED_TIME">
+				<description>Modified time</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+				<unique>false</unique>
+			</column>
+			<column name="COMMENTS">
+				<description>comments</description>
+				<data-type>CHAR</data-type>
+				<max-size>-1</max-size>
+				<nullable>true</nullable>
+				<unique>false</unique>
+			</column>
+			<column name="RETRY_COUNT">
+				<data-type>INTEGER</data-type>
+				<default-value>0</default-value>
+				<nullable>false</nullable>
+				<unique>false</unique>
+			</column>
+		</columns>
+		<primary-key name="ADSMRequestWorkflowDetails_PK">
+			<primary-key-column>REQ_WORKFLOW_DETAILS_ID</primary-key-column>
+		</primary-key>
+		<foreign-keys>
+			<foreign-key reference-table-name="ADSMRequests" name="ADSMRequestWorkflowDetails_FK">
+				<fk-columns>
+					<fk-column>
+						<fk-local-column>REQUEST_ID</fk-local-column>
+						<fk-reference-column>REQUEST_ID</fk-reference-column>
+					</fk-column>
+				</fk-columns>
+				<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+			</foreign-key>
+		</foreign-keys>
+	</table>
+	<table name="ADSMWorkFlowUserCreation">
+        <description>
+            
+		Contains the Report Generated types
+			
+        </description>
+        <columns>
+            <column name="REQUEST_ID">
+                <description />
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+            </column>
+            <column name="USER_CREATION_ID">
+                <description>A name for each icon.</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+            </column>
+        </columns>
+        <primary-key name="ADSMWorkFlowUserCreation_PK">
+            <primary-key-column>REQUEST_ID</primary-key-column>
+            <primary-key-column>USER_CREATION_ID</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <foreign-key name="ADSMWorkFlowUserCreation_FK" reference-table-name="ADSMRequests" isbidirectional="false">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>REQUEST_ID</fk-local-column>
+                        <fk-reference-column>REQUEST_ID</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+    <table name="ADSMReqMonitorRemovedTask">
+		<description>
+			
+		In autmation monitor page, if any task was deleted we should maintain info like who delete and what reason behind this....
+			
+		</description>
+		<columns>
+			<column name="REMOVED_TASK_ID">
+				<description>Primary key column. Unique id</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+				<uniquevalue-generation>
+					<generator-name>ADSMReqMonitorRemovedTask.REMOVED_TASK_ID</generator-name>
+				</uniquevalue-generation>
+			</column>
+			<column name="REQUEST_ACTION">
+				<description>Request ActionId for the each task.. mapping with ADSMWorkFlowActions.WF_ACTION_ID</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+				<unique>false</unique>
+			</column>
+			<column name="REQUEST_ID">
+				<description>Mapping with ADSMRequests</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="WORKFLOW_STATUS">
+				<description>Delete the task at wf_status(whether reviewed/commited time)</description>
+				<data-type>INTEGER</data-type>
+				<nullable>False</nullable>
+				<unique>false</unique>
+			</column>
+			<column name="TECHNICIAN_NAME">
+				<description>Login Information for the record</description>
+				<data-type>CHAR</data-type>
+				<default-value />
+				<nullable>false</nullable>
+			</column>
+			<column name="DELETED_TIME">
+				<description>Deleted Time</description>
+				<data-type>BIGINT</data-type>
+				<nullable>true</nullable>
+				<unique>false</unique>
+			</column>
+			<column name="REMARKS">
+				<description>Comments details</description>
+				<data-type>CHAR</data-type>
+				<max-size>250</max-size>
+				<nullable>false</nullable>
+			</column>
+		</columns>
+		<primary-key name="ADSMReqMonitorRemovedTask_PK">
+			<primary-key-column>REMOVED_TASK_ID</primary-key-column>
+		</primary-key>
+		<foreign-keys>
+			<foreign-key name="ADSMReqMonitorRemovedTask_FK2" reference-table-name="ADSMRequests" isbidirectional="true">
+				<fk-columns>
+					<fk-column>
+						<fk-local-column>REQUEST_ID</fk-local-column>
+						<fk-reference-column>REQUEST_ID</fk-reference-column>
+					</fk-column>
+				</fk-columns>
+				<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+			</foreign-key>
+		</foreign-keys>
+	</table>
+	<table name="WFRequestAssigneeAudit">
+		<description>
+			
+			Request and its assignee history
+			
+		</description>
+		<columns>
+			<column name="UNIQUE_ID">
+				<description>ID for Particular action</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+				<unique>true</unique>
+				<uniquevalue-generation>
+					<generator-name>WFRequestAssigneeAudit.UNIQUE_ID</generator-name>
+				</uniquevalue-generation>
+			</column>
+			<column name="REQUEST_ID">
+				<description>ID for Particular Rule</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+				<unique>false</unique>
+			</column>
+			<column name="WORKFLOW_STATUS">
+				<data-type>INTEGER</data-type>
+				<max-size>10</max-size>
+				<nullable>false</nullable>
+				<unique>false</unique>
+			</column>
+			<column name="LOGIN_ID">
+				<description>Unique identifier</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="ASSIGNED_TIME">
+				<description>Assigned Time</description>
+				<data-type>BIGINT</data-type>
+				<nullable>true</nullable>
+				<unique>false</unique>
+			</column>
+	            <column name="IS_CHANGED_BY_SLA">
+	                <description>Is the assignee changed by the SLA?</description>
+	                <data-type>BOOLEAN</data-type>
+	                <default-value>false</default-value>
+	            </column>
+		</columns>
+		<primary-key name="WFRequestAssigneeAudit_PK1">
+			<primary-key-column>UNIQUE_ID</primary-key-column>
+		</primary-key>
+		<foreign-keys>
+			<foreign-key reference-table-name="ADSMRequests" name="WFRequestAssigneeAudit_FK1">
+				<fk-columns>
+					<fk-column>
+						<fk-local-column>REQUEST_ID</fk-local-column>
+						<fk-reference-column>REQUEST_ID</fk-reference-column>
+					</fk-column>
+				</fk-columns>
+				<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+			</foreign-key>
+			<foreign-key reference-table-name="AaaLogin" name="WFRequestAssigneeAudit_FK2">
+				<fk-columns>
+					<fk-column>
+						<fk-local-column>LOGIN_ID</fk-local-column>
+						<fk-reference-column>LOGIN_ID</fk-reference-column>
+					</fk-column>
+				</fk-columns>
+				<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+			</foreign-key>
+		</foreign-keys>
+	</table>
+	<table name="ADSMACCRequestHistory">
+        <description>
+            
+            This is the master table for ACC request . This will be created by the ScheduledACC. So need to maintain the scheduled ACC info like Name, Desc, Domain, Category...While deleting the campaign we will delete the yet to executed automation request by default.
+		    If cx want to delete the executed acc request, then we delete remaining things also. So no need to maintain foreign key mapping with campaign_id.
+			
+        </description>
+        <columns>
+            <column name="ACC_RAISED_ID">
+                <description>unique id</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <uniquevalue-generation>
+                    <generator-name>ADSMACCRequests.ACC_RAISED_ID</generator-name>
+                </uniquevalue-generation>
+            </column>
+            <column name="CAMPAIGN_ID">
+                <description>campaignId mapping with ADSMACCDetails</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+            </column>
+            <column name="REQUEST_ID">
+                <description>Mapping with ADSMRequests</description>
+                <data-type>BIGINT</data-type>
+                <nullable>true</nullable>
+            </column>
+            <column name="START_TIME">
+                <description>Start time of this automation.</description>
+                <data-type>BIGINT</data-type>
+                <nullable>true</nullable>
+            </column>
+            <column name="END_TIME">
+                <description>Finish time of this automation.</description>
+                <data-type>BIGINT</data-type>
+                <nullable>true</nullable>
+            </column>
+            <column name="STATUS_MESSAGE">
+                <description>Consolidated status message of this automation.</description>
+                <data-type>CHAR</data-type>
+                <max-size>250</max-size>
+            </column>
+            <column name="CAMPAIGN_DETAILS">
+                <description>JSONObject of campaign detsils</description>
+                <data-type>CHAR</data-type>
+                <max-size>-1</max-size>
+            </column>
+        </columns>
+        <primary-key name="ADSMACCRequestHistory_PK">
+            <primary-key-column>ACC_RAISED_ID</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <foreign-key name="ADSMACCRequestHistory_FK" reference-table-name="ADSMRequests" isbidirectional="true">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>REQUEST_ID</fk-local-column>
+                        <fk-reference-column>REQUEST_ID</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+    <table name="ADSMRequestActionDetails">
+        <description>
+            
+			Request Action Details.
+			
+        </description>
+        <columns>
+            <column name="RADetails_ID">
+                <description>A unique id for each Note.</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+                <uniquevalue-generation>
+                    <generator-name>ADSMRequestActionDetails.RADetails_ID</generator-name>
+                </uniquevalue-generation>
+            </column>
+            <column name="REQUEST_ID">
+                <description>A unique id for each Note.</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="REQUEST_ACTION">
+                <description>A unique id for each Note.</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+        </columns>
+        <primary-key name="ADSMRequestActionDetails_PK">
+            <primary-key-column>RADetails_ID</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <foreign-key reference-table-name="ADSMRequests" name="ADSMRequestActionDetails_FK">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>REQUEST_ID</fk-local-column>
+                        <fk-reference-column>REQUEST_ID</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+    <table name="ADMPRequesterRoleMapping">
+		<description>
+			Contains the Method details
+		</description>
+		<columns>
+			<column name="REQ_ROLE_MAPPING_ID">
+				<data-type>BIGINT</data-type>
+				<uniquevalue-generation>
+					<generator-name>ADMPRequesterRoleMapping.REQ_ROLE_MAPPING_ID</generator-name>
+				</uniquevalue-generation>
+			</column>
+			<column name="LOGIN_ID">
+				<description>Unique identifier</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="REQUESTER_ROLE_ID">
+				<description>A Name for Each method</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="DOMAIN_NAME">
+				<description>Domain Name for Each method</description>
+				<data-type>CHAR</data-type>
+				<max-size>250</max-size>
+				<default-value>All Domains</default-value>
+				<nullable>false</nullable>
+			</column>
+			<column name="USER_CREDENTIAL">
+				<description>Credential for Each User</description>
+				<data-type>CHAR</data-type>
+				<max-size>100</max-size>
+			</column>
+			<column name="TYPE_OF_DATA">
+				<description>User Data(1) or Policy Data(2) or Result Data(3)</description>
+				<data-type>INTEGER</data-type>
+				<default-value>1</default-value>
+				<nullable>false</nullable>
+			</column>
+		</columns>
+		<primary-key name="ADMPRequesterRoleMapping_PK">
+			<primary-key-column>REQ_ROLE_MAPPING_ID</primary-key-column>
+		</primary-key>
+		<foreign-keys>
+			<foreign-key reference-table-name="ADSMRequesterRole" name="ADMPRequesterRoleMapping_FK1">
+				<fk-columns>
+					<fk-column>
+						<fk-local-column>REQUESTER_ROLE_ID</fk-local-column>
+						<fk-reference-column>REQUESTER_ROLE_ID</fk-reference-column>
+					</fk-column>
+				</fk-columns>
+				<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+			</foreign-key>
+			<foreign-key reference-table-name="ADSMWFTechnicians" name="ADMPRequesterRoleMapping_FK2">
+				<fk-columns>
+					<fk-column>
+						<fk-local-column>LOGIN_ID</fk-local-column>
+						<fk-reference-column>LOGIN_ID</fk-reference-column>
+					</fk-column>
+				</fk-columns>
+				<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+			</foreign-key>
+		</foreign-keys>
+	</table>
+	<table name="LoginIDvsPolicyIDMapping">
+        <description>
+            Contains loginid vs policyId mapping
+        </description>
+        <columns>
+            <column name="LOGIN_ID">
+                <description>Unique identifier</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+            </column>
+            <column name="POLICY_ID">
+                <description>Unique identifier</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+            </column>
+            <column name="OBJECT_GUID">
+                <description>Object Guid</description>
+                <data-type>CHAR</data-type>
+                <max-size>50</max-size>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+        </columns>
+        <primary-key name="LoginIDvsPolicyIDMapping_PK">
+            <primary-key-column>LOGIN_ID</primary-key-column>
+            <primary-key-column>POLICY_ID</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <foreign-key reference-table-name="ADSMWFTechnicians" name="LoginIDvsPolicyIDMapping_FK2">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>LOGIN_ID</fk-local-column>
+                        <fk-reference-column>LOGIN_ID</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+    <table name="ADSMBoardMembers">
+	        <description>
+	            
+				List Of Board Mapping for Members
+			
+	        </description>
+	        <columns>
+			<column name="BOARD_MEMBER_ID">
+				<description>Unique ID</description>
+				<data-type>BIGINT</data-type>
+				<uniquevalue-generation>
+					<generator-name>ADSMBoardMembers.BOARD_MEMBER_ID</generator-name>
+				</uniquevalue-generation>
+			</column>
+		    <column name="LOGIN_ID">
+	                <data-type>BIGINT</data-type>
+	                <nullable>false</nullable>
+	                <unique>false</unique>
+	            </column>
+	            <column name="BOARD_ID">
+	                <data-type>BIGINT</data-type>
+	                <max-size>20</max-size>
+	                <nullable>false</nullable>
+	                <unique>false</unique>
+	            </column>
+			<column name="TYPE_OF_DATA">
+				<description>User(1) | Policy(2) | Result(3)</description>
+				<data-type>INTEGER</data-type>
+				<default-value>1</default-value>
+				<nullable>false</nullable>
+			</column>
+	            <column name="STATUS">
+	                <description>Status of User</description>
+	                <data-type>CHAR</data-type>
+	                <max-size>20</max-size>
+	                <default-value>ACTIVE</default-value>
+	                <nullable>false</nullable>
+	                <allowed-values>
+	                    <value>ACTIVE</value>
+	                    <value>DISABLED</value>
+	                    <value>FORCEDOUT</value>
+	                </allowed-values>
+	            </column>
+	        </columns>
+	        <primary-key name="ADSMBoardMembers_PK">
+	            <primary-key-column>BOARD_MEMBER_ID</primary-key-column>
+	        </primary-key>
+	        <foreign-keys>
+	            <foreign-key name="ADSMBoardMembers_FK1" reference-table-name="ADSMWFTechnicians" isbidirectional="false">
+	                <fk-columns>
+	                    <fk-column>
+	                        <fk-local-column>LOGIN_ID</fk-local-column>
+	                        <fk-reference-column>LOGIN_ID</fk-reference-column>
+	                    </fk-column>
+	                </fk-columns>
+	                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+	            </foreign-key>
+	        </foreign-keys>
+	    </table>
+	<table name="WFRuleResultDetails">
+		<columns>
+			<column name="RULE_TRIGGER_DETAIL_ID">
+				<description>ID for Particular action</description>
+				<data-type>BIGINT</data-type>
+				<uniquevalue-generation>
+					<generator-name>WFRuleResultDetails.RULE_TRIGGER_DETAIL_ID</generator-name>
+				</uniquevalue-generation>
+			</column>
+			<column name="RULE_ID">
+				<description>ID for Rule</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+				<unique>false</unique>
+			</column>
+			<column name="SET_PRIORITY_AS">
+				<description>Order of execution of rule criteria</description>
+				<data-type>INTEGER</data-type>
+				<default-value>-1</default-value>
+				<nullable>false</nullable>
+				<unique>false</unique>
+			</column>
+			<column name="RULE_TRIGGER_ID">
+				<description>TRIGGER ID for the action</description>
+				<data-type>BIGINT</data-type>
+				<max-size>240</max-size>
+				<nullable>false</nullable>
+				<unique>false</unique>
+			</column>
+	            <column name="EXCLUDE_REQUESTER">
+	                <description>Exclude requester from getting assigned to from his own request</description>
+				<data-type>BOOLEAN</data-type>
+				<default-value>false</default-value>
+			</column>
+			<column name="ASSIGNED_TO_MACRO">
+				 <description>Macro for workflow technicians</description>
+				 <data-type>CHAR</data-type>
+				 <max-size>100</max-size>
+				 <nullable>true</nullable>
+			 </column>
+	            <column name="UPDATE_INPUTS">
+	                <description>The board member can modify the inputs or not </description>
+	                <data-type>CHAR</data-type>
+	                <max-size>100</max-size>
+	                <nullable>true</nullable>
+	            </column>
+		</columns>
+		<primary-key name="WFRuleResultDetails_PK">
+			<primary-key-column>RULE_TRIGGER_DETAIL_ID</primary-key-column>
+		</primary-key>
+		<foreign-keys>
+			<foreign-key name="WFRuleResultDetails_FK" reference-table-name="ADSMWorkflowRule">
+				<fk-columns>
+					<fk-column>
+						<fk-local-column>RULE_ID</fk-local-column>
+						<fk-reference-column>RULE_ID</fk-reference-column>
+					</fk-column>
+				</fk-columns>
+				<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+			</foreign-key>
+		</foreign-keys>
+	</table>
+	<table name="WFRuleConditionDetails">
+		<description>
+			 workflow assign to rule condition details 
+		</description>
+		<columns>
+			<column name="RULE_FIELD_ID">
+				<description />
+				<data-type>BIGINT</data-type>
+				<uniquevalue-generation>
+					<generator-name>WFRuleConditionDetails.RULE_FIELD_ID</generator-name>
+				</uniquevalue-generation>
+			</column>
+			<column name="RULE_ID">
+				<description>Unique Id of the differrent Rule</description>
+				<data-type>BIGINT</data-type>
+			</column>
+			<column name="FIELD_ID">
+				<description>A unique id for each Field</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="MATCH_CRITERIA_ID">
+				<description>Unique Id of the differrent Match Criteria types</description>
+				<data-type>INTEGER</data-type>
+			</column>
+			<column name="IS_RULING_FIELD">
+				<description>Whether the field is Rule_Condition field or Rule_Result field.. 1-&gt;Condiiton_Field.. 0-&gt;Result-Field</description>
+				<data-type>BOOLEAN</data-type>
+				<default-value>true</default-value>
+			</column>
+			<column name="PROCESSING_ORDER">
+				<description>Order of the Field in Condition part.</description>
+				<data-type>INTEGER</data-type>
+			</column>
+	            <column name="PROCESSING_LEVEL">
+	                <description>Level of operator for forming criteriaString/searchString.</description>
+	                <data-type>INTEGER</data-type>
+	                <default-value>1</default-value>
+	            </column>
+			<column name="PROCESS_MATCH_CRITERIA">
+				<description>Whether the Field Pattern in OR | AND...</description>
+				<data-type>CHAR</data-type>
+				<max-size>10</max-size>
+				<default-value>or</default-value>
+			</column>
+		</columns>
+		<primary-key name="WFRuleConditionDetails_PK">
+			<primary-key-column>RULE_FIELD_ID</primary-key-column>
+		</primary-key>
+		<foreign-keys>
+			<foreign-key reference-table-name="ADSMWorkflowRule" name="WFRuleConditionDetails_FK1">
+				<fk-columns>
+					<fk-column>
+						<fk-local-column>RULE_ID</fk-local-column>
+						<fk-reference-column>RULE_ID</fk-reference-column>
+					</fk-column>
+				</fk-columns>
+				<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+			</foreign-key>
+		</foreign-keys>
+	</table>
+	<table name="WFRuleTriggerMap">
+		<description>
+			 		ADSMWorkFlowStatus Menu 	
+		</description>
+		<columns>
+			<column name="UNIQUE_ID">
+				<description>ID for Particular action</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+				<unique>true</unique>
+				<uniquevalue-generation>
+					<generator-name>WFRuleTriggerMap.UNIQUE_ID</generator-name>
+				</uniquevalue-generation>
+			</column>
+			<column name="RULE_TRIGGER_ID">
+				<description>TRIGGER ID for the action</description>
+				<data-type>BIGINT</data-type>
+				<max-size>240</max-size>
+				<nullable>false</nullable>
+				<unique>true</unique>
+			</column>
+			<column name="WF_ELEMENT_ID">
+				<description>Trigger is selected or not</description>
+				<data-type>BIGINT</data-type>
+				<nullable>False</nullable>
+				<unique>false</unique>
+			</column>
+		</columns>
+		<primary-key name="RULE_UNIQUE_ID_PK">
+			<primary-key-column>UNIQUE_ID</primary-key-column>
+		</primary-key>
+		<foreign-keys>
+			<foreign-key reference-table-name="WFRuleTrigger" name="WFRuleTriggerMap_FK1">
+				<fk-columns>
+					<fk-column>
+						<fk-local-column>RULE_TRIGGER_ID</fk-local-column>
+						<fk-reference-column>RULE_TRIGGER_ID</fk-reference-column>
+					</fk-column>
+				</fk-columns>
+				<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+			</foreign-key>
+		</foreign-keys>
+	</table>
+	<table name="ADSMReqMonitorTaskSet">
+		<description>
+			
+		TaskSet Master table, for every request (for both cases ..manual and automation) one entry should be there... This is master table to
+		represent task and task vs input, task vs guid..... This table has manual request entry also. So cant able to do foreign key with scheduler table.
+		Every row in this table should represent one or many TaskSet from the Policy(It depends on the feature Each TakSet should raise ticket or not)
+
+
+			
+		</description>
+		<columns>
+			<column name="REQ_MONITOR_TASKSET_ID">
+				<description>Unique Id</description>
+				<data-type>BIGINT</data-type>
+				<uniquevalue-generation>
+					<generator-name>ADSMReqMonitorTaskSet.REQ_MONITOR_TASKSET_ID</generator-name>
+				</uniquevalue-generation>
+			</column>
+			<column name="REQ_MONITOR_ID">
+				<description>Mapping with</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="SCHEDULE_ID">
+				<description>This will refers to the schedulers master table.</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="IS_EXECUTED">
+				<description>Status of the scheduler.. false - Yet to start Scheduled request. True - Scheduled request was finished. Based on this flag we decided the 'Executed' or 'Yet to executed' task list</description>
+				<data-type>BOOLEAN</data-type>
+				<default-value>false</default-value>
+				<nullable>false</nullable>
+			</column>
+			<column name="AUTOMATIC_EXECUTION_ENABLED">
+				<description>This is to decide particular action can't be automated, and it will follow the Business Workflow process (Ticket based Approval flow)</description>
+				<data-type>BOOLEAN</data-type>
+				<default-value>false</default-value>
+				<nullable>false</nullable>
+			</column>
+			<column name="EXECUTION_STATUS">
+				<description>Status of the scheduler.. 0 - Not started, 1- Scheduler request was finished, but not yet finishe AD Commit. 2- AD Commit was finished.
+				Based on this value we decided whether this task was committed or not. Also while delete the Automation, we will delete task request where execution_status=1 by default</description>
+				<data-type>INTEGER</data-type>
+				<default-value>0</default-value>
+				<nullable>false</nullable>
+			</column>
+			<column name="REGENERATE_REPORT_SCHEDULE_ID">
+				<description>Regenerate report for particular adsmtaskset if it is not eqaul to -1. scheduleId used for regenerating the report is stored here</description>
+				<data-type>BIGINT</data-type>
+				<default-value>-1</default-value>
+				<nullable>false</nullable>
+			</column>
+			<column name="SCHEDULE_TIME">
+				<description>Schedule time of the task in case of business workflow enabled</description>
+				<data-type>BIGINT</data-type>
+			</column>
+		</columns>
+		<primary-key name="ADSMReqMonitorTaskSet_PK">
+			<primary-key-column>REQ_MONITOR_TASKSET_ID</primary-key-column>
+		</primary-key>
+		<foreign-keys>
+			<foreign-key reference-table-name="ADSMReqMonitor" name="ADSMReqMonitorTaskSet_FK">
+				<fk-columns>
+					<fk-column>
+						<fk-local-column>REQ_MONITOR_ID</fk-local-column>
+						<fk-reference-column>REQ_MONITOR_ID</fk-reference-column>
+					</fk-column>
+				</fk-columns>
+				<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+			</foreign-key>
+		</foreign-keys>
+	</table>
+	<table name="ADSMRequestsToReqMonitorMap">
+		<description>
+			
+			For each workflowRequest should have one ReqMonitorId.
+
+			Scenario is  if we have 1 instant and 2
+	time based taskset is there means.
+
+			For Case-I(Every taskset need to raise it as ticket),
+			We will
+	insert
+			three ReqMonitorId,
+			&amp; three  ReqMonitorTaskSetId(one for each reqMonitor), corresponding
+	task and input details.
+			&amp; three row for AutoRaisedToReqMonitorMap.
+			&amp; three row for ADSMRequests
+	and ADSMRequestDetails table
+			&amp; three row for ADSMAutoRaisedToRequestMapping
+			&amp; three row for ADSMRequestsToReqMonitorMap
+
+
+			after timebased task triggering
+			we will run the reqMonitorTaskSet and update the status.
+	so that yet to execute will be reduced by one.
+
+			after timebased task triggering
+			we will run the
+	reqMonitorTaskSet and update the status. so that yet to execute will be reduced by one.
+			&amp; create request
+	add one row for ADSMRequests and ADSMRequestDetails table
+			&amp; one row for ADSMAutoRaisedToRequestMapping
+
+	&amp; one row for ADSMRequestsToReqMonitorMap
+			&amp; update the executed status in reqMonitorTaskSet
+
+			while
+	executing time based taskset only we will get requestId. so ADSMRequestsToReqMonitorMap row is dynamically
+	added.
+
+			For Case II (Every taskset no need to raise it as request):
+			We will create only one
+	wfRequestId which contains only one ReqMonitor but three rows will be added for ReqMonitorTaskSet.
+
+	We will insert
+			one ReqMonitorId,
+			&amp; three  ReqMonitorTaskSetId, corresponding task and input details.
+
+	&amp; one row for AutoRaisedToReqMonitorMap.
+			&amp; one row for ADSMRequests and ADSMRequestDetails table
+
+	&amp; one row for ADSMAutoRaisedToRequestMapping
+			&amp; one row for ADSMRequestsToReqMonitorMap
+
+
+
+			
+		</description>
+		<columns>
+			<column name="UNIQUE_ID">
+				<description>Primary key column. Unique id</description>
+				<data-type>BIGINT</data-type>
+				<uniquevalue-generation>
+					<generator-name>ADSMRequestsToReqMonitorMap.UNIQUE_ID</generator-name>
+				</uniquevalue-generation>
+			</column>
+			<column name="REQUEST_ID">
+				<description>Mapping with ADSMRequests</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="REQ_MONITOR_ID">
+				<description>Request ActionId for the each task.. mapping with ADSMWorkFlowActions.WF_ACTION_ID</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+				<unique>false</unique>
+			</column>
+		</columns>
+		<primary-key name="ADSMRequestsToReqMonitorMap_PK">
+			<primary-key-column>UNIQUE_ID</primary-key-column>
+		</primary-key>
+		<foreign-keys>
+			<foreign-key name="ADSMRequestsToReqMonitorMp_FK1" reference-table-name="ADSMRequests" isbidirectional="true">
+				<fk-columns>
+					<fk-column>
+						<fk-local-column>REQUEST_ID</fk-local-column>
+						<fk-reference-column>REQUEST_ID</fk-reference-column>
+					</fk-column>
+				</fk-columns>
+				<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+			</foreign-key>
+			<foreign-key name="ADSMRequestsToReqMonitorMp_FK2" reference-table-name="ADSMReqMonitor" isbidirectional="true">
+				<fk-columns>
+					<fk-column>
+						<fk-local-column>REQ_MONITOR_ID</fk-local-column>
+						<fk-reference-column>REQ_MONITOR_ID</fk-reference-column>
+					</fk-column>
+				</fk-columns>
+				<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+			</foreign-key>
+		</foreign-keys>
+	</table>
+	<table name="WfAssigningRuleToBusinessRuleMapping">
+        <description>
+             Assigning Rule vs Business workflow rules mapping 
+        </description>
+        <columns>
+            <column name="RULE_ID">
+                <description>ID for Particular Rule</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+            </column>
+            <column name="BUSINESS_RULE_ID">
+                <description>ID for Particular Business Rule</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+            </column>
+        </columns>
+        <primary-key name="WFASSIGNINGRULETOBUSINESSRULEMAPPING_PK">
+            <primary-key-column>RULE_ID</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <foreign-key reference-table-name="ADSMWorkflowRule" name="WfAssigningRuleToBusinessRuleMapping_FK1">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>RULE_ID</fk-local-column>
+                        <fk-reference-column>RULE_ID</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+            <foreign-key reference-table-name="ADSMBusinessWorkflowRule" name="WfAssigningRuleToBusinessRuleMapping_FK2">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>BUSINESS_RULE_ID</fk-local-column>
+                        <fk-reference-column>BUSINESS_RULE_ID</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+	<table name="WFRuleOrderDetails">
+		<description>
+			
+	 	                 ADSM workflow Order Details
+			
+		</description>
+		<columns>
+			<column name="RULE_ORDER_ID">
+				<data-type>BIGINT</data-type>
+				<uniquevalue-generation>
+					<generator-name>WFRuleOrderDetails.RULE_ORDER_ID</generator-name>
+				</uniquevalue-generation>
+			</column>
+			<column name="BUSINESS_RULE_ID">
+				<description>Unique Id for the Workflow</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+				<unique>false</unique>
+			</column>
+			<column name="WF_ELEMENT_ID">
+				<description>Unique Id for the Workflow of an element</description>
+				<data-type>INTEGER</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="PROCESS_ORDER">
+				<description>Order Workflow of an element</description>
+				<data-type>INTEGER</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="PROCESS_COUNT">
+				<description>Number of processes</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+			</column>
+		</columns>
+		<primary-key name="WFRuleOrderDetails_PK">
+			<primary-key-column>RULE_ORDER_ID</primary-key-column>
+		</primary-key>
+		<foreign-keys>
+			<foreign-key reference-table-name="ADSMBusinessWorkflowRule" name="WFRuleOrderDetails_FK1">
+				<fk-columns>
+					<fk-column>
+						<fk-local-column>BUSINESS_RULE_ID</fk-local-column>
+						<fk-reference-column>BUSINESS_RULE_ID</fk-reference-column>
+					</fk-column>
+				</fk-columns>
+				<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+			</foreign-key>
+		</foreign-keys>
+	</table>
+	<table name="WFSLAConditionDetails">
+		<description>
+				Workflow SLA to condition details	
+		</description>
+		<columns>
+			<column name="SLA_FIELD_ID">
+				<description>Unique ID of the SLA fields</description>
+				<data-type>BIGINT</data-type>
+				<uniquevalue-generation>
+					<generator-name>WFSLAConditionDetails.SLA_FIELD_ID</generator-name>
+				</uniquevalue-generation>
+			</column>
+			<column name="SLA_ID">
+				<description>Unique ID of the different SLA</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="FIELD_ID">
+				<description>Unique ID for each field</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="MATCH_CRITERIA_ID">
+				<description>Unique ID of the differrent Match Criteria types</description>
+				<data-type>INTEGER</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="PROCESSING_ORDER">
+				<description>Order of the field in Condition part</description>
+				<data-type>INTEGER</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="PROCESS_MATCH_CRITERIA">
+				<description>Whether the match criteria is OR | AND</description>
+				<data-type>CHAR</data-type>
+				<max-size>10</max-size>
+				<default-value>OR</default-value>
+			</column>
+		</columns>
+		<primary-key name="WFSLAConditionDetails_PK">
+			<primary-key-column>SLA_FIELD_ID</primary-key-column>
+		</primary-key>
+		<foreign-keys>
+			<foreign-key reference-table-name="ADSMWorkflowSLA" name="WFSLAConditionDetails_FK1">
+				<fk-columns>
+					<fk-column>
+						<fk-local-column>SLA_ID</fk-local-column>
+						<fk-reference-column>SLA_ID</fk-reference-column>
+					</fk-column>
+				</fk-columns>
+				<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+			</foreign-key>
+			<foreign-key reference-table-name="WFSLAConditionFields" name="WFSLAConditionDetails_FK2">
+				<fk-columns>
+					<fk-column>
+						<fk-local-column>FIELD_ID</fk-local-column>
+						<fk-reference-column>FIELD_ID</fk-reference-column>
+					</fk-column>
+				</fk-columns>
+				<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+			</foreign-key>
+		</foreign-keys>
+	</table>
+	<table name="WFRequestSLA">
+		<description>
+				This table stores the Mapping Details of WF request vs SLA	
+		</description>
+		<columns>
+			<column name="MAPPING_ID">
+				<description>Unique ID of the mapping details</description>
+				<data-type>BIGINT</data-type>
+				<uniquevalue-generation>
+					<generator-name>WFRequestSLA.MAPPING_ID</generator-name>
+				</uniquevalue-generation>
+			</column>
+			<column name="REQUEST_ID">
+				<description>Unique ID of the request</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="SLA_ID">
+				<description>Unique ID of the SLA</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="LEVEL">
+				<description>Escalation level</description>
+				<data-type>INTEGER</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="SCHEDULE_TIME">
+				<description>Schedule time of the Escalation</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="IS_SCHEDULED_NOTIFICATION">
+				<description>Is scheduled notification?</description>
+				<data-type>BOOLEAN</data-type>
+				<default-value>false</default-value>
+			</column>
+			<column name="WORKFLOW_STATUS">
+				<description>WorkFlow Status of Requests</description>
+				<data-type>INTEGER</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="NEXT_WORKFLOW_STATUS">
+				<description>Next WorkFlow Status of Requests</description>
+				<data-type>INTEGER</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="RULE_ID">
+				<description>WorkFlow rule ID</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+			</column>
+		</columns>
+		<primary-key name="WFRequestSLA_PK">
+			<primary-key-column>MAPPING_ID</primary-key-column>
+		</primary-key>
+		<foreign-keys>
+			<foreign-key reference-table-name="ADSMRequests" name="WFRequestSLA_FK1">
+				<fk-columns>
+					<fk-column>
+						<fk-local-column>REQUEST_ID</fk-local-column>
+						<fk-reference-column>REQUEST_ID</fk-reference-column>
+					</fk-column>
+				</fk-columns>
+				<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+			</foreign-key>
+			<foreign-key reference-table-name="ADSMWorkflowSLA" name="WFRequestSLA_FK2">
+				<fk-columns>
+					<fk-column>
+						<fk-local-column>SLA_ID</fk-local-column>
+						<fk-reference-column>SLA_ID</fk-reference-column>
+					</fk-column>
+				</fk-columns>
+				<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+			</foreign-key>
+		</foreign-keys>
+	</table>
+	<table name="WFSLAEscalation">
+		<description>
+				Workflow SLA to Escalation	
+		</description>
+		<columns>
+			<column name="ESCALATION_ID">
+				<description>Unique ID of the Escalation</description>
+				<data-type>BIGINT</data-type>
+				<uniquevalue-generation>
+					<generator-name>WFSLAEscalation.ESCALATION_ID</generator-name>
+				</uniquevalue-generation>
+			</column>
+			<column name="SLA_ID">
+				<description>Unique ID of the SLA</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="LEVEL">
+				<description>Escalation Level</description>
+				<data-type>INTEGER</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="IS_ENABLED">
+				<description>Specifies if the Escalation is enabled or not</description>
+				<data-type>BOOLEAN</data-type>
+				<default-value>false</default-value>
+			</column>
+			<column name="ESCALATION_TIME">
+				<description>Escalation time of the SLA</description>
+				<data-type>CHAR</data-type>
+				<max-size>250</max-size>
+				<nullable>false</nullable>
+			</column>
+			<column name="NOTIFY_TIME">
+				<description>Notification time of the SLA, if any</description>
+				<data-type>CHAR</data-type>
+				<max-size>250</max-size>
+			</column>
+			<column name="EXCLUDE_REQUESTER">
+				<description>Specifies to exclude the requester, if any</description>
+				<data-type>BOOLEAN</data-type>
+				<default-value>true</default-value>
+			</column>
+		</columns>
+		<primary-key name="WFSLAEscalation_PK">
+			<primary-key-column>ESCALATION_ID</primary-key-column>
+		</primary-key>
+		<foreign-keys>
+			<foreign-key reference-table-name="ADSMWorkflowSLA" name="WFSLAEscalation_FK1">
+				<fk-columns>
+					<fk-column>
+						<fk-local-column>SLA_ID</fk-local-column>
+						<fk-reference-column>SLA_ID</fk-reference-column>
+					</fk-column>
+				</fk-columns>
+				<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+			</foreign-key>
+		</foreign-keys>
+	</table>
+	<table name="WFActionMacroConfiguration">
+		<description>
+		
+			Workflow macro details
+		
+		</description>
+		<columns>
+	            <column name="UNIQUE_ID">
+	                <description>unique id</description>
+	                <data-type>BIGINT</data-type>
+	                <nullable>false</nullable>
+	                <uniquevalue-generation>
+	                        <generator-name>WFActionMacroConfiguration.UNIQUE_ID</generator-name>
+	                </uniquevalue-generation>
+	            </column>
+			<column name="WF_ACTION_ID">
+				<description> ID for Particular action </description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="MACRO_ID">
+				<description>macro id</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="CLASS_NAME">
+				<description>macro class name for particular action</description>
+				<data-type>CHAR</data-type>
+				<max-size>1000</max-size>
+	                <nullable>false</nullable>
+			</column>
+		</columns>
+		<primary-key name="WFActionMacroConfiguration_PK">
+			<primary-key-column>UNIQUE_ID</primary-key-column>
+		</primary-key>
+	        <foreign-keys>
+			<foreign-key reference-table-name="WFAssigneeMacro" name="WFActionMacroConfiguration_FK2">
+				<fk-columns>
+					<fk-column>
+						<fk-local-column>MACRO_ID</fk-local-column>
+						<fk-reference-column>MACRO_ID</fk-reference-column>
+					</fk-column>
+				</fk-columns>
+			<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+			</foreign-key>
+		</foreign-keys>
+	</table>
+	<table name="ManualRaisedToRequestMap">
+        <description>
+            
+			Manual Request Id vs WF Request Id
+			
+        </description>
+        <columns>
+            <column name="UNIQUE_ID">
+                <description>Primary key column. Unique id</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <uniquevalue-generation>
+                    <generator-name>ManualRaisedToRequestMap.UNIQUE_ID</generator-name>
+                </uniquevalue-generation>
+            </column>
+            <column name="MANUAL_REQ_ID">
+                <description>Request ActionId for the each task.. mapping with ADSMManualRequests</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="REQUEST_ID">
+                <description>Mapping with ADSMRequests</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+            </column>
+        </columns>
+        <primary-key name="ManualRaisedToRequestMap_PK">
+            <primary-key-column>UNIQUE_ID</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <foreign-key name="ManualRaisedToRequestMap_FK1" reference-table-name="ADSMRequests" isbidirectional="true">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>REQUEST_ID</fk-local-column>
+                        <fk-reference-column>REQUEST_ID</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+            <foreign-key name="ManualRaisedToRequestMap_FK2" reference-table-name="ADSMManualRequests" isbidirectional="true">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>MANUAL_REQ_ID</fk-local-column>
+                        <fk-reference-column>MANUAL_REQ_ID</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+    <table name="ManualRaisedToReqMonitorMap">
+        <description>
+            
+			AutoRequestId Vs Auto MonitorId
+			
+        </description>
+        <columns>
+            <column name="UNIQUE_ID">
+                <description>Primary key column. Unique id</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <uniquevalue-generation>
+                    <generator-name>ManualRaisedToReqMonitorMap.UNIQUE_ID</generator-name>
+                </uniquevalue-generation>
+            </column>
+            <column name="MANUAL_REQ_ID">
+                <description>Mapping with ADSMManualRequests</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+            </column>
+            <column name="REQ_MONITOR_ID">
+                <description>Request ActionId for the each task.. mapping with ADSMWorkFlowActions.WF_ACTION_ID</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+        </columns>
+        <primary-key name="ManualRaisedToReqMonitorMap_PK">
+            <primary-key-column>UNIQUE_ID</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <foreign-key name="ManualRaisedToReqMonitorMp_FK1" reference-table-name="ADSMManualRequests" isbidirectional="true">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>MANUAL_REQ_ID</fk-local-column>
+                        <fk-reference-column>MANUAL_REQ_ID</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+            <foreign-key name="ManualRaisedToReqMonitorMp_FK2" reference-table-name="ADSMReqMonitor" isbidirectional="true">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>REQ_MONITOR_ID</fk-local-column>
+                        <fk-reference-column>REQ_MONITOR_ID</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+    <table name="ADSMACCEntitlementInputs">
+        <description>
+            
+            
+        </description>
+        <columns>
+            <column name="SINGLE_INPUT_ID">
+                <description>A unique id</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>true</unique>
+                <uniquevalue-generation>
+                    <generator-name>ADSMACCEntitlementInputs.SINGLE_INPUT_ID</generator-name>
+                </uniquevalue-generation>
+            </column>
+            <column name="ENTITLEMENT_MAPPING_ID">
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="NAME">
+                <data-type>CHAR</data-type>
+                <max-size>-1</max-size>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="VALUE">
+                <data-type>CHAR</data-type>
+                <max-size>-1</max-size>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+        </columns>
+        <primary-key name="ADSMACCEntitlementInputs_PK">
+            <primary-key-column>SINGLE_INPUT_ID</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <foreign-key name="ADSMACCEntitlementInputs_FK" reference-table-name="ADSMACCToEntitlements" isbidirectional="false">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>ENTITLEMENT_MAPPING_ID</fk-local-column>
+                        <fk-reference-column>ENTITLEMENT_MAPPING_ID</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+    <table name="ADSMRequestActionInputs">
+        <description>
+            
+			Request Details.
+			
+        </description>
+        <columns>
+            <column name="INPUT_ID">
+                <description>A unique id for each Note.</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+                <uniquevalue-generation>
+                    <generator-name>ADSMRequestActionInputs.INPUT_ID</generator-name>
+                </uniquevalue-generation>
+            </column>
+            <column name="RADetails_ID">
+                <description>A unique id for each Note.</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="VARIABLE">
+                <data-type>CHAR</data-type>
+                <max-size>250</max-size>
+                <nullable>true</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="VALUE">
+                <data-type>CHAR</data-type>
+                <max-size>250</max-size>
+                <nullable>true</nullable>
+                <unique>false</unique>
+            </column>
+        </columns>
+        <primary-key name="ADSMRequestActionInputs_PK">
+            <primary-key-column>INPUT_ID</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <foreign-key reference-table-name="ADSMRequestActionDetails" name="ADSMRequestActionInputs_FK">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>RADetails_ID</fk-local-column>
+                        <fk-reference-column>RADetails_ID</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+    <table name="WFRuleAssignToNotificationData">
+		<description>
+			
+	 	                         WFAssignTo -&gt; Data
+			
+		</description>
+		<columns>
+			<column name="UNIQUE_ID">
+				<description>ID for Particular action</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+				<unique>true</unique>
+				<uniquevalue-generation>
+					<generator-name>WFRuleAssignToNotificationData.UNIQUE_ID</generator-name>
+				</uniquevalue-generation>
+			</column>
+			<column name="RULE_TRIGGER_DETAIL_ID">
+				<description>ID for Particular Rule details</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+				<unique>false</unique>
+			</column>
+			<column name="NOTIFICATION_TEMPLATE_ID">
+				<description>Notification Template Id</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="IS_REJECTED_NOTIFICATION">
+				<description>When rejected/cancelled WFRequest, this flag will set as true.</description>
+				<data-type>BOOLEAN</data-type>
+				<default-value>false</default-value>
+			</column>
+		</columns>
+		<primary-key name="WFRuleAssignToNotificationData_PK">
+			<primary-key-column>UNIQUE_ID</primary-key-column>
+		</primary-key>
+		<foreign-keys>
+			<foreign-key reference-table-name="WFRuleResultDetails" name="WFRuleAssignToNotificationData_FK1">
+				<fk-columns>
+					<fk-column>
+						<fk-local-column>RULE_TRIGGER_DETAIL_ID</fk-local-column>
+						<fk-reference-column>RULE_TRIGGER_DETAIL_ID</fk-reference-column>
+					</fk-column>
+				</fk-columns>
+				<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+			</foreign-key>
+			<foreign-key reference-table-name="MgmtNotifyTemplates" name="WFRuleAssignToNotificationData_FK2">
+				<fk-columns>
+					<fk-column>
+						<fk-local-column>NOTIFICATION_TEMPLATE_ID</fk-local-column>
+						<fk-reference-column>MGMT_NOTIFICATION_TEMPLATE_ID</fk-reference-column>
+					</fk-column>
+				</fk-columns>
+				<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+			</foreign-key>
+		</foreign-keys>
+	</table>
+	<table name="WFRuleAssignToData">
+		<description>
+			
+	 	                         WFAssignTo -&gt; Data
+			
+		</description>
+		<columns>
+			<column name="UNIQUE_ID">
+				<description>ID for Particular action</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+				<unique>true</unique>
+				<uniquevalue-generation>
+					<generator-name>WFRuleAssignToData.UNIQUE_ID</generator-name>
+				</uniquevalue-generation>
+			</column>
+			<column name="RULE_TRIGGER_DETAIL_ID">
+				<description>ID for Particular Rule details</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+				<unique>false</unique>
+			</column>
+			<column name="LOGIN_ID">
+				<description>Unique identifier</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+			</column>
+	            <column name="DIRECT_USER">
+	                <description>Direct User or Group Based User</description>
+	                <data-type>BOOLEAN</data-type>
+	                <default-value>true</default-value>
+	                <nullable>false</nullable>
+	            </column>
+	            <column name="FALLBACK_TECHNICIAN">
+	                <description>If Macro Failed Assign To Technician</description>
+	                <data-type>BOOLEAN</data-type>
+	                <default-value>false</default-value>
+	                <nullable>false</nullable>
+	            </column>
+	        </columns>
+	        <primary-key name="WFRULEASSIGNTODATA_PK">
+	            <primary-key-column>UNIQUE_ID</primary-key-column>
+	        </primary-key>
+	        <foreign-keys>
+	            <foreign-key reference-table-name="WFRuleResultDetails" name="WFRULEASSIGNTODATA_FK1">
+	                <fk-columns>
+	                    <fk-column>
+	                        <fk-local-column>RULE_TRIGGER_DETAIL_ID</fk-local-column>
+	                        <fk-reference-column>RULE_TRIGGER_DETAIL_ID</fk-reference-column>
+	                    </fk-column>
+	                </fk-columns>
+	                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+	            </foreign-key>
+	            <foreign-key reference-table-name="AaaLogin" name="WFRULEASSIGNTODATA_FK2">
+	                <fk-columns>
+	                    <fk-column>
+	                        <fk-local-column>LOGIN_ID</fk-local-column>
+	                        <fk-reference-column>LOGIN_ID</fk-reference-column>
+	                    </fk-column>
+	                </fk-columns>
+	                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+	            </foreign-key>
+	        </foreign-keys>
+	    </table>
+	<table name="WFRuleAssignToGroup">
+	        <description>
+	            
+	 	                         WFAssignTo -&gt; Group
+			
+	        </description>
+	        <columns>
+	            <column name="UNIQUE_ID">
+	                <description>ID for Particular action</description>
+	                <data-type>BIGINT</data-type>
+	                <nullable>false</nullable>
+	                <unique>true</unique>
+	                <uniquevalue-generation>
+	                    <generator-name>WFRuleAssignToGroup.UNIQUE_ID</generator-name>
+	                </uniquevalue-generation>
+	            </column>
+	            <column name="RULE_TRIGGER_DETAIL_ID">
+	                <description>ID for Particular Rule details</description>
+	                <data-type>BIGINT</data-type>
+	                <nullable>false</nullable>
+	                <unique>false</unique>
+	            </column>
+	            <column name="POLICY_ID">
+	                <description>Unique identifier</description>
+	                <data-type>BIGINT</data-type>
+	                <nullable>false</nullable>
+	            </column>
+	            <column name="FALLBACK_TECHNICIAN">
+	                <description>If Macro Failed Assign To Technician</description>
+	                <data-type>BOOLEAN</data-type>
+	                <default-value>false</default-value>
+	                <nullable>false</nullable>
+	            </column>
+	        </columns>
+	        <primary-key name="WFRULEASSIGNTOGROUP_PK">
+	            <primary-key-column>UNIQUE_ID</primary-key-column>
+	        </primary-key>
+	        <foreign-keys>
+	            <foreign-key reference-table-name="WFRuleResultDetails" name="WFRULEASSIGNTOGROUP_FK1">
+	                <fk-columns>
+	                    <fk-column>
+	                        <fk-local-column>RULE_TRIGGER_DETAIL_ID</fk-local-column>
+	                        <fk-reference-column>RULE_TRIGGER_DETAIL_ID</fk-reference-column>
+	                    </fk-column>
+	                </fk-columns>
+	                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+	            </foreign-key>
+			<foreign-key reference-table-name="PolicyBasedWFT" name="WFRULEASSIGNTOGROUP_FK2">
+	                <fk-columns>
+	                    <fk-column>
+	                        <fk-local-column>POLICY_ID</fk-local-column>
+	                        <fk-reference-column>POLICY_ID</fk-reference-column>
+	                    </fk-column>
+	                </fk-columns>
+	                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+	            </foreign-key>
+	        </foreign-keys>
+	    </table>
+	<table name="WFRuleConditionInputDetails">
+        <description>
+            
+ 	                 User Input values for each field in Rules.
+			
+        </description>
+        <columns>
+            <column name="RULE_FIELD_SINGLE_INPUT_ID">
+                <description />
+                <data-type>BIGINT</data-type>
+                <uniquevalue-generation>
+                    <generator-name>WFRuleConditionInputDetails.RULE_FIELD_SINGLE_INPUT_ID</generator-name>
+                </uniquevalue-generation>
+            </column>
+            <column name="RULE_FIELD_ID">
+                <description />
+                <data-type>BIGINT</data-type>
+            </column>
+            <column name="VARIABLE_NAME">
+                <description>Name of the Property</description>
+                <data-type>CHAR</data-type>
+                <max-size>250</max-size>
+            </column>
+            <column name="VALUE">
+                <description>Value given by the User</description>
+                <data-type>CHAR</data-type>
+                <max-size>1000</max-size>
+            </column>
+            <column name="IS_MULTIPLE_VALUE">
+                <description>Whether the field has Multiple Value or not.. 1-&gt; It will check in 'FcFieldsInRuleMultipleInputs' table for the value.</description>
+                <data-type>BOOLEAN</data-type>
+                <default-value>false</default-value>
+            </column>
+        </columns>
+        <primary-key name="WFRuleConditionInputDetails_PK">
+            <primary-key-column>RULE_FIELD_SINGLE_INPUT_ID</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <foreign-key name="WFRuleConditionInputDetails_FK" reference-table-name="WFRuleConditionDetails">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>RULE_FIELD_ID</fk-local-column>
+                        <fk-reference-column>RULE_FIELD_ID</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+    <table name="ADSMReqMonitorTask">
+		<description>
+			
+		TaskSet Vs Task details table
+			
+		</description>
+		<columns>
+			<column name="REQ_MONITOR_TASK_ID">
+				<description>A unique id for each Note.</description>
+				<data-type>BIGINT</data-type>
+				<uniquevalue-generation>
+					<generator-name>ADSMReqMonitorTask.REQ_MONITOR_TASK_ID</generator-name>
+				</uniquevalue-generation>
+			</column>
+			<column name="REQ_MONITOR_TASKSET_ID">
+				<description>This will refers to the schedulers master table</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="REQUEST_ACTION">
+				<description>Mapping with ADSMWorkflowactions.wf_action_id</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+				<unique>false</unique>
+			</column>
+			<column name="CREATION_TIME">
+				<description />
+				<data-type>CHAR</data-type>
+				<max-size>250</max-size>
+			</column>
+			<column name="RESULT_STATUS">
+				<description />
+				<data-type>CHAR</data-type>
+				<max-size>250</max-size>
+			</column>
+			<column name="PRIORITY">
+				<data-type>INTEGER</data-type>
+				<default-value>1</default-value>
+				<nullable>false</nullable>
+			</column>
+	            <column name="EXECUTION_START_TIME">
+	                <data-type>BIGINT</data-type>
+	                <nullable>true</nullable>
+	            </column>
+	            <column name="EXECUTION_FINISH_TIME">
+	                <data-type>BIGINT</data-type>
+	                <nullable>true</nullable>
+	            </column>
+		</columns>
+		<primary-key name="ADSMReqMonitorTask_PK">
+			<primary-key-column>REQ_MONITOR_TASK_ID</primary-key-column>
+		</primary-key>
+		<foreign-keys>
+			<foreign-key reference-table-name="ADSMReqMonitorTaskSet" name="ADSMReqMonitorTask_FK">
+				<fk-columns>
+					<fk-column>
+						<fk-local-column>REQ_MONITOR_TASKSET_ID</fk-local-column>
+						<fk-reference-column>REQ_MONITOR_TASKSET_ID</fk-reference-column>
+					</fk-column>
+				</fk-columns>
+				<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+			</foreign-key>
+		</foreign-keys>
+	</table>
+	<table name="WFSLAConditionInputDetails">
+		<description>
+				This table stores the Input Details for each fields in SLA criteria	
+		</description>
+		<columns>
+			<column name="SLA_FIELD_SINGLE_INPUT_ID">
+				<description>Unique ID of the table</description>
+				<data-type>BIGINT</data-type>
+				<uniquevalue-generation>
+					<generator-name>WFSLAConditionInputDetails.SLA_FIELD_SINGLE_INPUT_ID</generator-name>
+				</uniquevalue-generation>
+			</column>
+			<column name="SLA_FIELD_ID">
+				<description>Unique ID of the SLA fields</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="VARIABLE_NAME">
+				<description>Name of the Property</description>
+				<data-type>CHAR</data-type>
+				<max-size>250</max-size>
+			</column>
+			<column name="VALUE">
+				<description>Value of the Property</description>
+				<data-type>CHAR</data-type>
+				<max-size>1000</max-size>
+			</column>
+			<column name="IS_MULTIPLE_VALUE">
+				<description>Whether the field has multiple value or not</description>
+				<data-type>BOOLEAN</data-type>
+				<default-value>false</default-value>
+			</column>
+		</columns>
+		<primary-key name="WFSLAConditionInputDetails_PK">
+			<primary-key-column>SLA_FIELD_SINGLE_INPUT_ID</primary-key-column>
+		</primary-key>
+		<foreign-keys>
+			<foreign-key name="WFSLAConditionInputDetails_FK" reference-table-name="WFSLAConditionDetails">
+				<fk-columns>
+					<fk-column>
+						<fk-local-column>SLA_FIELD_ID</fk-local-column>
+						<fk-reference-column>SLA_FIELD_ID</fk-reference-column>
+					</fk-column>
+				</fk-columns>
+				<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+			</foreign-key>
+		</foreign-keys>
+	</table>
+	<table name="WFSLAEscalationActionDetails">
+		<description>
+				This table stores the Action Details for each of the SLA Escalation	
+		</description>
+		<columns>
+			<column name="ACTION_DETAILS_ID">
+				<description>Unique ID of the table</description>
+				<data-type>BIGINT</data-type>
+				<uniquevalue-generation>
+					<generator-name>WFSLAEscalationActionDetails.ACTION_DETAILS_ID</generator-name>
+				</uniquevalue-generation>
+			</column>
+			<column name="ESCALATION_ID">
+				<description>Unique ID of SLA Escalation</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="ACTION_ID">
+				<description>Unique ID of SLA Escalation action</description>
+				<data-type>INTEGER</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="ACTION_VALUE">
+				<description>Unique ID of SLA Escalation action</description>
+				<data-type>CHAR</data-type>
+				<max-size>250</max-size>
+			</column>
+		</columns>
+		<primary-key name="WFSLAEscalationActionDetails_PK">
+			<primary-key-column>ACTION_DETAILS_ID</primary-key-column>
+		</primary-key>
+		<foreign-keys>
+			<foreign-key reference-table-name="WFSLAEscalation" name="WFSLAEscalationActionDetails_FK1">
+				<fk-columns>
+					<fk-column>
+						<fk-local-column>ESCALATION_ID</fk-local-column>
+						<fk-reference-column>ESCALATION_ID</fk-reference-column>
+					</fk-column>
+				</fk-columns>
+				<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+			</foreign-key>
+		</foreign-keys>
+	</table>
+	<table name="ADSMSchReqActionInputs">
+        <description>
+            
+			Request Details.
+			
+        </description>
+        <columns>
+            <column name="INPUT_ID">
+                <description>A unique id for each Note.</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+                <uniquevalue-generation>
+                    <generator-name>ADSMSchReqActionInputs.INPUT_ID</generator-name>
+                </uniquevalue-generation>
+            </column>
+            <column name="SCHEDULERADETAILS_ID">
+                <description>A unique id for each Note.</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="VARIABLE">
+                <data-type>CHAR</data-type>
+                <max-size>250</max-size>
+                <nullable>true</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="VALUE">
+                <data-type>CHAR</data-type>
+                <max-size>250</max-size>
+                <nullable>true</nullable>
+                <unique>false</unique>
+            </column>
+        </columns>
+        <primary-key name="ADSMSchReqActionInputs_PK">
+            <primary-key-column>INPUT_ID</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <foreign-key reference-table-name="ADSMScheduledRequestActions" name="ADSMSchReqActionInputs_FK">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>SCHEDULERADETAILS_ID</fk-local-column>
+                        <fk-reference-column>SCHEDULERADETAILS_ID</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+    <table name="WFRuleConditionMultipleInputs">
+        <description>
+            
+ 	                 User Input(Multiple) values for each field in Rules.  If 'IS_MULTIPLE_VALUE' column in 'FcFieldsInRuleInputDetails' table is true only, this table is used.
+			
+        </description>
+        <columns>
+            <column name="RULE_FIELD_MULTIPLE_INPUT_ID">
+                <description />
+                <data-type>BIGINT</data-type>
+                <uniquevalue-generation>
+                    <generator-name>WFRuleConditionMultipleInputs.RULE_FIELD_MULTIPLE_INPUT_ID</generator-name>
+                </uniquevalue-generation>
+            </column>
+            <column name="RULE_FIELD_SINGLE_INPUT_ID">
+                <description />
+                <data-type>BIGINT</data-type>
+            </column>
+            <column name="CLIENT_VALUE">
+                <description>For eg, 'displayName' is stored in this column</description>
+                <data-type>CHAR</data-type>
+                <max-size>1000</max-size>
+            </column>
+            <column name="SERVER_VALUE">
+                <description>For eg, 'distinguishedName' is stored in this column</description>
+                <data-type>CHAR</data-type>
+                <max-size>1000</max-size>
+            </column>
+        </columns>
+        <primary-key name="WFRuleConditionMultipleInputs_PK">
+            <primary-key-column>RULE_FIELD_MULTIPLE_INPUT_ID</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <foreign-key name="WFRuleConditionMultipleInputs_FK" reference-table-name="WFRuleConditionInputDetails">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>RULE_FIELD_SINGLE_INPUT_ID</fk-local-column>
+                        <fk-reference-column>RULE_FIELD_SINGLE_INPUT_ID</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+    <table name="ReqMonitorTaskInputToADSMBoard">
+		<description>
+			
+		After Request raised if any data modified (for ex. applied different template) then we have to maintain the history for the inputs at each workflow stage.
+			
+		</description>
+		<columns>
+			<column name="REQ_MONITOR_TASK_INPUT_ID">
+				<data-type>BIGINT</data-type>
+				<uniquevalue-generation>
+					<generator-name>ReqMonitorTaskInputToADSMBoard.REQ_MONITOR_TASK_INPUT_ID</generator-name>
+				</uniquevalue-generation>
+			</column>
+			<column name="REQ_MONITOR_TASK_ID">
+				<description />
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="WF_ELEMENT_ID">
+				<description>Unique Id for the Workflow of an element</description>
+				<data-type>INTEGER</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="VARIABLE_NAME">
+				<description />
+				<data-type>CHAR</data-type>
+				<max-size>250</max-size>
+			</column>
+			<column name="VALUE">
+				<description />
+				<data-type>CHAR</data-type>
+				<max-size>250</max-size>
+			</column>
+		</columns>
+		<primary-key name="ReqMonitorTaskInputToADSMBoard_PK">
+			<primary-key-column>REQ_MONITOR_TASK_INPUT_ID</primary-key-column>
+		</primary-key>
+		<foreign-keys>
+			<foreign-key name="ReqMonitorTaskInputToADSMBoard_FK" reference-table-name="ADSMReqMonitorTask">
+				<fk-columns>
+					<fk-column>
+						<fk-local-column>REQ_MONITOR_TASK_ID</fk-local-column>
+						<fk-reference-column>REQ_MONITOR_TASK_ID</fk-reference-column>
+					</fk-column>
+				</fk-columns>
+				<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+			</foreign-key>
+		</foreign-keys>
+	</table>
+	<table name="ReqMonitorTaskCSVImportResult">
+		<description>
+			
+		Contains the Report Generated types
+			
+		</description>
+		<columns>
+			<column name="UNIQUE_ID">
+				<description />
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+				<uniquevalue-generation>
+					<generator-name>ReqMonitorTaskCSVImportResult.UNIQUE_ID</generator-name>
+				</uniquevalue-generation>
+			</column>
+			<column name="REQ_MONITOR_TASK_ID">
+				<description />
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="USER_CREATION_ID">
+				<description>A name for each icon. Which mapping with ADSMAuNamingAttributes</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+			</column>
+		</columns>
+		<primary-key name="ReqMonitorTaskCSVResult_PK">
+			<primary-key-column>UNIQUE_ID</primary-key-column>
+		</primary-key>
+		<foreign-keys>
+			<foreign-key name="ReqMonitorTaskCSVResult_FK" reference-table-name="ADSMReqMonitorTask">
+				<fk-columns>
+					<fk-column>
+						<fk-local-column>REQ_MONITOR_TASK_ID</fk-local-column>
+						<fk-reference-column>REQ_MONITOR_TASK_ID</fk-reference-column>
+					</fk-column>
+				</fk-columns>
+				<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+			</foreign-key>
+		</foreign-keys>
+	</table>
+	<table name="WFCVCDataSummary">
+        <description>
+            
+				This table will hold CVC input data summary for workflow and Workflow row edit action details.
+				As of now, table's column given with FSM CVC tables. In future, we can extend the columns based on the CVC workflow features.
+			
+        </description>
+        <columns>
+            <column name="UNIQUE_ID">
+                <description>Unique Id for representing Preview result row</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <uniquevalue-generation>
+                    <generator-name>WFFSMReqRowEditActionDetails.UNIQUE_ID</generator-name>
+                </uniquevalue-generation>
+            </column>
+            <column name="REQ_MONITOR_TASK_ID">
+                <description>Monitor task Id</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+            </column>
+            <column name="CVC_DATA_ID">
+                <description>CVC data Id</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+            </column>
+            <column name="ACTION_ID">
+                <description>Request execution additional action id. Default value 1. i.e., Apply changes as raised. Handled for FSM (Subcategory 15). If it is required for others, add a row in WFRequestRowEditActions</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+            </column>
+            <column name="ACTION_VALUE">
+                <description>Display name of the selected object</description>
+                <data-type>CHAR</data-type>
+                <max-size>250</max-size>
+            </column>
+            <column name="ACTION_VALUE_ID">
+                <description>Sid or object guid of selected object.</description>
+                <data-type>CHAR</data-type>
+                <max-size>250</max-size>
+            </column>
+            <column name="ACTION_VALUE_DOMAIN">
+                <description>domain name of selected object.</description>
+                <data-type>CHAR</data-type>
+                <max-size>250</max-size>
+            </column>
+            <column name="HAS_MULTIPLE_EDIT_ACTIONS">
+                <description>Does the action contain multiple edit actions</description>
+                <data-type>BOOLEAN</data-type>
+                <default-value>false</default-value>
+                <nullable>false</nullable>
+            </column>
+            <column name="CVC_DATA_SUMMARY">
+                <description>CVC data summary JSON</description>
+                <data-type>CHAR</data-type>
+                <max-size>1000</max-size>
+                <nullable>false</nullable>
+            </column>
+            <column name="IS_REMOVED">
+                <description>Is removed from the task</description>
+                <data-type>BOOLEAN</data-type>
+                <default-value>false</default-value>
+            </column>
+            <column name="IS_EXECUTED">
+                <description>Is executed</description>
+                <data-type>BOOLEAN</data-type>
+                <default-value>false</default-value>
+            </column>
+            <column name="ACTION_RESULT">
+                <description>Edit action result after execution</description>
+                <data-type>CHAR</data-type>
+                <max-size>250</max-size>
+            </column>
+        </columns>
+        <primary-key name="WFCVCDataSummary_PK">
+            <primary-key-column>UNIQUE_ID</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <foreign-key name="WFCVCDataSummary_FK1" reference-table-name="CVConfigurationData">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>CVC_DATA_ID</fk-local-column>
+                        <fk-reference-column>CVC_DATA_ID</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+            <foreign-key name="WFCVCDataSummary_FK4" reference-table-name="ADSMReqMonitorTask">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>REQ_MONITOR_TASK_ID</fk-local-column>
+                        <fk-reference-column>REQ_MONITOR_TASK_ID</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+    <table name="ReqMonitorTaskACCResults">
+        <description>
+            
+            Entitlement View Task Results
+            
+        </description>
+        <columns>
+            <column name="UNIQUE_ID">
+                <description>Primary key column. Unique id</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <uniquevalue-generation>
+                    <generator-name>ReqMonitorTaskACCResults.UNIQUE_ID</generator-name>
+                </uniquevalue-generation>
+            </column>
+            <column name="REQ_MONITOR_TASK_ID">
+                <description>Mapping with ADSMREQMONITORTASK table</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+            </column>
+            <column name="RESOURCE_ID">
+                <description>Entitlement unique Id. NTFS Share Path, Security Object ID</description>
+                <data-type>CHAR</data-type>
+                <max-size>200</max-size>
+                <nullable>false</nullable>
+            </column>
+            <column name="OBJECT_ID">
+                <description>User GUID / M365 User ID</description>
+                <data-type>CHAR</data-type>
+                <max-size>200</max-size>
+                <nullable>false</nullable>
+            </column>
+            <column name="ENTITLEMENT_DETAILS">
+                <description>Details of one time generated column values which will be used again. Ex : Permission, IS_INHERITED</description>
+                <data-type>CHAR</data-type>
+                <max-size>-1</max-size>
+                <nullable>true</nullable>
+            </column>
+            <column name="CERTIFICATION_STATUS">
+                <description>certification status of object</description>
+                <data-type>INTEGER</data-type>
+                <default-value>0</default-value>
+                <nullable>false</nullable>
+            </column>
+            <column name="STATUS_MESSAGE">
+                <description>status Message</description>
+                <data-type>CHAR</data-type>
+                <max-size>-1</max-size>
+                <nullable>true</nullable>
+            </column>
+        </columns>
+        <primary-key name="ReqMonitorTaskACCResults_PK">
+            <primary-key-column>UNIQUE_ID</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <foreign-key name="ReqMonitorTaskACCResults_FK" reference-table-name="ADSMReqMonitorTask">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>REQ_MONITOR_TASK_ID</fk-local-column>
+                        <fk-reference-column>REQ_MONITOR_TASK_ID</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+    <table name="ReqMonitorTaskRemovedGUIDMap">
+		<description>
+			
+		Deleted GUID list should maintain for each task (whether it might be single action or policy based action)
+			
+		</description>
+		<columns>
+			<column name="REMOVED_GUID_MAP_ID">
+				<description>A unique id for each Note.</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+				<unique>true</unique>
+				<uniquevalue-generation>
+					<generator-name>ReqMonitorTaskRemovedGUIDMap.REMOVED_GUID_MAP_ID</generator-name>
+				</uniquevalue-generation>
+			</column>
+			<column name="REQ_MONITOR_TASK_ID">
+				<description>Mapping with AutoReqActionsHistory</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="TECHNICIAN_NAME">
+				<description>Login Information for the record</description>
+				<data-type>CHAR</data-type>
+				<default-value />
+				<nullable>false</nullable>
+			</column>
+			<column name="BOARD_ID">
+				<description>At what statage the guid will be deleted like while approving/reviewing...</description>
+				<data-type>INTEGER</data-type>
+				<nullable>false</nullable>
+		</column>
+		<column name="DELETED_TIME">
+			<description>Deleted Time</description>
+			<data-type>BIGINT</data-type>
+			<nullable>true</nullable>
+			<unique>false</unique>
+		</column>
+		<column name="REMARKS">
+			<description />
+			<data-type>CHAR</data-type>
+			<max-size>250</max-size>
+			<nullable>false</nullable>
+		</column>
+		<column name="IS_INPUT_GROUP">
+			<description>Is the input object is group ? </description>
+			<data-type>BOOLEAN</data-type>
+			<default-value>false</default-value>
+		</column>
+		<column name="IS_REJECTED">
+			<description>Is the input object is rejected by manager workflow ? </description>
+			<data-type>BOOLEAN</data-type>
+			<default-value>false</default-value>
+		</column>
+		<column name="LOGIN_ID">
+	        	<description>Unique identifier</description>
+		        <data-type>BIGINT</data-type>
+			<nullable>true</nullable>
+		</column>
+		</columns>
+
+		<primary-key name="ReqMonitorTaskRemoveGUIDMap_PK">
+		<primary-key-column>REMOVED_GUID_MAP_ID</primary-key-column>
+		</primary-key>
+		<foreign-keys>
+		<foreign-key reference-table-name="ADSMReqMonitorTask" name="ReqMonitorTaskRemoveGUIDMap_FK">
+			<fk-columns>
+				<fk-column>
+					<fk-local-column>REQ_MONITOR_TASK_ID</fk-local-column>
+					<fk-reference-column>REQ_MONITOR_TASK_ID</fk-reference-column>
+				</fk-column>
+			</fk-columns>
+			<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+		</foreign-key>
+
+
+		</foreign-keys>
+	</table>
+	<table name="ReqMonitorTaskACCObjectIDMap">
+        <description>
+            
+                Used to map the certified object with workflow task occurred on each workflow step
+            
+        </description>
+        <columns>
+            <column name="TASK_OBJECT_ID_MAP">
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>true</unique>
+                <uniquevalue-generation>
+                    <generator-name>ReqMonitorTaskACCObjectIDMap.TASK_OBJECT_ID_MAP</generator-name>
+                </uniquevalue-generation>
+            </column>
+            <column name="REQ_MONITOR_TASK_ID">
+                <description>Mapped with ReqMonitorTaskResultDetails</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="TECHNICIAN_NAME">
+                <data-type>CHAR</data-type>
+                <max-size>-1</max-size>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="BOARD_ID">
+                <data-type>INTEGER</data-type>
+                <max-size>10</max-size>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="MODIFIED_TIME">
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="LOGIN_ID">
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+        </columns>
+        <primary-key name="ReqMonitorTaskACCObjectIDMap_PK">
+            <primary-key-column>TASK_OBJECT_ID_MAP</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <foreign-key name="ReqMonitorTaskACCObjectIDMap_FK" reference-table-name="ADSMReqMonitorTask" isbidirectional="false">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>REQ_MONITOR_TASK_ID</fk-local-column>
+                        <fk-reference-column>REQ_MONITOR_TASK_ID</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+    <table name="ReqMonitorTaskResultDetails">
+		<description>
+		
+		TaskId vs Objectguid status message.
+		
+		</description>
+		<columns>
+		<column name="UNIQUE_ID">
+			<description> </description>
+			<data-type>BIGINT</data-type>
+			<nullable>false</nullable>
+			<uniquevalue-generation>
+				<generator-name>ReqMonitorTaskResultDetails.UNIQUE_ID</generator-name>
+			</uniquevalue-generation>
+		</column>
+		<column name="REQ_MONITOR_TASK_ID">
+			<description />
+			<data-type>BIGINT</data-type>
+			<nullable>false</nullable>
+		</column>
+		<column name="OBJECT_GUID">
+			<description>object guid</description>
+			<data-type>CHAR</data-type>
+			<max-size>50</max-size>
+		</column>
+		<column name="MESSAGE">
+			<description />
+			<data-type>CHAR</data-type>
+			<max-size>-1</max-size>
+		</column>
+		<column name="IS_SUCCESS">
+			<description>It will be used to get the modification status of the object</description>
+			<data-type>BOOLEAN</data-type>
+			<default-value>true</default-value>
+		</column>
+		</columns>
+		<primary-key name="ReqMonitorTaskResultDetails_PK">
+		<primary-key-column>UNIQUE_ID</primary-key-column>
+		</primary-key>
+		<foreign-keys>
+		<foreign-key name="ReqMonitorTaskResultDetails_FK" reference-table-name="ADSMReqMonitorTask">
+			<fk-columns>
+				<fk-column>
+					<fk-local-column>REQ_MONITOR_TASK_ID</fk-local-column>
+					<fk-reference-column>REQ_MONITOR_TASK_ID</fk-reference-column>
+				</fk-column>
+			</fk-columns>
+			<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+		</foreign-key>
+		</foreign-keys>
+	</table>
+	<table name="ReqMonitorTaskInputDetails">
+		<description>
+			
+		Input handling for all the task...If ismultiple value is true then it has to look for the ADtaskmultipleinputdetails table.
+			
+		</description>
+		<columns>
+			<column name="TASK_SINGLE_INPUT_ID">
+				<description>Unique Id</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+				<uniquevalue-generation>
+					<generator-name>ReqMonitorTaskInputDetails.TASK_SINGLE_INPUT_ID</generator-name>
+				</uniquevalue-generation>
+			</column>
+			<column name="REQ_MONITOR_TASK_ID">
+				<description />
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="VARIABLE_NAME">
+				<description />
+				<data-type>CHAR</data-type>
+				<max-size>250</max-size>
+			</column>
+			<column name="VALUE">
+				<description />
+				<data-type>CHAR</data-type>
+				<max-size>-1</max-size>
+			</column>
+			<column name="IS_MULTIPLE_VALUE">
+				<description>if it is true then we need to get the multiple values from ADMPTaskMultipleInputDetails</description>
+				<data-type>BOOLEAN</data-type>
+				<default-value>false</default-value>
+			</column>
+		</columns>
+		<primary-key name="ReqMonitorTaskInputDetails_PK">
+			<primary-key-column>TASK_SINGLE_INPUT_ID</primary-key-column>
+		</primary-key>
+		<foreign-keys>
+			<foreign-key name="ReqMonitorTaskInputDetails_FK" reference-table-name="ADSMReqMonitorTask">
+				<fk-columns>
+					<fk-column>
+						<fk-local-column>REQ_MONITOR_TASK_ID</fk-local-column>
+						<fk-reference-column>REQ_MONITOR_TASK_ID</fk-reference-column>
+					</fk-column>
+				</fk-columns>
+				<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+			</foreign-key>
+		</foreign-keys>
+	</table>
+	<table name="WFSLAConditionMultipleInputs">
+		<description>
+				This table stores the multiple values for each fields if any in SLA criteria	
+		</description>
+		<columns>
+			<column name="SLA_FIELD_MULTIPLE_INPUT_ID">
+				<description>Unique ID of the table</description>
+				<data-type>BIGINT</data-type>
+				<uniquevalue-generation>
+					<generator-name>WFSLAConditionMultipleInputs.SLA_FIELD_MULTIPLE_INPUT_ID</generator-name>
+				</uniquevalue-generation>
+			</column>
+			<column name="SLA_FIELD_SINGLE_INPUT_ID">
+				<description>Unique ID of the 'WFSLAConditionInputDetails' table</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="CLIENT_VALUE">
+				<description>Label of the input</description>
+				<data-type>CHAR</data-type>
+				<max-size>1000</max-size>
+			</column>
+			<column name="SERVER_VALUE">
+				<description>Value of the input</description>
+				<data-type>CHAR</data-type>
+				<max-size>1000</max-size>
+			</column>
+		</columns>
+		<primary-key name="WFSLAConditionMultipleInputs_PK">
+			<primary-key-column>SLA_FIELD_MULTIPLE_INPUT_ID</primary-key-column>
+		</primary-key>
+		<foreign-keys>
+			<foreign-key name="WFSLAConditionMultipleInputs_FK" reference-table-name="WFSLAConditionInputDetails">
+				<fk-columns>
+					<fk-column>
+						<fk-local-column>SLA_FIELD_SINGLE_INPUT_ID</fk-local-column>
+						<fk-reference-column>SLA_FIELD_SINGLE_INPUT_ID</fk-reference-column>
+					</fk-column>
+				</fk-columns>
+				<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+			</foreign-key>
+		</foreign-keys>
+	</table>
+	<table name="WFSLAAssignee">
+		<description>
+				This table stores the assignee details for the SLA, if any	
+		</description>
+		<columns>
+			<column name="SLA_ASSIGNEE_ID">
+				<description>Unique ID of the table</description>
+				<data-type>BIGINT</data-type>
+				<uniquevalue-generation>
+					<generator-name>WFSLAAssignee.SLA_ASSIGNEE_ID</generator-name>
+				</uniquevalue-generation>
+			</column>
+			<column name="ACTION_DETAILS_ID">
+				<description>Unique ID of the WFSLAEscalationActionDetails table</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="LOGIN_ID">
+				<description>Unique ID of the notification template</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="IS_GROUP">
+				<description>Whether this row is a group or not?</description>
+				<data-type>BOOLEAN</data-type>
+	                <default-value>false</default-value>
+			</column>
+		</columns>
+		<primary-key name="WFSLAAssignee_PK">
+			<primary-key-column>SLA_ASSIGNEE_ID</primary-key-column>
+		</primary-key>
+		<foreign-keys>
+			<foreign-key reference-table-name="WFSLAEscalationActionDetails" name="WFSLAAssignee_FK">
+				<fk-columns>
+					<fk-column>
+						<fk-local-column>ACTION_DETAILS_ID</fk-local-column>
+						<fk-reference-column>ACTION_DETAILS_ID</fk-reference-column>
+					</fk-column>
+				</fk-columns>
+				<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+			</foreign-key>
+		</foreign-keys>
+	</table>
+	<table name="WFSLANotification">
+		<description>
+				This table stores the notification details for the SLA, if any	
+		</description>
+		<columns>
+			<column name="SLA_NOTIFICATION_ID">
+				<description>Unique ID of the table</description>
+				<data-type>BIGINT</data-type>
+				<uniquevalue-generation>
+					<generator-name>WFSLANotification.SLA_NOTIFICATION_ID</generator-name>
+				</uniquevalue-generation>
+			</column>
+			<column name="ACTION_DETAILS_ID">
+				<description>Unique ID of the WFSLAEscalationActionDetails table</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+			</column>
+			<column name="MGMT_NOTIFICATION_TEMPLATE_ID">
+				<description>Unique ID of the notification template</description>
+				<data-type>BIGINT</data-type>
+				<nullable>false</nullable>
+			</column>
+		</columns>
+		<primary-key name="WFSLANotification_PK">
+			<primary-key-column>SLA_NOTIFICATION_ID</primary-key-column>
+		</primary-key>
+		<foreign-keys>
+			<foreign-key reference-table-name="WFSLAEscalationActionDetails" name="WFSLANotification_FK1">
+				<fk-columns>
+					<fk-column>
+						<fk-local-column>ACTION_DETAILS_ID</fk-local-column>
+						<fk-reference-column>ACTION_DETAILS_ID</fk-reference-column>
+					</fk-column>
+				</fk-columns>
+				<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+			</foreign-key>
+			<foreign-key reference-table-name="MgmtNotifyTemplates" name="WFSLANotification_FK2">
+				<fk-columns>
+					<fk-column>
+						<fk-local-column>MGMT_NOTIFICATION_TEMPLATE_ID</fk-local-column>
+						<fk-reference-column>MGMT_NOTIFICATION_TEMPLATE_ID</fk-reference-column>
+					</fk-column>
+				</fk-columns>
+				<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+			</foreign-key>
+		</foreign-keys>
+	</table>
+    <table name="ReqMonitorACCTaskResultMacroMapping">
+        <description>
+            
+		Object vs Assigned Manager / Owner
+		
+        </description>
+        <columns>
+            <column name="UNIQUE_ID">
+                <description> </description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <uniquevalue-generation>
+                    <generator-name>ReqMonitorACCTaskResultMacroMapping.UNIQUE_ID</generator-name>
+                </uniquevalue-generation>
+            </column>
+            <column name="REQ_MONITOR_TASK_RESULT_ID">
+                <description> </description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+            </column>
+            <column name="REQ_MONITOR_TASK_ID">
+                <description />
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+            </column>
+            <column name="OBJECT_GUID">
+                <description>object guid / object Id manager user</description>
+                <data-type>CHAR</data-type>
+                <max-size>2500</max-size>
+                <nullable>false</nullable>
+            </column>
+            <column name="MANAGER_GUID">
+                <description>object guid</description>
+                <data-type>CHAR</data-type>
+                <max-size>-1</max-size>
+                <nullable>true</nullable>
+            </column>
+            <column name="MANAGER_GROUP_GUID">
+                <description>object guid</description>
+                <data-type>CHAR</data-type>
+                <max-size>50</max-size>
+                <nullable>true</nullable>
+            </column>
+            <column name="MANAGER_DISTINGUISHED_NAME">
+                <description>Distinguished Name of manager</description>
+                <data-type>CHAR</data-type>
+                <max-size>1025</max-size>
+                <unique>false</unique>
+            </column>
+            <column name="LOGIN_ID">
+                <description>Manager Login ID</description>
+                <data-type>BIGINT</data-type>
+                <nullable>true</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="VALIDATION_STATUS">
+                <description />
+                <data-type>BOOLEAN</data-type>
+                <nullable>true</nullable>
+            </column>
+        </columns>
+        <primary-key name="ReqMonitorACCTaskResultMacroMapping_PK">
+            <primary-key-column>UNIQUE_ID</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <foreign-key name="ReqMonitorACCTaskResultMacroMapping_FK" reference-table-name="ReqMonitorTaskACCResults">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>REQ_MONITOR_TASK_RESULT_ID</fk-local-column>
+                        <fk-reference-column>UNIQUE_ID</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+    <table name="ReqMonitorTaskModifiedObjIndex">
+        <description>
+            
+		What are all changes are done for each index(AdsmAUNamingAttributes.USER_INDEX) between after request created and till request executed. (Either technician may be delete the object from request or modify attributeValue.)
+			
+        </description>
+        <columns>
+            <column name="MODIFIED_OBJECT_INDEX_MAP_ID">
+                <description>A unique id for each Note.</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>true</unique>
+                <uniquevalue-generation>
+                    <generator-name>ReqMonitorTaskModifiedObjIndex.UNIQUE_ID</generator-name>
+                </uniquevalue-generation>
+            </column>
+            <column name="REMOVED_GUID_MAP_ID">
+                <description>Mapping with ReqActionRemovedObjectDetails</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+            </column>
+            <column name="USER_INDEX">
+                <description>index for User Details</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+            </column>
+            <column name="MODIFIED_TIME">
+                <description>Deleted Time</description>
+                <data-type>BIGINT</data-type>
+                <nullable>true</nullable>
+                <unique>false</unique>
+            </column>
+        </columns>
+        <primary-key name="ReqMonitorTaskModifiedObjIndex_PK">
+            <primary-key-column>MODIFIED_OBJECT_INDEX_MAP_ID</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <foreign-key name="ReqMonitorTaskModifiedObjIndex_FK" reference-table-name="ReqMonitorTaskRemovedGUIDMap">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>REMOVED_GUID_MAP_ID</fk-local-column>
+                        <fk-reference-column>REMOVED_GUID_MAP_ID</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+    <table name="ReqMonitorTaskRemovedGUID">
+        <description>
+            
+		Deleted GUID list should maintain for each task (whether it might be single action or policy based action)
+			
+        </description>
+        <columns>
+            <column name="UNIQUE_ID">
+                <description>A unique id for each Note.</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>true</unique>
+                <uniquevalue-generation>
+                    <generator-name>ReqMonitorTaskRemovedGUID.UNIQUE_ID</generator-name>
+                </uniquevalue-generation>
+            </column>
+            <column name="REMOVED_GUID_MAP_ID">
+                <description>Mapping with ReqActionRemovedObjectDetails</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+            </column>
+            <column name="OBJECT_GUID">
+                <description>object guid</description>
+                <data-type>CHAR</data-type>
+                <max-size>50</max-size>
+            </column>
+        </columns>
+        <primary-key name="ReqMonitorTaskRemovedGUID_PK">
+            <primary-key-column>UNIQUE_ID</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <foreign-key name="ReqMonitorTaskRemovedGUID_FK" reference-table-name="ReqMonitorTaskRemovedGUIDMap">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>REMOVED_GUID_MAP_ID</fk-local-column>
+                        <fk-reference-column>REMOVED_GUID_MAP_ID</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+    <table name="ReqMonitorTaskACCObjectIDDetails">
+        <description>
+            
+                Used to map the certified object with workflow task occurred on each workflow step
+            
+        </description>
+        <columns>
+            <column name="CERTIFIED_OBJECT_ID">
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>true</unique>
+                <uniquevalue-generation>
+                    <generator-name>ReqMonitorTaskACCObjectIDDetails.CERTIFIED_OBJECT_ID</generator-name>
+                </uniquevalue-generation>
+            </column>
+            <column name="TASK_OBJECT_ID_MAP">
+                <description>Mapped with ReqMonitorTaskResultDetails</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="OBJECT_UNIQUE_ID">
+                <data-type>CHAR</data-type>
+                <max-size>250</max-size>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="CERTIFICATION_STATUS">
+                <data-type>INTEGER</data-type>
+                <max-size>10</max-size>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="COMMENTS">
+                <data-type>CHAR</data-type>
+                <max-size>250</max-size>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+        </columns>
+        <primary-key name="ReqMonitorTaskACCObjectIDDetails_PK">
+            <primary-key-column>CERTIFIED_OBJECT_ID</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <foreign-key name="ReqMonitorTaskACCObjectIDDetails_FK" reference-table-name="ReqMonitorTaskACCObjectIDMap" isbidirectional="false">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>TASK_OBJECT_ID_MAP</fk-local-column>
+                        <fk-reference-column>TASK_OBJECT_ID_MAP</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+    <table name="ReqMonitorTaskResultManagerMapping">
+		<description>
+		
+		Object vs Assigned Manager
+		
+		</description>
+		<columns>
+		<column name="UNIQUE_ID">
+			<description> </description>
+			<data-type>BIGINT</data-type>
+			<nullable>false</nullable>
+			<uniquevalue-generation>
+				<generator-name>ReqMonitorTaskResultManagerMapping.UNIQUE_ID</generator-name>
+			</uniquevalue-generation>
+		</column>
+		<column name="REQ_MONITOR_TASK_RESULT_ID">
+			<description> </description>
+			<data-type>BIGINT</data-type>
+			<nullable>false</nullable>
+		</column>
+		<column name="REQ_MONITOR_TASK_ID">
+			<description />
+			<data-type>BIGINT</data-type>
+			<nullable>false</nullable>
+		</column>
+		<column name="OBJECT_GUID">
+			<description>object guid manager user</description>
+			<data-type>CHAR</data-type>
+			<max-size>50</max-size>
+			<nullable>false</nullable>
+		</column>
+		<column name="MANAGER_GUID">
+			<description>object guid</description>
+			<data-type>CHAR</data-type>
+			<max-size>50</max-size>
+			<nullable>true</nullable>
+		</column>
+		<column name="MANAGER_GROUP_GUID">
+			<description>object guid</description>
+			<data-type>CHAR</data-type>
+			<max-size>50</max-size>
+			<nullable>true</nullable>
+		</column>
+	        <column name="MANAGER_DISTINGUISHED_NAME">
+	            <description>Distinguished Name of manager</description>
+	            <data-type>CHAR</data-type>
+	            <max-size>1025</max-size>
+	            <unique>false</unique>
+	        </column>
+	        <column name="LOGIN_ID">
+	            <description>Manager Login ID</description>
+	            <data-type>BIGINT</data-type>
+	            <nullable>true</nullable>
+	            <unique>false</unique>
+	        </column>
+		<column name="VALIDATION_STATUS">
+			<description />
+			<data-type>BOOLEAN</data-type>
+			<nullable>true</nullable>
+		</column>
+		</columns>
+		<primary-key name="ReqMonitorTaskResultManagerMapping_PK">
+		<primary-key-column>UNIQUE_ID</primary-key-column>
+		</primary-key>
+		<foreign-keys>
+		<foreign-key name="ReqMonitorTaskResultManagerMapping_FK" reference-table-name="ReqMonitorTaskResultDetails">
+			<fk-columns>
+				<fk-column>
+					<fk-local-column>REQ_MONITOR_TASK_RESULT_ID</fk-local-column>
+					<fk-reference-column>UNIQUE_ID</fk-reference-column>
+				</fk-column>
+			</fk-columns>
+			<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+		</foreign-key>
+		</foreign-keys>
+	</table>
+	<table name="ADSMACCRequestStatus">
+        <description>
+            
+                Store Status of each input object
+            
+        </description>
+        <columns>
+            <column name="CERT_STATUS_ID">
+                <description>A unique id for each input.</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>true</unique>
+                <uniquevalue-generation>
+                    <generator-name>ADSMACCRequestStatus.CERT_STATUS_ID</generator-name>
+                </uniquevalue-generation>
+            </column>
+            <column name="TASK_RESULT_DETAILS_ID">
+                <description>Mapped with ReqMonitorTaskResultDetails</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>true</unique>
+            </column>
+            <column name="CERTIFICATION_STATUS">
+                <description>
+                    0 - No Action
+                    1 - Approved
+                    2 - Revoked
+                </description>
+                <data-type>INTEGER</data-type>
+                <max-size>10</max-size>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+        </columns>
+        <primary-key name="ADSMACCRequestStatus_PK">
+            <primary-key-column>CERT_STATUS_ID</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <foreign-key name="ADSMACCRequestStatus_FK" reference-table-name="ReqMonitorTaskResultDetails" isbidirectional="false">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>TASK_RESULT_DETAILS_ID</fk-local-column>
+                        <fk-reference-column>UNIQUE_ID</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+    <table name="ReqMonitorTaskMultiInput">
+		<description>
+			
+		some relation is needed for multiple from single input
+		
+		</description>
+		<columns>
+		<column name="UNIQUE_ID">
+			<description>unique Id </description>
+			<data-type>BIGINT</data-type>
+			<nullable>false</nullable>
+			<uniquevalue-generation>
+				<generator-name>ReqMonitorTaskMultiInput.UNIQUE_ID</generator-name>
+			</uniquevalue-generation>
+		</column>
+		<column name="TASK_SINGLE_INPUT_ID">
+			<description />
+			<data-type>BIGINT</data-type>
+			<nullable>false</nullable>
+		</column>
+		<column name="CLIENT_VALUE">
+			<description />
+			<data-type>CHAR</data-type>
+			<max-size>-1</max-size>
+		</column>
+		<column name="SERVER_VALUE">
+			<description />
+			<data-type>CHAR</data-type>
+			<max-size>-1</max-size>
+		</column>
+		</columns>
+		<primary-key name="ReqMonitorTaskMultiInput_PK">
+		<primary-key-column>UNIQUE_ID</primary-key-column>
+		</primary-key>
+		<foreign-keys>
+		<foreign-key name="ReqMonitorTaskMultiInput_FK" reference-table-name="ReqMonitorTaskInputDetails">
+			<fk-columns>
+				<fk-column>
+					<fk-local-column>TASK_SINGLE_INPUT_ID</fk-local-column>
+					<fk-reference-column>TASK_SINGLE_INPUT_ID</fk-reference-column>
+				</fk-column>
+			</fk-columns>
+			<fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+		</foreign-key>
+		</foreign-keys>
+	</table>
+	<table name="ReqMonitorTaskRemovedObjDetail">
+        <description>
+            
+		Maintained deleted index(AdsmAUNamingAttributes.USER_INDEX) details. Maintained single value column details.
+			
+        </description>
+        <columns>
+            <column name="UNIQUE_ID">
+                <description>A unique id for each Note.</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>true</unique>
+                <uniquevalue-generation>
+                    <generator-name>ReqMonitorTaskRemovedObjDetail.UNIQUE_ID</generator-name>
+                </uniquevalue-generation>
+            </column>
+            <column name="MODIFIED_OBJECT_INDEX_MAP_ID">
+                <description>Mapping with ReqMonitorTaskRemovedObjectIndex</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+            </column>
+            <column name="ATTRIBUTE_NAME">
+                <description>Name of the ldapName</description>
+                <data-type>CHAR</data-type>
+                <max-size>200</max-size>
+                <nullable>false</nullable>
+            </column>
+            <column name="ATTRIBUTE_VALUE">
+                <description>Value of the ldap, for multivalue columns we stored the with semicolon separated.</description>
+                <data-type>CHAR</data-type>
+                <max-size>-1</max-size>
+                <nullable>false</nullable>
+            </column>
+        </columns>
+        <primary-key name="ReqMonitorTaskRemovedObjDetail_PK">
+            <primary-key-column>UNIQUE_ID</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <foreign-key name="ReqMonitorTaskRemovedObjDetail_FK" reference-table-name="ReqMonitorTaskModifiedObjIndex">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>MODIFIED_OBJECT_INDEX_MAP_ID</fk-local-column>
+                        <fk-reference-column>MODIFIED_OBJECT_INDEX_MAP_ID</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+    <table name="ReqMonitorTaskModifidObjDetail">
+        <description>
+            
+		Maintained attribute value changes.
+			
+        </description>
+        <columns>
+            <column name="UNIQUE_ID">
+                <description>A unique id for each Note.</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>true</unique>
+                <uniquevalue-generation>
+                    <generator-name>ReqMonitorTaskModifidObjDetail.UNIQUE_ID</generator-name>
+                </uniquevalue-generation>
+            </column>
+            <column name="MODIFIED_OBJECT_INDEX_MAP_ID">
+                <description>Mapping with ReqMonitorTaskRemovedObjectIndex</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+            </column>
+            <column name="ATTRIBUTE_NAME">
+                <description>Name of the ldapName</description>
+                <data-type>CHAR</data-type>
+                <max-size>200</max-size>
+                <nullable>false</nullable>
+            </column>
+            <column name="OLD_VALUE">
+                <description>old value of the ldap, for multivalue columns we stored the with semicolon separated.</description>
+                <data-type>CHAR</data-type>
+                <max-size>-1</max-size>
+                <nullable>false</nullable>
+            </column>
+            <column name="NEW_VALUE">
+                <description>new value of the ldap, for multivalue columns we stored the with semicolon separated.</description>
+                <data-type>CHAR</data-type>
+                <max-size>-1</max-size>
+                <nullable>false</nullable>
+            </column>
+            <column name="OBJECT_INDEX_TYPE">
+                <description>it tells whether the row is 'User Data' or 'Template Data' or Result' Data' , etc..
+                    1-&gt;User Data.. 2-&gt;Result Data.. 3-&gt; Rule Data</description>
+                <data-type>INTEGER</data-type>
+            </column>
+        </columns>
+        <primary-key name="ReqMonitorTaskModifidObjDetail_PK">
+            <primary-key-column>UNIQUE_ID</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <foreign-key name="ReqMonitorTaskModifidObjDetail_FK" reference-table-name="ReqMonitorTaskModifiedObjIndex">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>MODIFIED_OBJECT_INDEX_MAP_ID</fk-local-column>
+                        <fk-reference-column>MODIFIED_OBJECT_INDEX_MAP_ID</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+    <table name="ReqMonintorTaskTemplateDetails">
+        <description>
+            
+		Maintained attribute value changes.
+			
+        </description>
+        <columns>
+            <column name="UNIQUE_ID">
+                <description>A unique id for each Note.</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>true</unique>
+                <uniquevalue-generation>
+                    <generator-name>ReqMonintorTaskTemplateDetails.UNIQUE_ID</generator-name>
+                </uniquevalue-generation>
+            </column>
+            <column name="MODIFIED_OBJECT_INDEX_MAP_ID">
+                <description>Mapping with ReqMonitorTaskRemovedObjectIndex</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+            </column>
+            <column name="FIELD_NAME">
+                <description>Name of the ldapName</description>
+                <data-type>CHAR</data-type>
+                <max-size>200</max-size>
+                <nullable>false</nullable>
+            </column>
+            <column name="OLD_VALUE">
+                <description>old value of the ldap, for multivalue columns we stored the with semicolon separated.</description>
+                <data-type>CHAR</data-type>
+                <max-size>-1</max-size>
+                <nullable>false</nullable>
+            </column>
+            <column name="NEW_VALUE">
+                <description>new value of the ldap, for multivalue columns we stored the with semicolon separated.</description>
+                <data-type>CHAR</data-type>
+                <max-size>-1</max-size>
+                <nullable>false</nullable>
+            </column>
+        </columns>
+        <primary-key name="ReqMonintorTaskTemplateDetails_PK">
+            <primary-key-column>UNIQUE_ID</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <foreign-key name="ReqMonintorTaskTemplateDetails_FK" reference-table-name="ReqMonitorTaskModifiedObjIndex">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>MODIFIED_OBJECT_INDEX_MAP_ID</fk-local-column>
+                        <fk-reference-column>MODIFIED_OBJECT_INDEX_MAP_ID</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+    <table name="ReqMonitorTaskACCObjectIDInputs">
+        <description>
+            
+              Used to store the certification inputs
+            
+        </description>
+        <columns>
+            <column name="INPUT_ID">
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>true</unique>
+                <uniquevalue-generation>
+                    <generator-name>ReqMonitorTaskACCObjectIDInputs.INPUT_ID</generator-name>
+                </uniquevalue-generation>
+            </column>
+            <column name="CERTIFIED_OBJECT_ID">
+                <description>Mapped with ReqMonitorTaskACCObjectIDDetails</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="NAME">
+                <data-type>CHAR</data-type>
+                <max-size>-1</max-size>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="VALUE">
+                <data-type>CHAR</data-type>
+                <max-size>-1</max-size>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+        </columns>
+        <primary-key name="ReqMonitorTaskACCObjectIDInputs_PK">
+            <primary-key-column>INPUT_ID</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <foreign-key name="ReqMonitorTaskACCObjectIDInputs_FK" reference-table-name="ReqMonitorTaskACCObjectIDDetails" isbidirectional="false">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>CERTIFIED_OBJECT_ID</fk-local-column>
+                        <fk-reference-column>CERTIFIED_OBJECT_ID</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+    <table name="ADSMACCRequestToObjectDetails">
+        <description>
+            
+                Mapping with each input object
+            
+        </description>
+        <columns>
+            <column name="UNIQUE_ID">
+                <description>A unique id for each input.</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>true</unique>
+                <uniquevalue-generation>
+                    <generator-name>ADSMACCRequestToObjectDetails.UNIQUE_ID</generator-name>
+                </uniquevalue-generation>
+            </column>
+            <column name="CERT_STATUS_ID">
+                <description>Mapped with ADSMACCRequestStatus</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="NAME">
+                <data-type>CHAR</data-type>
+                <max-size>-1</max-size>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="VALUE">
+                <data-type>CHAR</data-type>
+                <max-size>-1</max-size>
+                <nullable>false</nullable>
+                <unique>false</unique>
+            </column>
+        </columns>
+        <primary-key name="ADSMACCRequestToObjectDetails_PK">
+            <primary-key-column>UNIQUE_ID</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <foreign-key name="ADSMACCRequestToObjectDetails_FK" reference-table-name="ADSMACCRequestStatus" isbidirectional="false">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>CERT_STATUS_ID</fk-local-column>
+                        <fk-reference-column>CERT_STATUS_ID</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+    <table name="ReqMonitorACCIndividualStatus">
+        <description>
+            
+            Maintains induvidual status for Macro based technicians
+            
+        </description>
+        <columns>
+            <column name="UNIQUE_ID">
+                <description>Primary key column. Unique id</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <uniquevalue-generation>
+                    <generator-name>ReqMonitorACCIndividualStatus.UNIQUE_ID</generator-name>
+                </uniquevalue-generation>
+            </column>
+            <column name="REQ_MONITOR_TASK_MULTIPLE_INPUT_ID">
+                <description>Mapping with reqmonitortaskmultiinput table</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+            </column>
+            <column name="REQ_MONITOR_TASK_ID">
+                <description>Mapping with reqmonitortaskmultiinput table</description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+            </column>
+
+            <column name="OBJECT_GUID">
+                <description>GUID of the induvidual object</description>
+                <data-type>CHAR</data-type>
+                <max-size>50</max-size>
+                <nullable>false</nullable>
+            </column>
+            <column name="CERTIFICATION_STATUS">
+                <description>Status for induvidual macro technicians</description>
+                <data-type>INTEGER</data-type>
+                <nullable>false</nullable>
+            </column>
+        </columns>
+        <primary-key name="ReqMonitorACCIndividualStatus_PK">
+            <primary-key-column>UNIQUE_ID</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <foreign-key name="ReqMonitorACCIndividualStatus_FK" reference-table-name="ReqMonitorTaskMultiInput">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>REQ_MONITOR_TASK_MULTIPLE_INPUT_ID</fk-local-column>
+                        <fk-reference-column>UNIQUE_ID</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+    <table name="ReqMonitorTaskMultiInputManagerMapping">
+        <description>
+            
+		Object vs Assigned Manager
+		
+        </description>
+        <columns>
+            <column name="UNIQUE_ID">
+                <description> </description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+                <uniquevalue-generation>
+                    <generator-name>ReqMonitorTaskMultiInputManagerMapping.UNIQUE_ID</generator-name>
+                </uniquevalue-generation>
+            </column>
+            <column name="REQ_MONITOR_TASK_MULTIPLE_INPUT_ID">
+                <description> </description>
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+            </column>
+            <column name="REQ_MONITOR_TASK_ID">
+                <description />
+                <data-type>BIGINT</data-type>
+                <nullable>false</nullable>
+            </column>
+            <column name="SERVER_VALUE">
+                <description />
+                <data-type>CHAR</data-type>
+                <max-size>-1</max-size>
+            </column>
+            <column name="OBJECT_GUID">
+                <description>object guid</description>
+                <data-type>CHAR</data-type>
+                <max-size>50</max-size>
+                <nullable>false</nullable>
+            </column>
+            <column name="MANAGER_GUID">
+                <description>object guid of manager user</description>
+                <data-type>CHAR</data-type>
+                <max-size>50</max-size>
+                <nullable>true</nullable>
+            </column>
+            <column name="MANAGER_GROUP_GUID">
+                <description>object guid</description>
+                <data-type>CHAR</data-type>
+                <max-size>50</max-size>
+                <nullable>true</nullable>
+            </column>
+            <column name="MANAGER_DISTINGUISHED_NAME">
+                <description>Distinguished Name</description>
+                <data-type>CHAR</data-type>
+                <max-size>1025</max-size>
+                <unique>false</unique>
+            </column>
+            <column name="LOGIN_ID">
+                <description>Manager Login ID</description>
+                <data-type>BIGINT</data-type>
+                <nullable>true</nullable>
+                <unique>false</unique>
+            </column>
+            <column name="VALIDATION_STATUS">
+                <description />
+                <data-type>BOOLEAN</data-type>
+                <nullable>true</nullable>
+            </column>
+        </columns>
+        <primary-key name="ReqMonitorTaskMultiInputManagerMapping_PK">
+            <primary-key-column>UNIQUE_ID</primary-key-column>
+        </primary-key>
+        <foreign-keys>
+            <foreign-key name="ReqMonitorTaskMultiInputManagerMapping_FK" reference-table-name="ReqMonitorTaskMultiInput">
+                <fk-columns>
+                    <fk-column>
+                        <fk-local-column>REQ_MONITOR_TASK_MULTIPLE_INPUT_ID</fk-local-column>
+                        <fk-reference-column>UNIQUE_ID</fk-reference-column>
+                    </fk-column>
+                </fk-columns>
+                <fk-constraints>ON-DELETE-CASCADE</fk-constraints>
+            </foreign-key>
+        </foreign-keys>
+    </table>
+    </data-dictionary>

@@ -1,4 +1,4 @@
-package com.sankar.core.adapter.output;
+package com.sankar.core.adapter.output.service;
 
 import com.sankar.core.domain.dto.response.UserLoginResponse;
 import com.sankar.core.domain.port.output.JwtServicePort;
@@ -12,7 +12,6 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 
 import java.security.Key;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Date;
@@ -28,6 +27,7 @@ public class JwtService implements JwtServicePort {
     private String SECRET;
 
 
+    public static final String ORGANIZATION_CLAIM = "organization";
     private static final String TOKEN_TYPE_CLAIM = "tokenType";
     private static final String ACCESS_TOKEN_TYPE = "access";
     private static final String REFRESH_TOKEN_TYPE = "refresh";
@@ -38,6 +38,13 @@ public class JwtService implements JwtServicePort {
         return createToken(claims, email, TimeUnit.MINUTES.toMillis(30));
     }
 
+    public String getAccessToken(String email, String organization) { // Use email as username
+        Map<String, Object> claims = new HashMap<>();
+        claims.put(TOKEN_TYPE_CLAIM, ACCESS_TOKEN_TYPE);
+        claims.put(ORGANIZATION_CLAIM, organization);
+        return createToken(claims, email, TimeUnit.MINUTES.toMillis(30));
+    }
+
     public String getRefreshToken(String email) { // Use email as username
         Map<String, Object> claims = new HashMap<>();
         claims.put(TOKEN_TYPE_CLAIM, REFRESH_TOKEN_TYPE);
@@ -45,7 +52,9 @@ public class JwtService implements JwtServicePort {
         return createToken(claims, email, millis);
     }
 
-    private String createToken(Map<String, Object> claims, String email, Long duration) {
+    private String createToken(Map<String, Object> claims,
+                               String email,
+                               Long duration) {
 
         return Jwts.builder()
                 .setClaims(claims)
@@ -148,15 +157,28 @@ public class JwtService implements JwtServicePort {
     }
 
     @Override
+    public UserLoginResponse getTokens(String email, String organization) {
+        String token = getAccessToken(email, organization);
+        String refreshToken = getRefreshToken(email);
+        LocalDateTime date = extractExpiration(token);
+        return new UserLoginResponse(token, refreshToken, date);
+    }
+
+    @Override
     public boolean isValidRefreshToken(String token) {
         return !isTokenExpired(token) && isRefreshToken(token);
     }
 
     @Override
-    public String getAccessTokenByRefreshToken(String token){
-        if(!isTokenExpired(token) && isRefreshToken(token)){
+    public String getAccessTokenByRefreshToken(String token) {
+        if (!isTokenExpired(token) && isRefreshToken(token)) {
             return getAccessToken(extractEmail(token));
         }
+        return null;
+    }
+
+    @Override
+    public String extractOrganization(String token) {
         return null;
     }
 }

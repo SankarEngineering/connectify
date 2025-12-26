@@ -47,18 +47,13 @@ function ProtectedRoutes() {
       // User has organization - redirect based on device type
       if (currentSegment === 'organization') {
         // Redirect to appropriate page based on device
-        router.replace(isMobile ? '/chat' : '/home');
+        router.replace('/chat');
       } else if (isMobile) {
         // Mobile: redirect to chat if on home
         if (currentSegment === 'home') {
           router.replace('/chat');
         }
-      } else {
-        // Web/Tablet: redirect to home if on chat
-        if (currentSegment === 'chat') {
-          router.replace('/home');
-        }
-      }
+      } 
     } else if (!hasOrganization && (currentSegment === 'home' || currentSegment === 'chat')) {
       // User has no organization but is on home/chat page, redirect to organization
       router.replace('/organization');
@@ -104,16 +99,16 @@ function RootLayoutNav() {
 
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      {isAuthenticated ? (
-        <UserProvider>
+      <UserProvider>
+        {isAuthenticated ? (
           <ProtectedRoutes />
-        </UserProvider>
-      ) : (
-        <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Screen name="auth" />
-          <Stack.Screen name="[...unmatched]" options={{ headerShown: false }} />
-        </Stack>
-      )}
+        ) : (
+          <Stack screenOptions={{ headerShown: false }}>
+            <Stack.Screen name="auth" />
+            <Stack.Screen name="[...unmatched]" options={{ headerShown: false }} />
+          </Stack>
+        )}
+      </UserProvider>
       <StatusBar style="auto" />
     </ThemeProvider>
   );

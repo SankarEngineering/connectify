@@ -3,11 +3,13 @@ package com.sankar.core.adapter.input;
 import com.sankar.core.domain.dto.request.AddUserRequest;
 import com.sankar.core.domain.dto.request.OrgCreationRequest;
 import com.sankar.core.domain.port.input.OrganizationManagementUseCase;
-import org.springdoc.core.converters.models.Pageable;
 import org.springdoc.core.converters.models.PageableAsQueryParam;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
+
+
 @Transactional
 @RestController
 @RequestMapping("/api/organization")
@@ -32,7 +34,7 @@ public class OrgController {
     @GetMapping("/users")
     @PageableAsQueryParam
     public ResponseEntity<?> getOrgUsers(Pageable pageable) {
-        return organizationManagementUseCase.getOrgUsers();
+        return ResponseEntity.ok(organizationManagementUseCase.getOrgUsers(pageable));
     }
 
     @PostMapping("/users")

@@ -1,3 +1,4 @@
+import { useAuth } from '@/contexts/auth-context';
 import { apiClient, UserMeResponse } from '@/services/api';
 import React, { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 
@@ -13,8 +14,15 @@ const UserContext = createContext<UserContextType | undefined>(undefined);
 export function UserProvider({ children }: { children: ReactNode }) {
   const [userData, setUserData] = useState<UserMeResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const { isAuthenticated } = useAuth();
 
   const refreshUserData = async () => {
+    if (!isAuthenticated) {
+      setUserData(null);
+      setIsLoading(false);
+      return;
+    }
+    
     setIsLoading(true);
     try {
       const data = await apiClient.getUserMe();
@@ -28,8 +36,15 @@ export function UserProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
-    refreshUserData();
-  }, []);
+    if (isAuthenticated) {
+      refreshUserData();
+    } else {
+      // Clear user data when not authenticated
+      setUserData(null);
+      setIsLoading(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthenticated]);
 
   const hasOrganization = !!(userData?.orgId && userData?.orgName);
 

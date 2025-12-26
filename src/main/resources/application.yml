@@ -15,14 +15,12 @@ spring:
       - classpath:db/migration
 
   jpa:
-    show-sql: true
     hibernate:
       ddl-auto: validate
 
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
-        format_sql: true
 
 server:
   port: 9090

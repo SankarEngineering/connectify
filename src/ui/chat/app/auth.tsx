@@ -35,7 +35,7 @@ export default function AuthScreen() {
   // Redirect if already authenticated
   useEffect(() => {
     if (!isLoading && isAuthenticated) {
-      router.replace(isMobile ? '/chat' : '/home');
+      router.replace('/chat');
     }
   }, [isAuthenticated, isLoading, router, isMobile]);
 
@@ -104,7 +104,7 @@ export default function AuthScreen() {
         // Store tokens via auth context
         await login(response.authToken, response.refreshToken);
         // Navigate to appropriate page based on device - it will check user/me and redirect accordingly
-        router.replace(isMobile ? '/chat' : '/home');
+        router.replace('/chat');
       } else {
         const signupData: UserCreationRequest = {
           firstName: formData.firstName,

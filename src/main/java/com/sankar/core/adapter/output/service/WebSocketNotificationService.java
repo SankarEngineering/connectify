@@ -1,6 +1,8 @@
 package com.sankar.core.adapter.output.service;
 
 import com.sankar.core.config.WebSocketSessionRegistry;
+import netscape.javascript.JSObject;
+import org.json.JSONObject;
 import org.springframework.messaging.simp.SimpMessageHeaderAccessor;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.messaging.simp.SimpMessageType;
@@ -52,6 +54,7 @@ public class WebSocketNotificationService {
         headers.put(SimpMessageHeaderAccessor.SESSION_ID_HEADER, sessionId);
         headers.put(SimpMessageHeaderAccessor.MESSAGE_TYPE_HEADER, SimpMessageType.MESSAGE);
         headers.put(SimpMessageHeaderAccessor.DESTINATION_HEADER, "/queue/direct");
-        messagingTemplate.convertAndSendToUser("/queue/direct", message, headers);
+        JSONObject messageToUser = new JSONObject().put("message", message);
+        messagingTemplate.convertAndSend("/queue/direct",messageToUser.toString(), headers);
     }
 }

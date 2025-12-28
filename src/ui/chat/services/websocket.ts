@@ -2,6 +2,7 @@ import { API_BASE_URL } from '@/config/api.config';
 import { Client, IMessage, StompSubscription } from '@stomp/stompjs';
 import { Platform } from 'react-native';
 import { storage } from './storage';
+import { apiClient } from './api';
 
 // WebSocket message types
 export interface WebSocketMessage {
@@ -45,6 +46,7 @@ class WebSocketClient {
   private eventHandlers: Map<WebSocketEventType, WebSocketEventHandler[]> = new Map();
   private subscriptions: Map<string, StompSubscription> = new Map();
   private userDestination: string = '/queue/direct'; // Default destination for user messages
+  private disconnectResolver: (() => void) | null = null;
 
   constructor(baseUrl: string = API_BASE_URL) {
     // Convert HTTP URL to WebSocket URL
@@ -191,6 +193,66 @@ class WebSocketClient {
       this.subscriptions.set(this.userDestination, subscription);
     }
 
+    // Subscribe to online status queue
+    const onlineStatusQueue = '/queue/online-status';
+    if (!this.subscriptions.has(onlineStatusQueue)) {
+      const subscription = this.client.subscribe(onlineStatusQueue, (message: IMessage) => {
+        try {
+          const body = message.body;
+          const parsedMessage: WebSocketMessage = JSON.parse(body);
+          this.handleMessage(parsedMessage);
+        } catch (error) {
+          console.error('[WebSocketClient] Error parsing online-status message:', error);
+          this.emitEvent('error', {
+            code: -1,
+            message: 'Failed to parse online-status message',
+            error,
+          });
+        }
+      });
+      this.subscriptions.set(onlineStatusQueue, subscription);
+    }
+
+    // Subscribe to typing status queue
+    const typingStatusQueue = '/queue/typing-status';
+    if (!this.subscriptions.has(typingStatusQueue)) {
+      const subscription = this.client.subscribe(typingStatusQueue, (message: IMessage) => {
+        try {
+          const body = message.body;
+          const parsedMessage: WebSocketMessage = JSON.parse(body);
+          this.handleMessage(parsedMessage);
+        } catch (error) {
+          console.error('[WebSocketClient] Error parsing typing-status message:', error);
+          this.emitEvent('error', {
+            code: -1,
+            message: 'Failed to parse typing-status message',
+            error,
+          });
+        }
+      });
+      this.subscriptions.set(typingStatusQueue, subscription);
+    }
+
+    // Subscribe to recent status queue
+    const recentStatusQueue = '/queue/recent-status';
+    if (!this.subscriptions.has(recentStatusQueue)) {
+      const subscription = this.client.subscribe(recentStatusQueue, (message: IMessage) => {
+        try {
+          const body = message.body;
+          const parsedMessage: WebSocketMessage = JSON.parse(body);
+          this.handleMessage(parsedMessage);
+        } catch (error) {
+          console.error('[WebSocketClient] Error parsing recent-status message:', error);
+          this.emitEvent('error', {
+            code: -1,
+            message: 'Failed to parse recent-status message',
+            error,
+          });
+        }
+      });
+      this.subscriptions.set(recentStatusQueue, subscription);
+    }
+
     // Subscribe to general topic if needed
     const generalTopic = '/topic/messages';
     if (!this.subscriptions.has(generalTopic)) {
@@ -226,6 +288,30 @@ class WebSocketClient {
     this.isManualClose = false;
 
     try {
+      // Refresh token before connecting
+      try {
+        const refreshToken = await storage.getRefreshToken();
+        if (refreshToken) {
+          if (__DEV__) {
+            console.log('[WebSocketClient] Refreshing token before connection...');
+          }
+          const response = await apiClient.refreshToken(refreshToken);
+          if (response.authToken) {
+            await this.setAuthToken(response.authToken);
+            await storage.setRefreshToken(response.refreshToken);
+            if (__DEV__) {
+              console.log('[WebSocketClient] Token refreshed successfully');
+            }
+          }
+        }
+      } catch (refreshError) {
+        if (__DEV__) {
+          console.error('[WebSocketClient] Token refresh failed before connection:', refreshError);
+        }
+        // If refresh fails, try to continue with existing token
+        // The connection will fail if token is invalid, and error handlers will deal with it
+      }
+
       const url = this.getWebSocketUrl();
       if (__DEV__) {
         console.log(`[WebSocketClient] Connecting to: ${url}`);
@@ -285,6 +371,12 @@ class WebSocketClient {
           this.isConnecting = false;
           this.subscriptions.clear();
           this.emitEvent('close', frame);
+
+          // Resolve disconnect promise if waiting for manual disconnect
+          if (this.isManualClose && this.disconnectResolver) {
+            this.disconnectResolver();
+            this.disconnectResolver = null;
+          }
 
           // Attempt to reconnect if not manually closed
           if (!this.isManualClose) {
@@ -363,16 +455,66 @@ class WebSocketClient {
     }
 
     if (this.client) {
-      // Unsubscribe from all destinations
+      const wasConnected = this.client.connected;
+      const clientRef = this.client;
+      
+      // Unsubscribe from all destinations first
       this.subscriptions.forEach((subscription) => {
-        subscription.unsubscribe();
+        try {
+          if (subscription && typeof subscription.unsubscribe === 'function') {
+            subscription.unsubscribe();
+          }
+        } catch (error) {
+          if (__DEV__) {
+            console.warn('[WebSocketClient] Error unsubscribing:', error);
+          }
+        }
       });
       this.subscriptions.clear();
 
-      // Deactivate the client
-      if (this.client.connected || this.client.active) {
-        this.client.deactivate();
+      // Deactivate the client and wait for disconnect
+      if (wasConnected || this.client.active) {
+        try {
+          // Create a promise that resolves when disconnect completes
+          const disconnectPromise = new Promise<void>((resolve) => {
+            this.disconnectResolver = resolve;
+            // Set a timeout to ensure we don't wait forever
+            setTimeout(() => {
+              if (__DEV__) {
+                console.warn('[WebSocketClient] Disconnect timeout, forcing close');
+              }
+              if (this.disconnectResolver === resolve) {
+                this.disconnectResolver = null;
+              }
+              resolve();
+            }, 2000); // Max wait 2 seconds
+          });
+
+          // Deactivate the client (triggers async disconnect)
+          clientRef.deactivate();
+          
+          // Wait for disconnect to complete
+          await disconnectPromise;
+        } catch (error) {
+          if (__DEV__) {
+            console.warn('[WebSocketClient] Error during deactivation:', error);
+          }
+          // Clear resolver on error
+          this.disconnectResolver = null;
+          // Force close the underlying WebSocket if still open
+          try {
+            const ws = (clientRef as any).webSocket;
+            if (ws && ws.readyState === WebSocket.OPEN) {
+              ws.close();
+            }
+          } catch (closeError) {
+            if (__DEV__) {
+              console.warn('[WebSocketClient] Error closing WebSocket:', closeError);
+            }
+          }
+        }
       }
+      
       this.client = null;
     }
 

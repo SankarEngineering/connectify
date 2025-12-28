@@ -50,27 +50,49 @@ public class JwtChannelInterceptor implements ChannelInterceptor {
                 }
             }
 
-            if (token != null) {
-                try {
-                    String username = jwtService.extractUsername(token);
-                    if (username != null) {
-                        UserDetails userDetails = userDetailsService.loadUserByUsername(username);
-                        if (jwtService.validateAccessToken(token, userDetails)) {
-                            UsernamePasswordAuthenticationToken authentication =
-                                    new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-                            accessor.setUser(authentication);
-                            SecurityContextHolder.getContext().setAuthentication(authentication);
-                            logger.info("WebSocket connection authenticated for user: {}", username);
-                        } else {
-                            logger.warn("Invalid access token for user: {}", username);
-                        }
-                    }
-                } catch (Exception e) {
-                    logger.error("Error validating token during WebSocket connection: {}", e.getMessage(), e);
-                    // Invalid token; connection will fail naturally
+            if (token == null || token.trim().isEmpty()) {
+                logger.warn("WebSocket connection without authentication token - rejecting");
+                return null; // Reject connection without token
+            }
+
+            // Validate token
+            try {
+                // Check if token is expired (this might throw if token is malformed)
+                if (jwtService.isTokenExpired(token)) {
+                    logger.warn("WebSocket connection with expired token - rejecting");
+                    return null; // Reject connection with expired token
                 }
-            } else {
-                logger.debug("WebSocket connection without authentication token (allowed by security config)");
+
+                String username = jwtService.extractUsername(token);
+                if (username == null || username.trim().isEmpty()) {
+                    logger.warn("WebSocket connection with token that has no username - rejecting");
+                    return null; // Reject connection with invalid token
+                }
+
+                UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+                if (jwtService.validateAccessToken(token, userDetails)) {
+                    UsernamePasswordAuthenticationToken authentication =
+                            new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+                    accessor.setUser(authentication);
+                    SecurityContextHolder.getContext().setAuthentication(authentication);
+                    logger.info("WebSocket connection authenticated for user: {}", username);
+                } else {
+                    logger.warn("Invalid access token for user: {} - rejecting", username);
+                    return null; // Reject connection with invalid token
+                }
+            } catch (Exception e) {
+                logger.error("Error validating token during WebSocket connection: {} - rejecting", e.getMessage(), e);
+                return null; // Reject connection on error
+            }
+        }
+
+        // Handle DISCONNECT command for cleanup
+        if (accessor != null && StompCommand.DISCONNECT.equals(accessor.getCommand())) {
+            logger.debug("WebSocket DISCONNECT request received for session: {}", accessor.getSessionId());
+            // Clear security context on disconnect
+            if (accessor.getUser() != null) {
+                SecurityContextHolder.clearContext();
+                logger.debug("Security context cleared for session: {}", accessor.getSessionId());
             }
         }
 

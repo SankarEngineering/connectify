@@ -104,7 +104,7 @@ public class JwtService implements JwtServicePort {
                 .getBody();
     }
 
-    private Boolean isTokenExpired(String token) {
+    public Boolean isTokenExpired(String token) {
         return extractExpiration(token).isBefore(LocalDateTime.now());
     }
 

@@ -91,7 +91,7 @@ export interface OrganizationUser {
   firstName: string;
   lastName: string;
   password?: string;
-  createdTime?: string | null;
+  isOnline?: boolean;
 }
 
 export interface PaginatedResponse<T> {
@@ -347,10 +347,11 @@ class ApiClient {
     });
   }
 
-  async getOrganizationUsersList(params: { page?: number; size?: number }): Promise<PaginatedResponse<OrganizationUser>> {
+  async getOrganizationUsersList(params: { page?: number; size?: number; userSearchQuery?: string }): Promise<PaginatedResponse<OrganizationUser>> {
     const queryParams = new URLSearchParams();
     if (params.page !== undefined) queryParams.append('page', params.page.toString());
     if (params.size !== undefined) queryParams.append('size', params.size.toString());
+    if (params.userSearchQuery !== undefined) queryParams.append('search', params.userSearchQuery);
     
     return this.request<PaginatedResponse<OrganizationUser>>(`/api/organization/users?${queryParams.toString()}`, {
       method: 'GET',

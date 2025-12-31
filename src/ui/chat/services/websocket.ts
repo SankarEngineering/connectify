@@ -1,8 +1,8 @@
 import { API_BASE_URL } from '@/config/api.config';
 import { Client, IMessage, StompSubscription } from '@stomp/stompjs';
 import { Platform } from 'react-native';
-import { storage } from './storage';
 import { apiClient } from './api';
+import { storage } from './storage';
 
 // WebSocket message types
 export interface WebSocketMessage {
@@ -52,9 +52,24 @@ class WebSocketClient {
     // Convert HTTP URL to WebSocket URL
     // Replace http:// with ws:// and https:// with wss://
     // Backend endpoint: /ws (configured in registerStompEndpoints)
-    this.wsUrl = baseUrl.replace(/^https?:\/\//, (match) => {
-      return match === 'https://' ? 'wss://' : 'ws://';
-    }) + '/ws';
+    
+    // Handle empty baseUrl (Docker/nginx proxy scenario)
+    // In Docker, the frontend is served by nginx which proxies /ws to the backend
+    if (!baseUrl || baseUrl === '') {
+      // Use current browser location for WebSocket URL
+      if (typeof window !== 'undefined') {
+        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        this.wsUrl = `${protocol}//${window.location.host}/ws`;
+      } else {
+        // Fallback for non-browser environments
+        this.wsUrl = 'ws://localhost:9090/ws';
+      }
+    } else {
+      this.wsUrl = baseUrl.replace(/^https?:\/\//, (match) => {
+        return match === 'https://' ? 'wss://' : 'ws://';
+      }) + '/ws';
+    }
+    
     if (__DEV__) {
       console.log(`[WebSocketClient] Initialized with WebSocket URL: ${this.wsUrl}`);
     }
@@ -317,12 +332,6 @@ class WebSocketClient {
         console.log(`[WebSocketClient] Connecting to: ${url}`);
       }
 
-      // Create STOMP client
-      // Backend config:
-      // - Endpoint: /ws (with SockJS fallback)
-      // - Broker destinations: /topic, /queue
-      // - Application prefix: /app
-      // - User destination prefix: /user
       const clientConfig: any = {
         brokerURL: url,
         connectHeaders: this.authToken ? {
@@ -372,21 +381,17 @@ class WebSocketClient {
           this.subscriptions.clear();
           this.emitEvent('close', frame);
 
-          // Resolve disconnect promise if waiting for manual disconnect
           if (this.isManualClose && this.disconnectResolver) {
             this.disconnectResolver();
             this.disconnectResolver = null;
           }
 
-          // Attempt to reconnect if not manually closed
           if (!this.isManualClose) {
             this.scheduleReconnect();
           }
         }
       };
 
-      // For browser environments, provide WebSocket factory
-      // @stomp/stompjs requires explicit WebSocket factory in browser
       if (Platform.OS === 'web' && typeof window !== 'undefined' && window.WebSocket) {
         clientConfig.webSocketFactory = () => {
           return new WebSocket(url);
@@ -395,7 +400,6 @@ class WebSocketClient {
 
       this.client = new Client(clientConfig);
 
-      // Activate the client
       this.client.activate();
     } catch (error) {
       this.isConnecting = false;
@@ -560,7 +564,6 @@ class WebSocketClient {
   }
 
   getReadyState(): number {
-    // WebSocket readyState constants
     const CONNECTING = 0;
     const OPEN = 1;
     const CLOSED = 3;
@@ -577,7 +580,6 @@ class WebSocketClient {
     return CLOSED;
   }
 
-  // Helper method to wait for connection
   async waitForConnection(timeout: number = 5000): Promise<void> {
     return new Promise((resolve, reject) => {
       if (this.isConnected()) {
@@ -601,6 +603,67 @@ class WebSocketClient {
         this.connect().catch(reject);
       }
     });
+  }
+
+  // Subscribe to a custom destination
+  subscribe(destination: string, callback: (message: WebSocketMessage) => void): (() => void) | null {
+    if (!this.client || !this.client.connected) {
+      if (__DEV__) {
+        console.warn('[WebSocketClient] Cannot subscribe: not connected');
+      }
+      return null;
+    }
+
+    // Check if already subscribed
+    if (this.subscriptions.has(destination)) {
+      if (__DEV__) {
+        console.warn(`[WebSocketClient] Already subscribed to ${destination}`);
+      }
+      // Return unsubscribe function for existing subscription
+      const existingSubscription = this.subscriptions.get(destination);
+      return () => {
+        if (existingSubscription && typeof existingSubscription.unsubscribe === 'function') {
+          existingSubscription.unsubscribe();
+          this.subscriptions.delete(destination);
+        }
+      };
+    }
+
+    try {
+      const subscription = this.client.subscribe(destination, (message: IMessage) => {
+        try {
+          const body = message.body;
+          const parsedMessage = JSON.parse(body);
+          callback(parsedMessage as WebSocketMessage);
+        } catch (error) {
+          console.error(`[WebSocketClient] Error parsing message from ${destination}:`, error);
+        }
+      });
+      
+      this.subscriptions.set(destination, subscription);
+      
+      if (__DEV__) {
+        console.log(`[WebSocketClient] Subscribed to ${destination}`);
+      }
+
+      // Return unsubscribe function
+      return () => {
+        try {
+          if (subscription && typeof subscription.unsubscribe === 'function') {
+            subscription.unsubscribe();
+            this.subscriptions.delete(destination);
+            if (__DEV__) {
+              console.log(`[WebSocketClient] Unsubscribed from ${destination}`);
+            }
+          }
+        } catch (error) {
+          console.error(`[WebSocketClient] Error unsubscribing from ${destination}:`, error);
+        }
+      };
+    } catch (error) {
+      console.error(`[WebSocketClient] Error subscribing to ${destination}:`, error);
+      return null;
+    }
   }
 
   // Clear all handlers

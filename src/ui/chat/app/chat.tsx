@@ -4,18 +4,19 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useDeviceType } from '@/hooks/use-device-type';
 import { apiClient, OrganizationUser } from '@/services/api';
 import { websocketClient } from '@/services/websocket';
-import { useRouter } from 'expo-router';
-import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Platform, StyleSheet, TextInput, View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ChatSidebar } from '@/components/chat/chat-sidebar';
 import { ChatHeader } from '@/components/chat/chat-header';
-import { MessageInput } from '@/components/chat/message-input';
-import { MessagesList } from '@/components/chat/messages-list';
+import { ChatSidebar } from '@/components/chat/chat-sidebar';
+import { CreateUserModal } from '@/components/chat/create-user-modal';
 import { EmptyChatState } from '@/components/chat/empty-chat-state';
-import { UserSelectionModal } from '@/components/chat/user-selection-modal';
+import { MessageInput } from '@/components/chat/message-input';
+import { MessagesList, MessagesListRef } from '@/components/chat/messages-list';
 import { ChatUser } from '@/components/chat/types';
+import { UserSelectionModal } from '@/components/chat/user-selection-modal';
 
 export default function ChatScreen() {
   const colorScheme = useColorScheme();
@@ -23,24 +24,27 @@ export default function ChatScreen() {
   const deviceType = useDeviceType();
   const { isAuthenticated } = useAuth();
   const router = useRouter();
+  const searchParams = useLocalSearchParams<{ user?: string }>();
   const [selectedUser, setSelectedUser] = useState<ChatUser | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [messageText, setMessageText] = useState('');
   const [isUserModalVisible, setIsUserModalVisible] = useState(false);
+  const [isCreateUserModalVisible, setIsCreateUserModalVisible] = useState(false);
   const [users, setUsers] = useState<OrganizationUser[]>([]);
   const [isLoadingUsers, setIsLoadingUsers] = useState(false);
   const [userSearchQuery, setUserSearchQuery] = useState('');
   const [pageSize] = useState(20);
   const isMobile = Platform.OS !== 'web' && deviceType === 'phone';
   const messageInputRef = useRef<TextInput>(null);
+  const messagesListRef = useRef<MessagesListRef>(null);
 
   const { userData, isLoading, hasOrganization } = useUser();
 
   // Fetch users from API
-  const fetchUsers = async (page: number = 0) => {
+  const fetchUsers = useCallback(async (page: number = 0) => {
     setIsLoadingUsers(true);
     try {
-      const response = await apiClient.getOrganizationUsersList({ page, size: pageSize,userSearchQuery });
+      const response = await apiClient.getOrganizationUsersList({ page, size: pageSize, userSearchQuery });
       setUsers(response.content || []);
     } catch (error) {
       console.error('Error fetching users:', error);
@@ -48,7 +52,7 @@ export default function ChatScreen() {
     } finally {
       setIsLoadingUsers(false);
     }
-  };
+  }, [pageSize, userSearchQuery]);
 
   // Open user selection modal
   const openUserModal = () => {
@@ -64,6 +68,22 @@ export default function ChatScreen() {
     setUserSearchQuery('');
   };
 
+  // Open create user modal
+  const openCreateUserModal = () => {
+    setIsCreateUserModalVisible(true);
+  };
+
+  // Close create user modal
+  const closeCreateUserModal = () => {
+    setIsCreateUserModalVisible(false);
+  };
+
+  // Handle successful user creation
+  const handleUserCreated = () => {
+    // Refresh users list after creating a new user
+    fetchUsers(0);
+  };
+
   // Handle user selection
   const handleUserSelect = (user: OrganizationUser) => {
     const chatUser: ChatUser = {
@@ -73,24 +93,53 @@ export default function ChatScreen() {
       email: user.email,
     };
     setSelectedUser(chatUser);
+    
+    // Update URL with query parameter
+    router.setParams({ user: user.id.toString() });
+    
     closeUserModal();
   };
 
   // Send message
   const handleSendMessage = async () => {
-    if (!messageText.trim() || !selectedUser || !selectedUser.id) return;
+    if (!messageText.trim() || !selectedUser || !selectedUser.id || !userData?.user?.id) return;
+
+    const trimmedMessage = messageText.trim();
+    const messageId = Date.now(); // Temporary ID
+    const clientId = Math.random().toString(36).substring(2) + Date.now().toString(36);
+    
+    // Create message object for immediate display with 'sending' status
+    const newMessage = {
+      id: messageId,
+      senderId: userData.user.id,
+      receiverId: selectedUser.id,
+      message: trimmedMessage,
+      timestamp: Date.now(),
+      isRead: false,
+      messageType: 'TEXT',
+      status: 'sending' as const,
+      clientId: clientId
+    };
+
+    // Add message to list immediately for instant feedback
+    messagesListRef.current?.addMessage(newMessage);
+    setMessageText('');
 
     try {
       await apiClient.sendMessage({
-        message: messageText.trim(),
+        message: trimmedMessage,
         userId: selectedUser.id,
+        clientId: clientId
       });
-      setMessageText('');
+      // Update status to 'sent' on success
+      messagesListRef.current?.updateMessageStatus(messageId, 'sent');
       if (messageInputRef.current) {
         messageInputRef.current.blur();
       }
     } catch (error) {
       console.error('Error sending message:', error);
+      // Update status to 'failed' on error
+      messagesListRef.current?.updateMessageStatus(messageId, 'failed');
     }
   };
 
@@ -124,6 +173,39 @@ export default function ChatScreen() {
     }
   }, [isLoading, userData, isAuthenticated, router]);
 
+  // Load user from query parameter on mount or when query param changes
+  useEffect(() => {
+    if (!userData?.user?.id || isLoading || !hasOrganization) return;
+    
+    const userIdFromQuery = searchParams.user;
+    
+    if (userIdFromQuery) {
+      const userId = parseInt(userIdFromQuery, 10);
+      
+      // Check if user is already in the users list
+      const existingUser = users.find(u => u.id === userId);
+      
+      if (existingUser) {
+        // Only update if it's a different user
+        if (!selectedUser || selectedUser.id !== userId) {
+          const chatUser: ChatUser = {
+            id: existingUser.id,
+            firstName: existingUser.firstName,
+            lastName: existingUser.lastName,
+            email: existingUser.email,
+          };
+          setSelectedUser(chatUser);
+        }
+      } else if (users.length === 0) {
+        // Fetch users if not loaded yet
+        fetchUsers(0);
+      }
+    } else if (selectedUser && searchParams.user === undefined) {
+      // If query param is removed but user is still selected, clear selection
+      setSelectedUser(null);
+    }
+  }, [searchParams.user, userData?.user?.id, isLoading, hasOrganization, users, fetchUsers, selectedUser]);
+
   if (!isAuthenticated || isLoading) {
     return (
       <SafeAreaView style={[styles.container, styles.centerContent]} edges={['top', 'bottom']}>
@@ -154,6 +236,9 @@ export default function ChatScreen() {
             searchQuery={searchQuery}
             onSearchChange={setSearchQuery}
             isMobile={isMobile}
+            userRole={userData?.role}
+            onCreateUser={openCreateUserModal}
+            onStartChat={openUserModal}
           />
         )}
 
@@ -161,13 +246,21 @@ export default function ChatScreen() {
         {showChatArea && (
           <View style={[styles.chatArea, { backgroundColor: isDark ? '#09090b' : '#ffffff' }]}>
             {selectedUser ? (
-              <>
+              <KeyboardAvoidingView
+                behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+                style={styles.keyboardAvoidingView}
+                keyboardVerticalOffset={Platform.OS === 'ios' && isMobile ? 0 : 0}
+              >
                 <ChatHeader
                   user={selectedUser}
-                  onBack={isMobile ? () => setSelectedUser(null) : undefined}
+                  onBack={isMobile ? () => {
+                    setSelectedUser(null);
+                    // Remove query parameter when deselecting user
+                    router.setParams({ user: undefined });
+                  } : undefined}
                   isMobile={isMobile}
                 />
-                <MessagesList user={selectedUser} />
+                <MessagesList ref={messagesListRef} user={selectedUser} />
                 <MessageInput
                   messageText={messageText}
                   onMessageChange={setMessageText}
@@ -175,7 +268,7 @@ export default function ChatScreen() {
                   inputRef={messageInputRef}
                   isMobile={isMobile}
                 />
-              </>
+              </KeyboardAvoidingView>
             ) : (
               <EmptyChatState onStartChat={openUserModal} />
             )}
@@ -194,6 +287,15 @@ export default function ChatScreen() {
         onUserSelect={handleUserSelect}
         isMobile={isMobile}
       />
+
+      {/* Create User Modal - Only for SUPER_ADMIN on web */}
+      {Platform.OS === 'web' && userData?.role === 'SUPER_ADMIN' && (
+        <CreateUserModal
+          visible={isCreateUserModalVisible}
+          onClose={closeCreateUserModal}
+          onSuccess={handleUserCreated}
+        />
+      )}
     </SafeAreaView>
   );
 }
@@ -213,5 +315,8 @@ const styles = StyleSheet.create({
   chatArea: {
     flex: 1,
     flexDirection: 'column',
+  },
+  keyboardAvoidingView: {
+    flex: 1,
   },
 });

@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 /**
  * API Configuration
  * 
+ * For Docker: The frontend is served by nginx which proxies /api/* to the backend
  * For mobile device testing:
  * 1. Find your local IP address:
  *    - Mac/Linux: Run `ifconfig | grep "inet " | grep -v 127.0.0.1` or `ipconfig getifaddr en0`
@@ -15,8 +16,11 @@ import { Platform } from 'react-native';
  * 4. Ensure your backend server allows connections from your local network
  */
 
-// For web/desktop - use localhost
-const WEB_API_URL = 'http://localhost:9090';
+// For Docker/web: Use relative path (nginx will proxy to backend)
+// For local development: Use localhost:9090
+const WEB_API_URL = typeof window !== 'undefined' && window.location.port === '80' 
+  ? '' // Empty string = relative path, nginx proxies /api/* to backend
+  : 'http://localhost:9090';
 
 // For mobile devices - replace with your local network IP address
 // Example: 'http://192.168.1.100:9090'
@@ -26,13 +30,13 @@ const WEB_API_URL = 'http://localhost:9090';
 //   Linux: `hostname -I` or `ip addr show`
 // 
 // ⚠️ IMPORTANT: Update this with your actual local IP address!
-// Detected IP on this machine: 192.168.0.103 (update if different)
-const DEVICE_API_URL = 'http://192.168.0.103:9090'; // ⚠️ UPDATE THIS WITH YOUR LOCAL IP
+// Detected IP on this machine: 192.168.31.224 (update if different)
+const DEVICE_API_URL = 'http://192.168.31.224:9090'; // ⚠️ UPDATE THIS WITH YOUR LOCAL IP
 
 // You can also set this via environment variable
 // For Expo: Use expo-constants to read from app.json extra config
 const getApiUrl = (): string => {
-  // Check for environment variable first (useful for CI/CD)
+  // Check for environment variable first (useful for CI/CD and Docker)
   if (process.env.EXPO_PUBLIC_API_URL) {
     return process.env.EXPO_PUBLIC_API_URL;
   }

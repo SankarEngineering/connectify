@@ -1,14 +1,18 @@
 package com.sankar.core.domain.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sankar.core.adapter.output.entity.EventOutbox;
+import com.sankar.core.adapter.output.entity.MessagesEntity;
 import com.sankar.core.adapter.output.service.WebSocketNotificationService;
 import com.sankar.core.adapter.output.service.pubsub.MessageProducer;
 import com.sankar.core.adapter.util.SecurityUtil;
-import com.sankar.core.config.WebSocketSessionRegistry;
 import com.sankar.core.domain.dto.request.Message;
+import com.sankar.core.domain.dto.response.MessagesResponse;
 import com.sankar.core.domain.port.input.MessageUseCase;
 import com.sankar.core.domain.port.output.MessagePort;
 import org.json.JSONObject;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 public class MessageService implements MessageUseCase {
 
@@ -18,9 +22,9 @@ public class MessageService implements MessageUseCase {
 
     final WebSocketNotificationService webSocketNotificationService;
 
-    public MessageService(MessageProducer messageProducer, MessagePort messageRepository, WebSocketNotificationService webSocketNotificationService) {
+    public MessageService(MessageProducer messageProducer, MessagePort messagePort, WebSocketNotificationService webSocketNotificationService) {
         this.messageProducer = messageProducer;
-        this.messageRepository = messageRepository;
+        this.messageRepository = messagePort;
         this.webSocketNotificationService = webSocketNotificationService;
     }
 
@@ -30,14 +34,21 @@ public class MessageService implements MessageUseCase {
         messageObj.put("from", SecurityUtil.getCurrentUser().getId());
         messageObj.put("to",message.userId());
         messageObj.put("message",message.message());
+        messageObj.put("clientId", message.clientId());
         messageProducer.send("chat",messageObj.toString());
     }
 
     @Override
     public boolean sendToUser(EventOutbox event) {
         JSONObject message = new JSONObject(event.getPayload());
-        webSocketNotificationService.sendMessage(message.getLong("to"),message.getString("message"));
-        messageRepository.saveMessage(message);
+        MessagesEntity messagesEntity = messageRepository.saveMessage(message);
+        MessagesResponse messageResponse = MessagesResponse.toMessageResponse(messagesEntity);
+        webSocketNotificationService.sendMessage(message.getLong("to"),messageResponse);
         return true;
+    }
+
+    @Override
+    public Page<MessagesResponse> getMessages(Pageable pageable, long userId){
+        return messageRepository.getMessage(userId, pageable);
     }
 }

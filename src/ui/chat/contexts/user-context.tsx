@@ -14,7 +14,7 @@ const UserContext = createContext<UserContextType | undefined>(undefined);
 export function UserProvider({ children }: { children: ReactNode }) {
   const [userData, setUserData] = useState<UserMeResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, logout } = useAuth();
 
   const refreshUserData = async () => {
     if (!isAuthenticated) {
@@ -27,9 +27,21 @@ export function UserProvider({ children }: { children: ReactNode }) {
     try {
       const data = await apiClient.getUserMe();
       setUserData(data);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching user data:', error);
       setUserData(null);
+      
+      // If the error indicates unauthorized access, logout and redirect to login
+      const errorMessage = error?.message?.toLowerCase() || '';
+      if (
+        errorMessage.includes('401') ||
+        errorMessage.includes('unauthorized') ||
+        errorMessage.includes('authentication') ||
+        errorMessage.includes('token')
+      ) {
+        console.log('[UserProvider] Unauthorized error on /api/user/me, logging out...');
+        await logout();
+      }
     } finally {
       setIsLoading(false);
     }

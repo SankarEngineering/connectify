@@ -148,6 +148,21 @@ export interface CreateOrgRequest {
   orgType: OrganizationType;
 }
 
+export interface MessageResponse {
+  id: number;
+  userId: number;
+  toUserId: number;
+  message: string;
+  clientId: string;
+  createdAt: string;
+}
+
+export interface MessagesPageable {
+  page?: number;
+  size?: number;
+  sort?: string[];
+}
+
 // API Client
 class ApiClient {
   private baseUrl: string;
@@ -241,11 +256,18 @@ class ApiClient {
       headers['Authorization'] = `Bearer ${this.authToken}`;
     }
 
+    // Create abort controller for timeout
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000); // 15 second timeout
+
     try {
       const response = await fetch(url, {
         ...options,
         headers,
+        signal: controller.signal,
       });
+      
+      clearTimeout(timeoutId);
 
       // Handle 401 Unauthorized - try to refresh token
       if (response.status === 401 && retryCount === 0) {
@@ -279,6 +301,14 @@ class ApiClient {
 
       return response.json();
     } catch (error: any) {
+      clearTimeout(timeoutId);
+      
+      // Handle timeout
+      if (error.name === 'AbortError') {
+        console.error(`[ApiClient] Request timed out to: ${url}`);
+        throw new Error(`Request timed out. Please check your network connection and make sure the server at ${this.baseUrl} is reachable.`);
+      }
+      
       // Provide helpful error messages for connection issues
       if (error.message?.includes('Network request failed') || error.message?.includes('Failed to fetch')) {
         console.error(`[ApiClient] Connection failed to: ${url}`);
@@ -358,10 +388,38 @@ class ApiClient {
     });
   }
 
-  async sendMessage(data: { message: string; userId: number }): Promise<any> {
+  async createOrganizationUser(data: UserCreationRequest): Promise<UserCreationResponse> {
+    return this.request<UserCreationResponse>('/api/organization/users', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async sendMessage(data: { message: string; userId: number ;clientId: string}): Promise<any> {
     return this.request('/api/message/send', {
       method: 'POST',
       body: JSON.stringify(data),
+    });
+  }
+
+  async getMessages(userId: number, params: MessagesPageable = {}): Promise<PaginatedResponse<MessageResponse>> {
+    const queryParams = new URLSearchParams();
+    // userId is both in path and query parameter per API spec
+    queryParams.append('userId', userId.toString());
+    
+    // Add pageable parameters
+    if (params.page !== undefined) {
+      queryParams.append('page', params.page.toString());
+    }
+    if (params.size !== undefined) {
+      queryParams.append('size', params.size.toString());
+    }
+    if (params.sort) {
+      params.sort.forEach(s => queryParams.append('sort', s));
+    }
+    
+    return this.request<PaginatedResponse<MessageResponse>>(`/api/message/${userId}?${queryParams.toString()}`, {
+      method: 'GET',
     });
   }
 

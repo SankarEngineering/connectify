@@ -21,7 +21,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const token = await storage.getAuthToken();
       if (token) {
-        apiClient.setAuthToken(token);
+        await apiClient.setAuthToken(token);
         setIsAuthenticated(true);
       } else {
         setIsAuthenticated(false);

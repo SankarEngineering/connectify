@@ -3,9 +3,9 @@ spring:
     name: core
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/postgres
-    username: postgres
-    password: ""
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/postgres}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
     driver-class-name: org.postgresql.Driver
 
   flyway:
@@ -23,10 +23,11 @@ spring:
         dialect: org.hibernate.dialect.PostgreSQLDialect
 
 server:
-  port: 9090
+  port: ${SERVER_PORT:9090}
+  
 auth:
   token:
-    secret: rmacY0ePU/JBob35baQmwi8xRku0O3HpKYqrgAPpBdc=
+    secret: ${AUTH_TOKEN_SECRET:rmacY0ePU/JBob35baQmwi8xRku0O3HpKYqrgAPpBdc=}
 
 springdoc:
   api-docs:

@@ -1,5 +1,6 @@
 package com.sankar.core.config;
 
+import com.sankar.core.adapter.output.service.MessageRepository;
 import com.sankar.core.adapter.output.service.WebSocketNotificationService;
 import com.sankar.core.adapter.output.service.pubsub.MessageProducer;
 import com.sankar.core.domain.port.input.MessageUseCase;
@@ -40,7 +41,7 @@ public class DomainServiceConfig {
     }
 
     @Bean
-    public MessageUseCase messageUseCase(MessageProducer messageProducer, MessagePort messagePort, WebSocketNotificationService webSocketNotificationService){
+    public MessageUseCase messageUseCase(MessageProducer messageProducer, MessageRepository messagePort, WebSocketNotificationService webSocketNotificationService){
         return new MessageService(messageProducer, messagePort,webSocketNotificationService);
     }
 

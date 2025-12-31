@@ -11,4 +11,6 @@ public interface MessagePort {
     MessagesEntity saveMessage(JSONObject message);
 
     Page<MessagesResponse> getMessage(Long userId, Pageable pageable);
+
+    MessagesEntity saveMessage(MessagesEntity messagesEntity);
 }

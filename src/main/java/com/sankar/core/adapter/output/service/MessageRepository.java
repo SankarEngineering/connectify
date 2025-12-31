@@ -67,5 +67,10 @@ public class MessageRepository implements MessagePort {
         return new PageImpl<>(list, pageable, messages.getTotalElements());
     }
 
+    @Override
+    public MessagesEntity saveMessage(MessagesEntity messagesEntity) {
+        return messageRepository.save(messagesEntity);
+    }
+
 
 }

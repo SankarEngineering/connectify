@@ -154,6 +154,7 @@ export interface MessageResponse {
   toUserId: number;
   message: string;
   clientId: string;
+  status:string,
   createdAt: string;
 }
 

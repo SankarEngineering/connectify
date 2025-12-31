@@ -52,6 +52,16 @@ public class MessageRepository implements MessagePort {
     @Override
     public Page<MessagesResponse> getMessage(Long userId, Pageable pageable) {
         UserEntity currentUser = SecurityUtil.getCurrentUser();
+        String sql = """
+                UPDATE messages set status=?1
+                WHERE user_id=?2 and to_user_id=?3 and status=?4
+                """;
+        entityManager.createNativeQuery(sql)
+                .setParameter(1, MessageStatus.DELIVERED)
+                .setParameter(2, userId)
+                .setParameter(3, currentUser.getId())
+                .setParameter(4, MessageStatus.RECEIVED).executeUpdate();
+
         Page<MessagesEntity> messages = messageRepository.getMessages(pageable, currentUser.getId(), userId);
         List<MessagesResponse> list = messages.getContent().stream().map(MessagesResponse::toMessageResponse).toList();
         return new PageImpl<>(list, pageable, messages.getTotalElements());

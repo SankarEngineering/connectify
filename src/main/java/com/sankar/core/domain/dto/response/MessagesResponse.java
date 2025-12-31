@@ -11,6 +11,7 @@ public record MessagesResponse(
         Long toUserId,
         String message,
         String clientId,
+        String status,
         @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
         LocalDateTime createdAt
 ) {
@@ -30,6 +31,7 @@ public record MessagesResponse(
                 messagesEntity.getTo() != null ? messagesEntity.getTo().getId() : null,
                 messagesEntity.getMessage(),
                 messagesEntity.getClientId(),
+                messagesEntity.getStatus().toString().toLowerCase(),
                 messagesEntity.getCreatedTime() // Ensure this field name matches your Entity
         );
     }

@@ -29,4 +29,5 @@ public interface JpaMessageRepository extends JpaRepository<MessagesEntity, Long
         SELECT m FROM MessagesEntity m where m.clientId=:clientId
         """)
     MessagesEntity getMessageByClientId(@Param("clientId") String clientId);
+
 }

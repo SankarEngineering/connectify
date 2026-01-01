@@ -1,0 +1,63 @@
+# Build outputs
+build/
+bin/
+*.class
+*.jar
+!build.gradle
+
+# Gradle
+.gradle/
+gradle-app.setting
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.swp
+*.swo
+
+# Node modules (will be reinstalled in Docker)
+node_modules/
+src/ui/chat/node_modules/
+
+# Git
+.git/
+.gitignore
+
+# Docker
+Dockerfile*
+docker-compose*
+.dockerignore
+
+# Logs
+*.log
+logs/
+
+# Test results
+test-results/
+reports/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Environment files (should not be in image)
+.env
+.env.*
+
+# Documentation
+*.md
+!README.md
+
+# Android build artifacts
+src/ui/chat/android/.gradle/
+src/ui/chat/android/app/build/
+src/ui/chat/android/build/
+
+# Expo
+src/ui/chat/.expo/
+src/ui/chat/dist/
+

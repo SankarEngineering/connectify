@@ -7,11 +7,15 @@ import com.sankar.core.adapter.util.SecurityUtil;
 import com.sankar.core.domain.dto.request.AddUserRequest;
 import com.sankar.core.domain.dto.request.OrgCreationRequest;
 import com.sankar.core.domain.dto.request.UserCreationRequest;
+import com.sankar.core.domain.dto.response.UserCreationResponse;
+import com.sankar.core.domain.dto.response.UserSearchResponse;
 import com.sankar.core.domain.exception.CommonException;
 import com.sankar.core.domain.exception.ErrorCode;
 import com.sankar.core.domain.port.input.OrganizationManagementUseCase;
 import com.sankar.core.domain.port.output.OrganizationManagementPort;
 import com.sankar.core.domain.port.output.UserManagementPort;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 
 import static com.sankar.core.domain.service.UserManagementService.hashPassword;
@@ -40,8 +44,9 @@ public class OrganizationService implements OrganizationManagementUseCase {
     }
 
     @Override
-    public ResponseEntity<?> getOrgUsers() {
-        return null;
+    public Page<UserSearchResponse> getOrgUsers(Pageable pageable, String search) {
+        OrganizationEntity currentOrganization = SecurityUtil.getCurrentOrganization();
+        return organizationManagementPort.getUsers(pageable,currentOrganization.getId(),search);
     }
 
     @Override

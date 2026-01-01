@@ -21,7 +21,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const token = await storage.getAuthToken();
       if (token) {
-        apiClient.setAuthToken(token);
+        await apiClient.setAuthToken(token);
         setIsAuthenticated(true);
       } else {
         setIsAuthenticated(false);
@@ -47,6 +47,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
+    // Set the logout callback so API client can trigger logout on refresh failure
+    // This callback directly clears tokens and updates state to avoid issues with UserProvider unmounting
+    apiClient.setOnLogoutCallback(async () => {
+      // Clear tokens directly without calling logout() to avoid re-render issues
+      await storage.clearAll();
+      apiClient.setAuthToken(null);
+      // Defer state update using requestAnimationFrame to ensure it happens after current render cycle
+      // This prevents "useUser must be used within a UserProvider" errors during unmount
+      if (typeof requestAnimationFrame !== 'undefined') {
+        requestAnimationFrame(() => {
+          setIsAuthenticated(false);
+        });
+      } else {
+        // Fallback for environments without requestAnimationFrame
+        setTimeout(() => {
+          setIsAuthenticated(false);
+        }, 0);
+      }
+    });
+    
     checkAuth();
   }, []);
 

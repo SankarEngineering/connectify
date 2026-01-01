@@ -85,6 +85,44 @@ export interface OrganizationUserEntity {
   role?: 'SUPER_ADMIN' | 'ADMIN' | 'MEMBER';
 }
 
+export interface OrganizationUser {
+  id: number;
+  email: string;
+  firstName: string;
+  lastName: string;
+  password?: string;
+  isOnline?: boolean;
+}
+
+export interface PaginatedResponse<T> {
+  content: T[];
+  empty: boolean;
+  first: boolean;
+  last: boolean;
+  number: number;
+  numberOfElements: number;
+  pageable: {
+    offset: number;
+    pageNumber: number;
+    pageSize: number;
+    paged: boolean;
+    sort: {
+      empty: boolean;
+      sorted: boolean;
+      unsorted: boolean;
+    };
+    unpaged: boolean;
+  };
+  size: number;
+  sort: {
+    empty: boolean;
+    sorted: boolean;
+    unsorted: boolean;
+  };
+  totalElements: number;
+  totalPages: number;
+}
+
 export interface Pageable {
   page?: number;
   size?: number;
@@ -110,10 +148,29 @@ export interface CreateOrgRequest {
   orgType: OrganizationType;
 }
 
+export interface MessageResponse {
+  id: number;
+  userId: number;
+  toUserId: number;
+  message: string;
+  clientId: string;
+  status:string,
+  createdAt: string;
+}
+
+export interface MessagesPageable {
+  page?: number;
+  size?: number;
+  sort?: string[];
+}
+
 // API Client
 class ApiClient {
   private baseUrl: string;
   private authToken: string | null = null;
+  private onLogoutCallback: (() => Promise<void>) | null = null;
+  private isRefreshing: boolean = false;
+  private refreshPromise: Promise<void> | null = null;
 
   constructor(baseUrl: string = API_BASE_URL) {
     this.baseUrl = baseUrl;
@@ -135,9 +192,60 @@ class ApiClient {
     await storage.setAuthToken(token);
   }
 
+  setOnLogoutCallback(callback: (() => Promise<void>) | null) {
+    this.onLogoutCallback = callback;
+  }
+
+  private async handleTokenRefresh(): Promise<void> {
+    // If already refreshing, wait for the existing refresh to complete
+    if (this.isRefreshing && this.refreshPromise) {
+      return this.refreshPromise;
+    }
+
+    this.isRefreshing = true;
+    this.refreshPromise = (async () => {
+      try {
+        const refreshToken = await storage.getRefreshToken();
+        if (!refreshToken) {
+          throw new Error('No refresh token available');
+        }
+
+        // Call refresh endpoint with token as parameter
+        const response = await this.refreshToken(refreshToken);
+        
+        if (response.authToken) {
+          await this.setAuthToken(response.authToken);
+          await storage.setRefreshToken(response.refreshToken);
+          if (__DEV__) {
+            console.log('[ApiClient] Token refreshed successfully');
+          }
+        }
+      } catch (error: any) {
+        // Refresh token is expired or invalid
+        if (__DEV__) {
+          console.error('[ApiClient] Token refresh failed:', error);
+        }
+        // Clear tokens and logout via callback (which handles storage clearing and state updates)
+        if (this.onLogoutCallback) {
+          await this.onLogoutCallback();
+        } else {
+          // Fallback if no callback is set
+          await this.logout();
+        }
+        throw error;
+      } finally {
+        this.isRefreshing = false;
+        this.refreshPromise = null;
+      }
+    })();
+
+    return this.refreshPromise;
+  }
+
   private async request<T>(
     endpoint: string,
-    options: RequestInit = {}
+    options: RequestInit = {},
+    retryCount: number = 0
   ): Promise<T> {
     const url = `${this.baseUrl}${endpoint}`;
     const headers: Record<string, string> = {
@@ -149,11 +257,43 @@ class ApiClient {
       headers['Authorization'] = `Bearer ${this.authToken}`;
     }
 
+    // Create abort controller for timeout
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000); // 15 second timeout
+
     try {
       const response = await fetch(url, {
         ...options,
         headers,
+        signal: controller.signal,
       });
+      
+      clearTimeout(timeoutId);
+
+      // Handle 401 Unauthorized - try to refresh token
+      if (response.status === 401 && retryCount === 0) {
+        // Skip refresh for login and refresh endpoints to avoid infinite loops
+        if (endpoint === '/api/user/login' || endpoint === '/api/token/refresh') {
+          const error = await response.json().catch(() => ({ message: response.statusText }));
+          throw new Error(error.message || `HTTP error! status: ${response.status}`);
+        }
+
+        if (__DEV__) {
+          console.log('[ApiClient] Received 401, attempting token refresh...');
+        }
+
+        try {
+          // Attempt to refresh the token
+          await this.handleTokenRefresh();
+          
+          // Retry the original request with the new token
+          return this.request<T>(endpoint, options, retryCount + 1);
+        } catch (refreshError) {
+          // Refresh failed, user will be logged out
+          const error = await response.json().catch(() => ({ message: response.statusText }));
+          throw new Error(error.message || `HTTP error! status: ${response.status}`);
+        }
+      }
 
       if (!response.ok) {
         const error = await response.json().catch(() => ({ message: response.statusText }));
@@ -162,6 +302,14 @@ class ApiClient {
 
       return response.json();
     } catch (error: any) {
+      clearTimeout(timeoutId);
+      
+      // Handle timeout
+      if (error.name === 'AbortError') {
+        console.error(`[ApiClient] Request timed out to: ${url}`);
+        throw new Error(`Request timed out. Please check your network connection and make sure the server at ${this.baseUrl} is reachable.`);
+      }
+      
       // Provide helpful error messages for connection issues
       if (error.message?.includes('Network request failed') || error.message?.includes('Failed to fetch')) {
         console.error(`[ApiClient] Connection failed to: ${url}`);
@@ -230,6 +378,52 @@ class ApiClient {
     });
   }
 
+  async getOrganizationUsersList(params: { page?: number; size?: number; userSearchQuery?: string }): Promise<PaginatedResponse<OrganizationUser>> {
+    const queryParams = new URLSearchParams();
+    if (params.page !== undefined) queryParams.append('page', params.page.toString());
+    if (params.size !== undefined) queryParams.append('size', params.size.toString());
+    if (params.userSearchQuery !== undefined) queryParams.append('search', params.userSearchQuery);
+    
+    return this.request<PaginatedResponse<OrganizationUser>>(`/api/organization/users?${queryParams.toString()}`, {
+      method: 'GET',
+    });
+  }
+
+  async createOrganizationUser(data: UserCreationRequest): Promise<UserCreationResponse> {
+    return this.request<UserCreationResponse>('/api/organization/users', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async sendMessage(data: { message: string; userId: number ;clientId: string}): Promise<any> {
+    return this.request('/api/message/send', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async getMessages(userId: number, params: MessagesPageable = {}): Promise<PaginatedResponse<MessageResponse>> {
+    const queryParams = new URLSearchParams();
+    // userId is both in path and query parameter per API spec
+    queryParams.append('userId', userId.toString());
+    
+    // Add pageable parameters
+    if (params.page !== undefined) {
+      queryParams.append('page', params.page.toString());
+    }
+    if (params.size !== undefined) {
+      queryParams.append('size', params.size.toString());
+    }
+    if (params.sort) {
+      params.sort.forEach(s => queryParams.append('sort', s));
+    }
+    
+    return this.request<PaginatedResponse<MessageResponse>>(`/api/message/${userId}?${queryParams.toString()}`, {
+      method: 'GET',
+    });
+  }
+
   async addOrgUser(userId: number): Promise<any> {
     return this.request(`/organization/users/${userId}`, {
       method: 'POST',
@@ -244,14 +438,22 @@ class ApiClient {
 
   // Token Management
   async refreshToken(token: string): Promise<UserLoginResponse> {
-    const response = await this.request<UserLoginResponse>(`/api/token/refresh?token=${encodeURIComponent(token)}`, {
+    // Use a direct fetch call to avoid triggering the 401 handler recursively
+    const url = `${this.baseUrl}/api/token/refresh?token=${encodeURIComponent(token)}`;
+    const response = await fetch(url, {
       method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+      },
     });
-    if (response.authToken) {
-      await this.setAuthToken(response.authToken);
-      await storage.setRefreshToken(response.refreshToken);
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ message: response.statusText }));
+      throw new Error(error.message || `HTTP error! status: ${response.status}`);
     }
-    return response;
+
+    const data = await response.json();
+    return data;
   }
 
   async logout() {

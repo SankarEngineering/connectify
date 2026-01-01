@@ -1,73 +1,116 @@
-// Simple in-memory storage (can be replaced with AsyncStorage or SecureStore for persistence)
-let authToken: string | null = null;
-let refreshToken: string | null = null;
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
+
+const AUTH_TOKEN_KEY = '@auth_token';
+const REFRESH_TOKEN_KEY = '@refresh_token';
+
+// In-memory fallback for web (when localStorage is not available)
+let memoryAuthToken: string | null = null;
+let memoryRefreshToken: string | null = null;
+
+const isWeb = Platform.OS === 'web';
 
 export const storage = {
   async getAuthToken(): Promise<string | null> {
-    // Try localStorage for web, fallback to in-memory
-    if (typeof window !== 'undefined' && window.localStorage) {
-      try {
-        return window.localStorage.getItem('@auth_token');
-      } catch (error) {
-        console.error('Error getting auth token from localStorage:', error);
+    try {
+      if (isWeb) {
+        // Use localStorage for web
+        if (typeof window !== 'undefined' && window.localStorage) {
+          return window.localStorage.getItem(AUTH_TOKEN_KEY);
+        }
+        return memoryAuthToken;
       }
+      // Use AsyncStorage for mobile (iOS/Android)
+      return await AsyncStorage.getItem(AUTH_TOKEN_KEY);
+    } catch (error) {
+      console.error('Error getting auth token:', error);
+      return memoryAuthToken;
     }
-    return authToken;
   },
 
   async setAuthToken(token: string | null): Promise<void> {
-    authToken = token;
-    if (typeof window !== 'undefined' && window.localStorage) {
-      try {
-        if (token) {
-          window.localStorage.setItem('@auth_token', token);
-        } else {
-          window.localStorage.removeItem('@auth_token');
+    memoryAuthToken = token;
+    try {
+      if (isWeb) {
+        // Use localStorage for web
+        if (typeof window !== 'undefined' && window.localStorage) {
+          if (token) {
+            window.localStorage.setItem(AUTH_TOKEN_KEY, token);
+          } else {
+            window.localStorage.removeItem(AUTH_TOKEN_KEY);
+          }
         }
-      } catch (error) {
-        console.error('Error setting auth token in localStorage:', error);
+      } else {
+        // Use AsyncStorage for mobile (iOS/Android)
+        if (token) {
+          await AsyncStorage.setItem(AUTH_TOKEN_KEY, token);
+        } else {
+          await AsyncStorage.removeItem(AUTH_TOKEN_KEY);
+        }
       }
+    } catch (error) {
+      console.error('Error setting auth token:', error);
     }
   },
 
   async getRefreshToken(): Promise<string | null> {
-    // Try localStorage for web, fallback to in-memory
-    if (typeof window !== 'undefined' && window.localStorage) {
-      try {
-        return window.localStorage.getItem('@refresh_token');
-      } catch (error) {
-        console.error('Error getting refresh token from localStorage:', error);
+    try {
+      if (isWeb) {
+        // Use localStorage for web
+        if (typeof window !== 'undefined' && window.localStorage) {
+          return window.localStorage.getItem(REFRESH_TOKEN_KEY);
+        }
+        return memoryRefreshToken;
       }
+      // Use AsyncStorage for mobile (iOS/Android)
+      return await AsyncStorage.getItem(REFRESH_TOKEN_KEY);
+    } catch (error) {
+      console.error('Error getting refresh token:', error);
+      return memoryRefreshToken;
     }
-    return refreshToken;
   },
 
   async setRefreshToken(token: string | null): Promise<void> {
-    refreshToken = token;
-    if (typeof window !== 'undefined' && window.localStorage) {
-      try {
-        if (token) {
-          window.localStorage.setItem('@refresh_token', token);
-        } else {
-          window.localStorage.removeItem('@refresh_token');
+    memoryRefreshToken = token;
+    try {
+      if (isWeb) {
+        // Use localStorage for web
+        if (typeof window !== 'undefined' && window.localStorage) {
+          if (token) {
+            window.localStorage.setItem(REFRESH_TOKEN_KEY, token);
+          } else {
+            window.localStorage.removeItem(REFRESH_TOKEN_KEY);
+          }
         }
-      } catch (error) {
-        console.error('Error setting refresh token in localStorage:', error);
+      } else {
+        // Use AsyncStorage for mobile (iOS/Android)
+        if (token) {
+          await AsyncStorage.setItem(REFRESH_TOKEN_KEY, token);
+        } else {
+          await AsyncStorage.removeItem(REFRESH_TOKEN_KEY);
+        }
       }
+    } catch (error) {
+      console.error('Error setting refresh token:', error);
     }
   },
 
   async clearAll(): Promise<void> {
-    authToken = null;
-    refreshToken = null;
-    if (typeof window !== 'undefined' && window.localStorage) {
-      try {
-        window.localStorage.removeItem('@auth_token');
-        window.localStorage.removeItem('@refresh_token');
-      } catch (error) {
-        console.error('Error clearing localStorage:', error);
+    memoryAuthToken = null;
+    memoryRefreshToken = null;
+    try {
+      if (isWeb) {
+        // Use localStorage for web
+        if (typeof window !== 'undefined' && window.localStorage) {
+          window.localStorage.removeItem(AUTH_TOKEN_KEY);
+          window.localStorage.removeItem(REFRESH_TOKEN_KEY);
+        }
+      } else {
+        // Use AsyncStorage for mobile (iOS/Android)
+        await AsyncStorage.multiRemove([AUTH_TOKEN_KEY, REFRESH_TOKEN_KEY]);
       }
+    } catch (error) {
+      console.error('Error clearing storage:', error);
     }
   },
 };
-

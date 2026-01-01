@@ -49,7 +49,7 @@ export default function OrganizationScreen() {
   useEffect(() => {
     if (!userLoading && hasOrganization) {
       // User already has organization, redirect to main page
-      router.replace('/home');
+      router.replace('/chat');
     }
   }, [userLoading, hasOrganization, router]);
 
@@ -81,7 +81,7 @@ export default function OrganizationScreen() {
       // Refresh user data to get updated organization info
       await refreshUserData();
       // Navigate to home page
-      router.replace('/home');
+      router.replace('/chat');
     } catch (error: any) {
       Alert.alert('Error', error.message || 'Failed to create organization');
     } finally {

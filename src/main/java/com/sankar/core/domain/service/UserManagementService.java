@@ -1,8 +1,6 @@
 package com.sankar.core.domain.service;
 
-import com.sankar.core.adapter.output.entity.OrganizationEntity;
 import com.sankar.core.adapter.output.entity.OrganizationUserEntity;
-import com.sankar.core.adapter.output.entity.UserEntity;
 import com.sankar.core.adapter.util.SecurityUtil;
 import com.sankar.core.adapter.util.UserUtil;
 import com.sankar.core.domain.dto.request.UserCreationRequest;

@@ -12,6 +12,6 @@ public interface JpaUserRepository extends JpaRepository<UserEntity, Long> {
     boolean existsByEmail(String email);
 
 
-    @Query("SELECT u FROM UserEntity u WHERE u.email = :email")
+    @Query("SELECT u FROM UserEntity u WHERE LOWER(u.email) = LOWER(:email)")
     UserEntity getUserByEmail(@Param("email") String email);
 }

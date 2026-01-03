@@ -11,7 +11,5 @@ public interface UserManagementUseCase {
 
     UserCreationResponse createUser(UserCreationRequest userCreationRequest);
 
-    UserLoginResponse login(UserLoginRequest userLoginRequest);
-
     UserInfoResponse getUserInfo();
 }

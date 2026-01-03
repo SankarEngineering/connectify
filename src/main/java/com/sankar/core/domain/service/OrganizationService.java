@@ -7,7 +7,6 @@ import com.sankar.core.adapter.util.SecurityUtil;
 import com.sankar.core.domain.dto.request.AddUserRequest;
 import com.sankar.core.domain.dto.request.OrgCreationRequest;
 import com.sankar.core.domain.dto.request.UserCreationRequest;
-import com.sankar.core.domain.dto.response.UserCreationResponse;
 import com.sankar.core.domain.dto.response.UserSearchResponse;
 import com.sankar.core.domain.exception.CommonException;
 import com.sankar.core.domain.exception.ErrorCode;
@@ -17,16 +16,18 @@ import com.sankar.core.domain.port.output.UserManagementPort;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
-import static com.sankar.core.domain.service.UserManagementService.hashPassword;
 
 public class OrganizationService implements OrganizationManagementUseCase {
     final OrganizationManagementPort organizationManagementPort;
     final UserManagementPort userManagementPort;
+    final PasswordEncoder passwordEncoder;
 
-    public OrganizationService(OrganizationManagementPort organizationManagementPort, UserManagementPort userManagementPort) {
+    public OrganizationService(OrganizationManagementPort organizationManagementPort, UserManagementPort userManagementPort, PasswordEncoder passwordEncoder) {
         this.organizationManagementPort = organizationManagementPort;
         this.userManagementPort = userManagementPort;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
@@ -58,7 +59,7 @@ public class OrganizationService implements OrganizationManagementUseCase {
         UserCreationRequest user = new UserCreationRequest();
         user.setEmail(addUserRequest.email());
         user.setFirstName(addUserRequest.firstName());
-        user.setPassword(hashPassword(addUserRequest.password()));
+        user.setPassword(passwordEncoder.encode(addUserRequest.password()));
         user.setLastName(addUserRequest.lastName());
         UserEntity createdUser = userManagementPort.saveUserInternal(user);
         if (createdUser.getId() == null) {

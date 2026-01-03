@@ -105,6 +105,7 @@ function RootLayoutNav() {
         ) : (
           <Stack screenOptions={{ headerShown: false }}>
             <Stack.Screen name="auth" />
+            <Stack.Screen name="oauth" options={{ headerShown: false }} />
             <Stack.Screen name="[...unmatched]" options={{ headerShown: false }} />
           </Stack>
         )}

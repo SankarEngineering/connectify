@@ -39,16 +39,6 @@ public class UserController {
         return ResponseEntity.ok(userCreationResponse);
     }
 
-    @PostMapping("/login")
-    @Operation(summary = "User login", description = "Authenticates a user and returns a JWT token")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Login successful"),
-            @ApiResponse(responseCode = "401", description = "Invalid credentials")
-    })
-    public ResponseEntity<UserLoginResponse> login(@RequestBody UserLoginRequest userLoginRequest) {
-        UserLoginResponse userLoginResponse = userManagementUseCase.login(userLoginRequest);
-        return ResponseEntity.ok(userLoginResponse);
-    }
 
 
     @GetMapping("/me")

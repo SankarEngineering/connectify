@@ -17,10 +17,10 @@ import { Platform } from 'react-native';
  */
 
 // For Docker/web: Use relative path (nginx will proxy to backend)
-// For local development: Use localhost:9090
+// For local development: Use 127.0.0.1:9090
 const WEB_API_URL = typeof window !== 'undefined' && window.location.port === '80' 
   ? '' // Empty string = relative path, nginx proxies /api/* to backend
-  : 'http://localhost:9090';
+  : 'http://127.0.0.1:9090';
 
 // For mobile devices - replace with your local network IP address
 // Example: 'http://192.168.1.100:9090'
@@ -63,7 +63,7 @@ if (__DEV__) {
 // Helper to get your local IP (for development)
 export const getLocalIP = async (): Promise<string | null> => {
   if (Platform.OS === 'web') {
-    return 'localhost';
+    return '127.0.0.1';
   }
 
   try {

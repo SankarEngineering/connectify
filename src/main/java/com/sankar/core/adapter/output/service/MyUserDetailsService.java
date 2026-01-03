@@ -3,32 +3,31 @@ package com.sankar.core.adapter.output.service;
 
 import com.sankar.core.adapter.output.entity.UserEntity;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 @Service
-public class UserDetailsService implements org.springframework.security.core.userdetails.UserDetailsService {
+public class MyUserDetailsService implements UserDetailsService {
 
     @Autowired
     UserManagementRepositoryService userManagementRepositoryService;
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        UserEntity userByEmail = userManagementRepositoryService.getUserByEmail(username);
+        UserEntity user = userManagementRepositoryService.getUserByEmail(username);
 
-        if (userByEmail == null) {
+        if (user == null) {
             throw new UsernameNotFoundException(username);
         }
-        return User.builder()
-                .username(username)
-                .accountExpired(false)
-                .accountLocked(userByEmail.isActive())
-                .password(userByEmail.getPassword_hash())
-                .authorities("ROLE_USER")
+        return org.springframework.security.core.userdetails.User
+                .withUsername(user.getEmail())
+                .password(user.getPassword_hash()) // MUST be the hashed password from DB
+                .roles("USER")        // e.g., "USER", "ADMIN"
                 .build();
     }
+
 
 
 }

@@ -1,7 +1,6 @@
 import { API_BASE_URL } from '@/config/api.config';
 import { Client, IMessage, StompSubscription } from '@stomp/stompjs';
 import { Platform } from 'react-native';
-import { apiClient } from './api';
 import { storage } from './storage';
 
 // WebSocket message types
@@ -62,7 +61,7 @@ class WebSocketClient {
         this.wsUrl = `${protocol}//${window.location.host}/ws`;
       } else {
         // Fallback for non-browser environments
-        this.wsUrl = 'ws://localhost:9090/ws';
+        this.wsUrl = 'ws://127.0.0.1:9090/ws';
       }
     } else {
       this.wsUrl = baseUrl.replace(/^https?:\/\//, (match) => {
@@ -303,25 +302,26 @@ class WebSocketClient {
     this.isManualClose = false;
 
     try {
-      // Refresh token before connecting
+      // Refresh token before connecting using OAuth2
       try {
         const refreshToken = await storage.getRefreshToken();
         if (refreshToken) {
           if (__DEV__) {
-            console.log('[WebSocketClient] Refreshing token before connection...');
+            console.log('[WebSocketClient] Refreshing token before connection using OAuth2...');
           }
-          const response = await apiClient.refreshToken(refreshToken);
-          if (response.authToken) {
-            await this.setAuthToken(response.authToken);
-            await storage.setRefreshToken(response.refreshToken);
-            if (__DEV__) {
-              console.log('[WebSocketClient] Token refreshed successfully');
-            }
+          const { refreshOAuthToken } = await import('./oauth');
+          const oauthResponse = await refreshOAuthToken(refreshToken);
+          await this.setAuthToken(oauthResponse.accessToken);
+          if (oauthResponse.refreshToken) {
+            await storage.setRefreshToken(oauthResponse.refreshToken);
+          }
+          if (__DEV__) {
+            console.log('[WebSocketClient] OAuth2 token refreshed successfully');
           }
         }
       } catch (refreshError) {
         if (__DEV__) {
-          console.error('[WebSocketClient] Token refresh failed before connection:', refreshError);
+          console.error('[WebSocketClient] OAuth2 token refresh failed before connection:', refreshError);
         }
         // If refresh fails, try to continue with existing token
         // The connection will fail if token is invalid, and error handlers will deal with it

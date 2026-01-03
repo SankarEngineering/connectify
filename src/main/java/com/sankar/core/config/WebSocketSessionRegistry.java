@@ -51,17 +51,9 @@ public class WebSocketSessionRegistry {
             sendErrorAndClose(sessionId, "Authentication required");
             return;
         }
-
-        if (!(event.getUser() instanceof UsernamePasswordAuthenticationToken)) {
-            log.warn("WebSocket connection with invalid authentication type for session: {}", sessionId);
-            sendErrorAndClose(sessionId, "Invalid authentication");
-            return;
-        }
-
-        UsernamePasswordAuthenticationToken user = (UsernamePasswordAuthenticationToken) event.getUser();
         try {
-            String name = user.getName();
-            if (name == null || name.isEmpty()) {
+            String name = event.getUser().getName();
+            if (name.isEmpty()) {
                 log.warn("WebSocket connection with null/empty username for session: {}", sessionId);
                 sendErrorAndClose(sessionId, "Invalid user credentials");
                 return;

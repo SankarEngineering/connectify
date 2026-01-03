@@ -113,4 +113,48 @@ export const storage = {
       console.error('Error clearing storage:', error);
     }
   },
+
+  // Generic storage methods for OAuth state and other temporary data
+  async getItem(key: string): Promise<string | null> {
+    try {
+      if (isWeb) {
+        if (typeof window !== 'undefined' && window.localStorage) {
+          return window.localStorage.getItem(key);
+        }
+        return null;
+      }
+      return await AsyncStorage.getItem(key);
+    } catch (error) {
+      console.error(`Error getting item ${key}:`, error);
+      return null;
+    }
+  },
+
+  async setItem(key: string, value: string): Promise<void> {
+    try {
+      if (isWeb) {
+        if (typeof window !== 'undefined' && window.localStorage) {
+          window.localStorage.setItem(key, value);
+        }
+      } else {
+        await AsyncStorage.setItem(key, value);
+      }
+    } catch (error) {
+      console.error(`Error setting item ${key}:`, error);
+    }
+  },
+
+  async removeItem(key: string): Promise<void> {
+    try {
+      if (isWeb) {
+        if (typeof window !== 'undefined' && window.localStorage) {
+          window.localStorage.removeItem(key);
+        }
+      } else {
+        await AsyncStorage.removeItem(key);
+      }
+    } catch (error) {
+      console.error(`Error removing item ${key}:`, error);
+    }
+  },
 };

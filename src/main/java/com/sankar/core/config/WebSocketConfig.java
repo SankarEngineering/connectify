@@ -5,6 +5,7 @@ import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.messaging.simp.config.ChannelRegistration;
 import org.springframework.messaging.simp.config.MessageBrokerRegistry;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBroker;
 import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
 import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
@@ -14,17 +15,20 @@ import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerCo
 @Order(Ordered.HIGHEST_PRECEDENCE + 99) // Ensures it runs before Spring Security's interceptors
 public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
-    private final JwtChannelInterceptor jwtChannelInterceptor;
+    private final JwtDecoder jwtDecoder;
+    private final WebSocketTokenFilter webSocketTokenFilter;
 
-    public WebSocketConfig(JwtChannelInterceptor jwtChannelInterceptor) {
-        this.jwtChannelInterceptor = jwtChannelInterceptor;
+    public WebSocketConfig(JwtDecoder jwtDecoder, WebSocketTokenFilter webSocketTokenFilter) {
+        this.jwtDecoder = jwtDecoder;
+        this.webSocketTokenFilter = webSocketTokenFilter;
     }
+
 
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
         registry.addEndpoint("/ws") // Your STOMP endpoint
                 .setAllowedOriginPatterns("*"); // Adjust for production
-                // Removed .withSockJS() to support native WebSocket with STOMP
+
     }
 
     @Override
@@ -36,6 +40,11 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     @Override
     public void configureClientInboundChannel(ChannelRegistration registration) {
-        registration.interceptors(jwtChannelInterceptor);
+        registration.interceptors(webSocketTokenFilter);
     }
+
+
+
+
+
 }

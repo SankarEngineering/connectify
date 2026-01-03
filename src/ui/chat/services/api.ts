@@ -1,4 +1,5 @@
 import { API_BASE_URL } from '@/config/api.config';
+import { refreshOAuthToken } from './oauth';
 import { storage } from './storage';
 
 // Types based on OpenAPI spec
@@ -210,20 +211,19 @@ class ApiClient {
           throw new Error('No refresh token available');
         }
 
-        // Call refresh endpoint with token as parameter
-        const response = await this.refreshToken(refreshToken);
-        
-        if (response.authToken) {
-          await this.setAuthToken(response.authToken);
-          await storage.setRefreshToken(response.refreshToken);
-          if (__DEV__) {
-            console.log('[ApiClient] Token refreshed successfully');
-          }
+        // Use OAuth2 token refresh
+        const oauthResponse = await refreshOAuthToken(refreshToken);
+        await this.setAuthToken(oauthResponse.accessToken);
+        if (oauthResponse.refreshToken) {
+          await storage.setRefreshToken(oauthResponse.refreshToken);
+        }
+        if (__DEV__) {
+          console.log('[ApiClient] OAuth2 token refreshed successfully');
         }
       } catch (error: any) {
         // Refresh token is expired or invalid
         if (__DEV__) {
-          console.error('[ApiClient] Token refresh failed:', error);
+          console.error('[ApiClient] OAuth2 token refresh failed:', error);
         }
         // Clear tokens and logout via callback (which handles storage clearing and state updates)
         if (this.onLogoutCallback) {
@@ -270,10 +270,10 @@ class ApiClient {
       
       clearTimeout(timeoutId);
 
-      // Handle 401 Unauthorized - try to refresh token
+      // Handle 401 Unauthorized - try to refresh token using OAuth2
       if (response.status === 401 && retryCount === 0) {
-        // Skip refresh for login and refresh endpoints to avoid infinite loops
-        if (endpoint === '/api/user/login' || endpoint === '/api/token/refresh') {
+        // Skip refresh for OAuth endpoints to avoid infinite loops
+        if (endpoint === '/oauth2/authorize' || endpoint === '/oauth2/token') {
           const error = await response.json().catch(() => ({ message: response.statusText }));
           throw new Error(error.message || `HTTP error! status: ${response.status}`);
         }
@@ -316,7 +316,7 @@ class ApiClient {
         console.error(`[ApiClient] Make sure:`);
         console.error(`  1. Backend server is running on ${this.baseUrl}`);
         console.error(`  2. Mobile device and computer are on the same network`);
-        console.error(`  3. Backend is accessible from your network (not just localhost)`);
+        console.error(`  3. Backend is accessible from your network (not just 127.0.0.1)`);
         throw new Error(`Cannot connect to server at ${this.baseUrl}. Check your network connection and API configuration.`);
       }
       throw error;
@@ -436,24 +436,19 @@ class ApiClient {
     });
   }
 
-  // Token Management
+  // Token Management - OAuth2 refresh is handled via refreshOAuthToken in oauth.ts
+  // This method is kept for backward compatibility but redirects to OAuth refresh
   async refreshToken(token: string): Promise<UserLoginResponse> {
-    // Use a direct fetch call to avoid triggering the 401 handler recursively
-    const url = `${this.baseUrl}/api/token/refresh?token=${encodeURIComponent(token)}`;
-    const response = await fetch(url, {
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
-
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({ message: response.statusText }));
-      throw new Error(error.message || `HTTP error! status: ${response.status}`);
-    }
-
-    const data = await response.json();
-    return data;
+    // Use OAuth2 refresh token endpoint
+    const oauthResponse = await refreshOAuthToken(token);
+    
+    return {
+      authToken: oauthResponse.accessToken,
+      refreshToken: oauthResponse.refreshToken || token,
+      expiresAt: oauthResponse.expiresIn 
+        ? new Date(Date.now() + oauthResponse.expiresIn * 1000).toISOString()
+        : new Date().toISOString(),
+    };
   }
 
   async logout() {

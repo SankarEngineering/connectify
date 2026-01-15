@@ -1,5 +1,6 @@
-import { API_BASE_URL } from '@/config/api.config';
+
 import { storage } from './storage';
+
 
 // Types based on OpenAPI spec
 export interface UserCreationRequest {
@@ -115,7 +116,7 @@ class ApiClient {
   private baseUrl: string;
   private authToken: string | null = null;
 
-  constructor(baseUrl: string = API_BASE_URL) {
+  constructor(baseUrl: string = "https://9090-cs-273963910134-default.cs-asia-southeast1-cash.cloudshell.dev") {
     this.baseUrl = baseUrl;
     if (__DEV__) {
       console.log(`[ApiClient] Initialized with base URL: ${this.baseUrl}`);

@@ -1,7 +1,7 @@
 package com.sankar.core.adapter.input;
 
-import com.sankar.core.domain.dto.request.AddUserRequest;
 import com.sankar.core.domain.dto.request.OrgCreationRequest;
+import com.sankar.core.domain.dto.request.UserDtoRequest;
 import com.sankar.core.domain.port.input.OrganizationManagementUseCase;
 import org.springdoc.core.converters.models.Pageable;
 import org.springdoc.core.converters.models.PageableAsQueryParam;
@@ -25,7 +25,7 @@ public class OrgController {
     }
 
     @GetMapping("/{userId}")
-    public ResponseEntity<?> getOrgByUser(@PathVariable(name = "userId") Long userId) {
+    public ResponseEntity<?> getOrgByUser(@PathVariable Long userId) {
         return organizationManagementUseCase.getOrgByUser(userId);
     }
 
@@ -36,13 +36,13 @@ public class OrgController {
     }
 
     @PostMapping("/users")
-    public ResponseEntity<?> addOrgUser(@RequestBody AddUserRequest addUserRequest) {
+    public ResponseEntity<?> addOrgUser(@RequestBody UserDtoRequest.AddUserRequest addUserRequest) {
         boolean success = organizationManagementUseCase.addOrgUser(addUserRequest);
         return ResponseEntity.ok(success);
     }
 
     @DeleteMapping("/users/{userId}")
-    public ResponseEntity<?> removeUserRequest(@PathVariable("userId") Long userId) {
+    public ResponseEntity<?> removeUserRequest(@PathVariable Long userId) {
         return organizationManagementUseCase.removeUser(userId);
     }
 

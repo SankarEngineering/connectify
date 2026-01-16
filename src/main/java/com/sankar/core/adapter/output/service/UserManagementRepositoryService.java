@@ -5,13 +5,14 @@ import com.sankar.core.adapter.output.entity.OrganizationUserEntity;
 import com.sankar.core.adapter.output.entity.UserEntity;
 import com.sankar.core.adapter.output.repository.JpaOrganizationRepository;
 import com.sankar.core.adapter.output.repository.JpaUserRepository;
-import com.sankar.core.domain.dto.request.UserCreationRequest;
+import com.sankar.core.domain.dto.request.UserDtoRequest;
 import com.sankar.core.domain.dto.response.UserCreationResponse;
 import com.sankar.core.domain.port.output.UserManagementPort;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 import static com.sankar.core.adapter.util.UserUtil.toUserEntity;
@@ -35,15 +36,19 @@ public class UserManagementRepositoryService implements UserManagementPort {
     }
 
     @Override
-    public UserCreationResponse saveUser(UserCreationRequest userCreationRequest) {
+    public UserCreationResponse saveUser(UserDtoRequest.UserCreationRequest userCreationRequest, int randomSixDigit) {
         UserEntity userEntity = toUserEntity(userCreationRequest);
+        userEntity.setVerifyToken(String.valueOf(randomSixDigit));
+        userEntity.setExpiresAt(LocalDateTime.now().plusMinutes(10));
         UserEntity save = userRepository.save(userEntity);
         return toUserEntity(save);
     }
 
     @Override
-    public UserEntity saveUserInternal(UserCreationRequest userCreationRequest) {
+    public UserEntity saveUserInternal(UserDtoRequest.UserCreationRequest userCreationRequest, int randomOtp) {
         UserEntity userEntity = toUserEntity(userCreationRequest);
+        userEntity.setVerifyToken(String.valueOf(randomOtp));
+        userEntity.setExpiresAt(LocalDateTime.now().plusMinutes(10));
         return userRepository.save(userEntity);
     }
 
@@ -53,9 +58,20 @@ public class UserManagementRepositoryService implements UserManagementPort {
         return user != null ? user.getPassword_hash() : null;
     }
 
-
     public UserEntity getUserByEmail(String email) {
         return userRepository.getUserByEmail(email);
+    }
+
+    @Override
+    public void setUserActive(UserEntity user) {
+        user.setActive(true);
+        userRepository.save(user);
+    }
+
+    @Override
+    public void resetPassword(UserEntity user, String hashPassword) {
+        user.setPassword_hash(hashPassword);
+        userRepository.save(user);
     }
 
     public Optional<UserEntity> findByUserName(String username) {

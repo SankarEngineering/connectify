@@ -1,6 +1,11 @@
 spring:
   application:
     name: core
+  freemarker:
+    template-loader-path: classpath:/templates/
+    suffix: .ftl
+    charset: UTF-8
+    cache: false   # true in prod
 
   datasource:
     url: jdbc:postgresql://localhost:5432/postgres

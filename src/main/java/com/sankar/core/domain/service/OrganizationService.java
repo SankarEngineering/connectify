@@ -4,12 +4,13 @@ import com.sankar.core.adapter.output.entity.OrganizationEntity;
 import com.sankar.core.adapter.output.entity.OrganizationUserEntity;
 import com.sankar.core.adapter.output.entity.UserEntity;
 import com.sankar.core.adapter.util.SecurityUtil;
-import com.sankar.core.domain.dto.request.AddUserRequest;
+import com.sankar.core.adapter.util.UserUtil;
 import com.sankar.core.domain.dto.request.OrgCreationRequest;
-import com.sankar.core.domain.dto.request.UserCreationRequest;
+import com.sankar.core.domain.dto.request.UserDtoRequest;
 import com.sankar.core.domain.exception.CommonException;
 import com.sankar.core.domain.exception.ErrorCode;
 import com.sankar.core.domain.port.input.OrganizationManagementUseCase;
+import com.sankar.core.domain.port.output.EmailPort;
 import com.sankar.core.domain.port.output.OrganizationManagementPort;
 import com.sankar.core.domain.port.output.UserManagementPort;
 import org.springframework.http.ResponseEntity;
@@ -19,10 +20,12 @@ import static com.sankar.core.domain.service.UserManagementService.hashPassword;
 public class OrganizationService implements OrganizationManagementUseCase {
     final OrganizationManagementPort organizationManagementPort;
     final UserManagementPort userManagementPort;
+    final EmailPort emailPort;
 
-    public OrganizationService(OrganizationManagementPort organizationManagementPort, UserManagementPort userManagementPort) {
+    public OrganizationService(OrganizationManagementPort organizationManagementPort, UserManagementPort userManagementPort, EmailPort emailPort) {
         this.organizationManagementPort = organizationManagementPort;
         this.userManagementPort = userManagementPort;
+        this.emailPort = emailPort;
     }
 
     @Override
@@ -45,17 +48,18 @@ public class OrganizationService implements OrganizationManagementUseCase {
     }
 
     @Override
-    public boolean addOrgUser(AddUserRequest addUserRequest) {
+    public boolean addOrgUser(UserDtoRequest.AddUserRequest addUserRequest) {
         OrganizationEntity currentOrganization = SecurityUtil.getCurrentOrganization();
         if (currentOrganization == null) {
             throw new CommonException(ErrorCode.ORGANIZATION_NO_EXIST);
         }
-        UserCreationRequest user = new UserCreationRequest();
+        UserDtoRequest.UserCreationRequest user = new UserDtoRequest.UserCreationRequest();
         user.setEmail(addUserRequest.email());
         user.setFirstName(addUserRequest.firstName());
         user.setPassword(hashPassword(addUserRequest.password()));
         user.setLastName(addUserRequest.lastName());
-        UserEntity createdUser = userManagementPort.saveUserInternal(user);
+        int randomOtp = UserUtil.getRandomOtp();
+        UserEntity createdUser = userManagementPort.saveUserInternal(user,randomOtp);
         if (createdUser.getId() == null) {
             throw new CommonException(ErrorCode.UNABLE_TO_ADD_USER);
         } else {
@@ -64,6 +68,7 @@ public class OrganizationService implements OrganizationManagementUseCase {
             organizationUserEntity.setUser(createdUser);
             organizationUserEntity.setRole(OrganizationUserEntity.Role.MEMBER);
             organizationManagementPort.saveOrgMember(organizationUserEntity);
+            emailPort.sendUserCreationEmail(addUserRequest.email(),addUserRequest.getUserName(),randomOtp);
         }
         return true;
     }

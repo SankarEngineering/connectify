@@ -30,9 +30,9 @@ public class DomainServiceConfig {
     @Bean
     public OrganizationManagementUseCase organizationManagementUseCase(
             OrganizationManagementPort organizationManagementPort,
-            UserManagementPort userManagementPort
+            UserManagementPort userManagementPort,EmailPort emailPort
     ){
-        return new OrganizationService(organizationManagementPort,userManagementPort);
+        return new OrganizationService(organizationManagementPort,userManagementPort,emailPort);
     }
 }
 

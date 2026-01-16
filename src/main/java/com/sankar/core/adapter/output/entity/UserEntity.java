@@ -9,6 +9,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDateTime;
+
 @Entity
 @AllArgsConstructor
 @NoArgsConstructor
@@ -31,5 +33,16 @@ public class UserEntity extends BaseEntity {
 
     @Column(nullable = false)
     String password_hash;
+
+    @Column(nullable = false)
+    String verifyToken;
+
+    @Column(nullable = false)
+    LocalDateTime expiresAt;
+
+
+    public String getUserName(){
+        return firstName+" "+lastName;
+    }
 
 }

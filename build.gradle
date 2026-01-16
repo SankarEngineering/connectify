@@ -37,6 +37,8 @@ dependencies {
     testImplementation 'org.springframework.boot:spring-boot-starter-flyway-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    implementation("com.resend:resend-java:4.11.0")
+    implementation 'org.springframework.boot:spring-boot-starter-freemarker'
 
     implementation 'org.springframework.boot:spring-boot-starter-security'
     testImplementation 'org.springframework.security:spring-security-test'
@@ -45,7 +47,6 @@ dependencies {
     runtimeOnly   "io.jsonwebtoken:jjwt-impl:${versions.jjwt}"
     runtimeOnly   "io.jsonwebtoken:jjwt-jackson:${versions.jjwt}"
 
-    // OpenAPI/Swagger - SpringDoc 3.x for Spring Boot 4
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.0'
     implementation 'org.springframework.boot:spring-boot-starter-oauth2-authorization-server'
     implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'

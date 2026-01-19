@@ -24,6 +24,12 @@ export interface AddUserRequest {
      * @type {string}
      * @memberof AddUserRequest
      */
+    email?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof AddUserRequest
+     */
     firstName?: string;
     /**
      * 
@@ -36,13 +42,13 @@ export interface AddUserRequest {
      * @type {string}
      * @memberof AddUserRequest
      */
-    email?: string;
+    password?: string;
     /**
      * 
      * @type {string}
      * @memberof AddUserRequest
      */
-    password?: string;
+    userName?: string;
 }
 
 /**
@@ -62,10 +68,11 @@ export function AddUserRequestFromJSONTyped(json: any, ignoreDiscriminator: bool
     }
     return {
         
+        'email': json['email'] == null ? undefined : json['email'],
         'firstName': json['firstName'] == null ? undefined : json['firstName'],
         'lastName': json['lastName'] == null ? undefined : json['lastName'],
-        'email': json['email'] == null ? undefined : json['email'],
         'password': json['password'] == null ? undefined : json['password'],
+        'userName': json['userName'] == null ? undefined : json['userName'],
     };
 }
 
@@ -80,10 +87,11 @@ export function AddUserRequestToJSONTyped(value?: AddUserRequest | null, ignoreD
 
     return {
         
+        'email': value['email'],
         'firstName': value['firstName'],
         'lastName': value['lastName'],
-        'email': value['email'],
         'password': value['password'],
+        'userName': value['userName'],
     };
 }
 

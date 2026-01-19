@@ -4,6 +4,7 @@ import { userManagementApi } from '../../../api/apiConfig';
 import appLogo from "@/assets/app.svg";
 import Alert from '../../../components/Alert';
 
+
 interface VerifyLoginProps {
     email: string;
     onBack: () => void;
@@ -40,6 +41,16 @@ export default function VerifyLogin({ email, onBack }: VerifyLoginProps) {
         }
     };
 
+    const resendActivationCode = async () => {
+        setIsLoading(true);
+        setShowError(false);
+        try{
+            const response = await userManagementApi.resendActivateOtp({ email: email });
+        }
+        finally {
+            setIsLoading(false);
+        }
+    };
     return (
         <div>
             {showSuccess && <Alert message="Account verified! Redirecting to login..." type="success" />}
@@ -66,6 +77,9 @@ export default function VerifyLogin({ email, onBack }: VerifyLoginProps) {
                         </p>
                     </div>
 
+                    <div className='flex flex-col gap-4'>
+
+                    
                     <div className={loginClasses.formGroup}>
                         <label htmlFor="otp" className={loginClasses.label}>
                             Verification Code
@@ -89,10 +103,11 @@ export default function VerifyLogin({ email, onBack }: VerifyLoginProps) {
                     >
                         {isLoading ? 'Verifying...' : 'Verify Account'}
                     </button>
+                    </div>
 
                     <p className={loginClasses.footer}>
                         Didn't receive the code?{' '}
-                        <a href="#" className={loginClasses.footerLink}>
+                        <a onClick={resendActivationCode} className={loginClasses.footerLink}>
                             Resend code
                         </a>
                     </p>

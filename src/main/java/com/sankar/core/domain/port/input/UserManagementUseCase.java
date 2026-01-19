@@ -10,7 +10,9 @@ public interface UserManagementUseCase {
 
     UserCreationResponse createUser(UserDtoRequest.UserCreationRequest userCreationRequest);
 
-    TokenStatus verifyOtp(String otp,String email);
+    void resendVerificationCode(String email);
+
+    TokenStatus verifyOtp(String otp, String email);
 
     TokenStatus forgetPasswordOtpVerification(String otp, String email, String password);
 

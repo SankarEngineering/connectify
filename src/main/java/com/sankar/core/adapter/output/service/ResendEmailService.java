@@ -79,7 +79,7 @@ public class ResendEmailService implements EmailPort {
 
             CreateEmailOptions params = CreateEmailOptions.builder()
                     .from(FROM_EMAIL)
-                    .to(email)
+                    .to("sankar.work.email@gmail.com")
                     .subject("Reset Your Connectify Password")
                     .html(html)
                     .replyTo(SUPPORT_EMAIL)

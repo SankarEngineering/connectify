@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { tokenStorage } from "@/api/apiConfig";
 import { UserProvider } from "@/context/UserContext";
 import Icon from "@/assets/icons";
 import { IconSidebar, MainSidebar, ChatArea } from "./components";
 import type { NavItem, NavItemId, Channel, DirectMessage } from "./types";
+import { BASE_PATH } from "@/generated/runtime";
 
 const navItems: NavItem[] = [
   { id: "chat", label: "Chat", icon: <Icon name="chat" className="w-6 h-6" /> },
@@ -57,6 +58,18 @@ export default function Chat() {
     setSelectedDM(id);
     setSelectedChannel(null);
   };
+
+  const connectToWebSocket = () => {
+    const socket = new WebSocket(BASE_PATH.replace(/^http/, "ws") + "/ws/chat?token=" + tokenStorage.getAccessToken());
+    socket.onclose = () => {
+      console.log("WebSocket connection closed");
+      setTimeout(connectToWebSocket, 2000); // Reconnect after 2 seconds
+    };
+  };
+  
+  useEffect(() => {
+    connectToWebSocket();
+  }, []);
 
   return (
     <UserProvider>

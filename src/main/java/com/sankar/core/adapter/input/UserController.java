@@ -95,4 +95,14 @@ public class UserController {
         return ResponseEntity.ok(response);
     }
 
+    @GetMapping("/activate/{email}/resend")
+    public ResponseEntity<HashMap<String, String>> resendActivateOtp(@PathVariable String email) {
+        userManagementUseCase.resendVerificationCode(email);
+        HashMap<String, String> response = new HashMap<>();
+        response.put("status", "success");
+        response.put("message", "sent otp to email");
+        return ResponseEntity.ok(response);
+    }
+
+
 }

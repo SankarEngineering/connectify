@@ -12,7 +12,7 @@ interface LoginProps {
   goToVerify: (email: string) => void;
 }
 
-const UNVERIFIED_ACCOUNT_CODE = 12003;
+const UNVERIFIED_ACCOUNT_CODE = '12003';
 
 export default function Login({ setAuthPage, goToVerify }: LoginProps) {
   const [showPassword, setShowPassword] = useState(false);

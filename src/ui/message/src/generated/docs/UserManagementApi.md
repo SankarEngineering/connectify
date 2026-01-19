@@ -8,6 +8,7 @@ All URIs are relative to *http://localhost:9090*
 | [**forgetPasswordMail**](UserManagementApi.md#forgetpasswordmail) | **GET** /api/user/forget-password |  |
 | [**forgetPasswordMail1**](UserManagementApi.md#forgetpasswordmail1) | **POST** /api/user/forget-password |  |
 | [**login**](UserManagementApi.md#login) | **POST** /api/user/login | User login |
+| [**resendActivateOtp**](UserManagementApi.md#resendactivateotp) | **GET** /api/user/activate/{email}/resend |  |
 | [**resetPassword**](UserManagementApi.md#resetpassword) | **POST** /api/user/reset-passowrd |  |
 | [**signup**](UserManagementApi.md#signup) | **POST** /api/user/signup | Register a new user |
 | [**userInfo**](UserManagementApi.md#userinfo) | **GET** /api/user/me |  |
@@ -292,6 +293,75 @@ example().catch(console.error);
 |-------------|-------------|------------------|
 | **200** | Login successful |  -  |
 | **401** | Invalid credentials |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## resendActivateOtp
+
+> { [key: string]: string; } resendActivateOtp(email)
+
+
+
+### Example
+
+```ts
+import {
+  Configuration,
+  UserManagementApi,
+} from '';
+import type { ResendActivateOtpRequest } from '';
+
+async function example() {
+  console.log("🚀 Testing  SDK...");
+  const config = new Configuration({ 
+    // Configure HTTP bearer authorization: bearerAuth
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new UserManagementApi(config);
+
+  const body = {
+    // string
+    email: email_example,
+  } satisfies ResendActivateOtpRequest;
+
+  try {
+    const data = await api.resendActivateOtp(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **email** | `string` |  | [Defaults to `undefined`] |
+
+### Return type
+
+**{ [key: string]: string; }**
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `*/*`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | OK |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 

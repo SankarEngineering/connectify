@@ -19,4 +19,6 @@ public interface UserManagementPort {
     void setUserActive(UserEntity user);
 
     void resetPassword(UserEntity user, String hashPassword);
+
+    void saveUser(UserEntity currentUser);
 }

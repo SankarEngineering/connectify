@@ -6,10 +6,11 @@
 
 Name | Type
 ------------ | -------------
+`email` | string
 `firstName` | string
 `lastName` | string
-`email` | string
 `password` | string
+`userName` | string
 
 ## Example
 
@@ -18,10 +19,11 @@ import type { AddUserRequest } from ''
 
 // TODO: Update the object below with actual values
 const example = {
+  "email": null,
   "firstName": null,
   "lastName": null,
-  "email": null,
   "password": null,
+  "userName": null,
 } satisfies AddUserRequest
 
 console.log(example)

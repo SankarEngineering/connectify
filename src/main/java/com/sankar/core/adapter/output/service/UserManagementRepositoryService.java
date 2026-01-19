@@ -74,6 +74,11 @@ public class UserManagementRepositoryService implements UserManagementPort {
         userRepository.save(user);
     }
 
+    @Override
+    public void saveUser(UserEntity currentUser) {
+        userRepository.save(currentUser);
+    }
+
     public Optional<UserEntity> findByUserName(String username) {
         return Optional.of(userRepository.getUserByEmail(username));
     }

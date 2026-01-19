@@ -20,7 +20,7 @@ spring:
       - classpath:db/migration
 
   jpa:
-    show-sql: true
+    show-sql: false
     hibernate:
       ddl-auto: validate
 
@@ -41,3 +41,4 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
     enabled: true
+debug: true

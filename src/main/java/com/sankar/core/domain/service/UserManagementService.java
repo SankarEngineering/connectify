@@ -16,6 +16,7 @@ import com.sankar.core.domain.port.output.EmailPort;
 import com.sankar.core.domain.port.output.JwtServicePort;
 import com.sankar.core.domain.port.output.TokenManagementPort;
 import com.sankar.core.domain.port.output.UserManagementPort;
+import jakarta.transaction.Transactional;
 
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
@@ -104,6 +105,21 @@ public class UserManagementService implements UserManagementUseCase {
     }
 
     @Override
+    public void resendVerificationCode(String email){
+        UserEntity currentUser = managementPort.getUserByEmail(email);
+        if(currentUser.isActive()){
+            return;
+        }
+        Random random = new Random();
+        int randomSixDigit = 100000 + random.nextInt(900000);
+        currentUser.setExpiresAt(LocalDateTime.now().plusMinutes(10));
+        currentUser.setVerifyToken(String.valueOf(randomSixDigit));
+        managementPort.saveUser(currentUser);
+        emailPort.sendUserCreationEmail(currentUser.getEmail(), currentUser.getUserName(), randomSixDigit);
+    }
+
+
+    @Override
     public TokenStatus verifyOtp(String otp, String email) {
         UserEntity user = managementPort.getUserByEmail(email);
         LocalDateTime expiresAt = user.getExpiresAt();
@@ -156,15 +172,20 @@ public class UserManagementService implements UserManagementUseCase {
         emailPort.sendResetPasswordEmail(email, userName, randomSixDigit);
     }
 
+    @Transactional(dontRollbackOn = CommonException.class)
     @Override
     public UserLoginResponse login(UserDtoRequest.UserLoginRequest userLoginRequest) {
         String email = userLoginRequest.email();
         String password = userLoginRequest.password();
         UserEntity userEntity = managementPort.getUserByEmail(email);
         if(!userEntity.isActive()){
+            int randomOtp = UserUtil.getRandomOtp();
             if(!userEntity.getExpiresAt().isAfter(LocalDateTime.now())){
-                emailPort.sendUserCreationEmail(email,userEntity.getUserName(),UserUtil.getRandomOtp());
+                emailPort.sendUserCreationEmail(email,userEntity.getUserName(), randomOtp);
             }
+            userEntity.setExpiresAt(LocalDateTime.now().plusMinutes(2));
+            userEntity.setVerifyToken(String.valueOf(randomOtp));
+            managementPort.saveUser(userEntity);
             throw new CommonException(ErrorCode.USER_IS_NOT_ACTIVE);
         }
         if (userEntity == null) {

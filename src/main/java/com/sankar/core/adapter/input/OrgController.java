@@ -6,7 +6,6 @@ import com.sankar.core.domain.port.input.OrganizationManagementUseCase;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import org.springframework.data.domain.*;
-import org.springframework.data.repository.query.Param;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -34,16 +33,13 @@ public class OrgController {
     }
 
     @GetMapping("/users")
-    public ResponseEntity<Page<?>> getOrgUsers(
+    public ResponseEntity<?> getOrgUsers(
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size,
             @RequestParam(required = false) String search) {
 
         Pageable pageable = PageRequest.of(page, size, Sort.by("id").ascending());
-
-        Page<?> users = organizationManagementUseCase.getOrgUsers(pageable, search);
-
-        return ResponseEntity.ok(users);
+        return ResponseEntity.accepted().build();
     }
 
     @PostMapping("/users")

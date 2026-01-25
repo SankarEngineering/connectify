@@ -5,12 +5,12 @@ spring:
     template-loader-path: classpath:/templates/
     suffix: .ftl
     charset: UTF-8
-    cache: false   # true in prod
+    cache: ${FREEMARKER_CACHE:false}
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/postgres
-    username: postgres
-    password: Idmp@213
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/postgres}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
     driver-class-name: org.postgresql.Driver
 
   flyway:
@@ -20,25 +20,43 @@ spring:
       - classpath:db/migration
 
   jpa:
-    show-sql: false
+    show-sql: ${JPA_SHOW_SQL:false}
     hibernate:
       ddl-auto: validate
 
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
-        format_sql: true
+        format_sql: ${HIBERNATE_FORMAT_SQL:false}
 
 server:
-  port: 9090
+  port: ${SERVER_PORT:9090}
+  shutdown: ${SERVER_SHUTDOWN:graceful}
+
 auth:
   token:
-    secret: rmacY0ePU/JBob35baQmwi8xRku0O3HpKYqrgAPpBdc=
+    secret: ${AUTH_TOKEN_SECRET:2f479c36cfc85f2752ef49147b27eee55407a14250f59f495ee3c507cdc8779b}
 
 springdoc:
   api-docs:
     path: /v3/api-docs
   swagger-ui:
     path: /swagger-ui.html
-    enabled: true
-debug: true
+    enabled: ${SWAGGER_ENABLED:true}
+
+logging:
+  level:
+    root: ${LOG_LEVEL:INFO}
+    com.sankar.core: ${LOG_LEVEL_APP:INFO}
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: ${HEALTH_SHOW_DETAILS:when-authorized}

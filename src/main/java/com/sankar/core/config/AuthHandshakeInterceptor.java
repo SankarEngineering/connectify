@@ -31,20 +31,39 @@ public class AuthHandshakeInterceptor implements HandshakeInterceptor {
             WebSocketHandler wsHandler,
             Map<String, Object> attributes) {
         if (request instanceof ServletServerHttpRequest servletRequest) {
-            String token = servletRequest.getServletRequest().getParameter("token");
-            attributes.put("token", token);
-            String username = jwtService.extractUsername(token);
-            UserDetails user = userDetailsService.loadUserByUsername(username);
-            if (!jwtService.validateToken(token, user)) {
+            try {
+                String token = servletRequest.getServletRequest().getParameter("token");
+                if (token == null || token.trim().isEmpty()) {
+                    return false;
+                }
+                
+                // Validate it's an access token before proceeding
+                if (!jwtService.isAccessToken(token)) {
+                    return false;
+                }
+                
+                String username = jwtService.extractUsername(token);
+                if (username == null || username.trim().isEmpty()) {
+                    return false;
+                }
+                
+                UserDetails user = userDetailsService.loadUserByUsername(username);
+                if (!jwtService.validateAccessToken(token, user)) {
+                    return false;
+                }
+                
+                attributes.put("token", token);
+                UsernamePasswordAuthenticationToken auth =
+                        new UsernamePasswordAuthenticationToken(
+                                user, null, user.getAuthorities());
+
+                SecurityContextHolder.getContext().setAuthentication(auth);
+                attributes.put("user", user);
+                return true;
+            } catch (Exception e) {
+                // Invalid token or user not found - reject handshake
                 return false;
             }
-            UsernamePasswordAuthenticationToken auth =
-                    new UsernamePasswordAuthenticationToken(
-                            user, null, user.getAuthorities());
-
-            SecurityContextHolder.getContext().setAuthentication(auth);
-            attributes.put("user", user);
-            return true;
         }
         return false;
     }

@@ -69,8 +69,10 @@ async function refreshAccessToken(): Promise<string | null> {
   } catch (error) {
     console.error("Token refresh failed:", error);
     tokenStorage.clearTokens();
-    // Optionally redirect to login
-    window.location.href = "/login";
+    // Redirect to auth page
+    if (window.location.pathname !== "/auth") {
+      window.location.href = "/auth";
+    }
     return null;
   }
 }
@@ -84,8 +86,19 @@ const authMiddleware: Middleware = {
         isRefreshing = true;
         refreshPromise = refreshAccessToken();
       }
-      await refreshPromise;
+      const newToken = await refreshPromise;
       isRefreshing = false;
+      refreshPromise = null;
+      
+      // Update the Authorization header if we got a new token
+      if (newToken) {
+        const headers = new Headers(context.init.headers);
+        headers.set("Authorization", `Bearer ${newToken}`);
+        return { 
+          url: context.url, 
+          init: { ...context.init, headers } 
+        };
+      }
     }
     return { url: context.url, init: context.init };
   },
@@ -95,19 +108,23 @@ const authMiddleware: Middleware = {
       const refreshToken = tokenStorage.getRefreshToken();
       if (refreshToken && !isRefreshing) {
         isRefreshing = true;
-        const newToken = await refreshAccessToken();
+        refreshPromise = refreshAccessToken();
+        const newToken = await refreshPromise;
         isRefreshing = false;
+        refreshPromise = null;
 
         if (newToken) {
           // Retry the original request with the new token
+          const headers = new Headers(context.init.headers);
+          headers.set("Authorization", `Bearer ${newToken}`);
           const newInit = {
             ...context.init,
-            headers: {
-              ...context.init.headers,
-              Authorization: `Bearer ${newToken}`,
-            },
+            headers: headers,
           };
           return fetch(context.url, newInit);
+        } else {
+          // Refresh failed, clear tokens and return 401
+          tokenStorage.clearTokens();
         }
       }
     }

@@ -59,11 +59,60 @@ export default function Chat() {
     setSelectedChannel(null);
   };
 
-  const connectToWebSocket = () => {
-    const socket = new WebSocket(BASE_PATH.replace(/^http/, "ws") + "/ws/chat?token=" + tokenStorage.getAccessToken());
+  const connectToWebSocket = async () => {
+    // Ensure we have a valid access token before connecting
+    let token = tokenStorage.getAccessToken();
+    
+    // If token is expired or missing, try to refresh it
+    if (!token || tokenStorage.isTokenExpired()) {
+      const refreshToken = tokenStorage.getRefreshToken();
+      if (refreshToken) {
+        try {
+          const { tokenApi } = await import("@/api/apiConfig");
+          const response = await tokenApi.refreshToken({ token: refreshToken });
+          if (response.authToken) {
+            tokenStorage.setTokens(
+              response.authToken,
+              response.refreshToken || refreshToken,
+              response.expiresAt
+            );
+            token = response.authToken;
+          } else {
+            console.error("Failed to refresh token for WebSocket");
+            tokenStorage.clearTokens();
+            navigate("/auth", { replace: true });
+            return;
+          }
+        } catch (error) {
+          console.error("Error refreshing token for WebSocket:", error);
+          tokenStorage.clearTokens();
+          navigate("/auth", { replace: true });
+          return;
+        }
+      } else {
+        console.error("No refresh token available for WebSocket");
+        tokenStorage.clearTokens();
+        navigate("/auth", { replace: true });
+        return;
+      }
+    }
+    
+    if (!token) {
+      console.error("No access token available for WebSocket");
+      navigate("/auth", { replace: true });
+      return;
+    }
+    
+    const socket = new WebSocket(BASE_PATH.replace(/^http/, "ws") + "/ws/chat?token=" + token);
+    socket.onerror = (error) => {
+      console.error("WebSocket error:", error);
+    };
     socket.onclose = () => {
       console.log("WebSocket connection closed");
-      setTimeout(connectToWebSocket, 2000); // Reconnect after 2 seconds
+      // Only reconnect if we still have valid tokens
+      if (tokenStorage.getAccessToken() || tokenStorage.getRefreshToken()) {
+        setTimeout(connectToWebSocket, 2000); // Reconnect after 2 seconds
+      }
     };
   };
   

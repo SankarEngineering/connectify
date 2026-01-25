@@ -52,19 +52,6 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
 }
 
-tasks.register('copyDistToStatic', Copy) {
-    from("$projectDir/src/ui/dist")
-    into("$projectDir/src/main/resources/static")
-
-    doFirst {
-        delete "$projectDir/src/main/resources/static"
-    }
-}
-
-tasks.named('processResources') {
-    dependsOn copyDistToStatic
-}
-
 
 tasks.named('test') {
     useJUnitPlatform()

@@ -17,15 +17,12 @@ import * as runtime from '../runtime';
 import type {
   AddUserRequest,
   OrgCreationRequest,
-  Pageable,
 } from '../models/index';
 import {
     AddUserRequestFromJSON,
     AddUserRequestToJSON,
     OrgCreationRequestFromJSON,
     OrgCreationRequestToJSON,
-    PageableFromJSON,
-    PageableToJSON,
 } from '../models/index';
 
 export interface AddOrgUserRequest {
@@ -37,10 +34,9 @@ export interface GetOrgByUserRequest {
 }
 
 export interface GetOrgUsersRequest {
-    pageable: Pageable;
     page?: number;
     size?: number;
-    sort?: Array<string>;
+    search?: string;
 }
 
 export interface RegisterRequest {
@@ -147,18 +143,7 @@ export class OrgControllerApi extends runtime.BaseAPI {
     /**
      */
     async getOrgUsersRaw(requestParameters: GetOrgUsersRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<object>> {
-        if (requestParameters['pageable'] == null) {
-            throw new runtime.RequiredError(
-                'pageable',
-                'Required parameter "pageable" was null or undefined when calling getOrgUsers().'
-            );
-        }
-
         const queryParameters: any = {};
-
-        if (requestParameters['pageable'] != null) {
-            queryParameters['pageable'] = requestParameters['pageable'];
-        }
 
         if (requestParameters['page'] != null) {
             queryParameters['page'] = requestParameters['page'];
@@ -168,8 +153,8 @@ export class OrgControllerApi extends runtime.BaseAPI {
             queryParameters['size'] = requestParameters['size'];
         }
 
-        if (requestParameters['sort'] != null) {
-            queryParameters['sort'] = requestParameters['sort'];
+        if (requestParameters['search'] != null) {
+            queryParameters['search'] = requestParameters['search'];
         }
 
         const headerParameters: runtime.HTTPHeaders = {};
@@ -197,7 +182,7 @@ export class OrgControllerApi extends runtime.BaseAPI {
 
     /**
      */
-    async getOrgUsers(requestParameters: GetOrgUsersRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<object> {
+    async getOrgUsers(requestParameters: GetOrgUsersRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<object> {
         const response = await this.getOrgUsersRaw(requestParameters, initOverrides);
         return await response.value();
     }

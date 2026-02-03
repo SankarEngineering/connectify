@@ -1,4 +1,4 @@
-package com.sankar.core.adapter.input;
+package com.sankar.core.controller;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;

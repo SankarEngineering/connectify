@@ -1,6 +1,5 @@
-package com.sankar.core.adapter;
+package com.sankar.core.exception;
 
-import com.sankar.core.domain.exception.CommonException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -18,16 +17,13 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    // Handles your custom business exceptions
     @ExceptionHandler(CommonException.class)
     public ResponseEntity<Map<String, Object>> handleCommonException(CommonException ex) {
         return buildResponse(ex.getHttpStatus(), ex.getCode(), ex.getMessage());
     }
 
-    // Handles unexpected system errors (500 Internal Server Error)
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, Object>> handleGeneralException(Exception ex) {
-        // Log the actual error here so you can debug it later
         return buildResponse(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_SERVER_ERROR", "An unexpected error occurred");
     }
 

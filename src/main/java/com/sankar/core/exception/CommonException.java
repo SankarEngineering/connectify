@@ -1,4 +1,4 @@
-package com.sankar.core.domain.exception;
+package com.sankar.core.exception;
 
 import lombok.Getter;
 import org.springframework.http.HttpStatus;

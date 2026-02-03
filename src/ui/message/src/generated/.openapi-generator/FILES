@@ -1,4 +1,5 @@
 apis/DemoControllerApi.ts
+apis/MessageControllerApi.ts
 apis/OrgControllerApi.ts
 apis/TokenControllerApi.ts
 apis/UserManagementApi.ts
@@ -6,10 +7,16 @@ apis/index.ts
 docs/AddUserRequest.md
 docs/DemoControllerApi.md
 docs/ForgetPassword.md
+docs/Message.md
+docs/MessageControllerApi.md
+docs/MessagesResponse.md
 docs/OrgControllerApi.md
 docs/OrgCreationRequest.md
+docs/PageMessagesResponse.md
 docs/Pageable.md
+docs/PageableObject.md
 docs/ResetPassword.md
+docs/SortObject.md
 docs/TokenControllerApi.md
 docs/UserCreationRequest.md
 docs/UserCreationResponse.md
@@ -20,9 +27,14 @@ docs/UserManagementApi.md
 index.ts
 models/AddUserRequest.ts
 models/ForgetPassword.ts
+models/Message.ts
+models/MessagesResponse.ts
 models/OrgCreationRequest.ts
+models/PageMessagesResponse.ts
 models/Pageable.ts
+models/PageableObject.ts
 models/ResetPassword.ts
+models/SortObject.ts
 models/UserCreationRequest.ts
 models/UserCreationResponse.ts
 models/UserInfoResponse.ts

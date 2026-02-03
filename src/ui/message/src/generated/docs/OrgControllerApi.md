@@ -152,7 +152,7 @@ example().catch(console.error);
 
 ## getOrgUsers
 
-> object getOrgUsers(pageable, page, size, sort)
+> object getOrgUsers(page, size, search)
 
 
 
@@ -174,14 +174,12 @@ async function example() {
   const api = new OrgControllerApi(config);
 
   const body = {
-    // Pageable
-    pageable: ...,
-    // number | Zero-based page index (0..N) (optional)
+    // number (optional)
     page: 56,
-    // number | The size of the page to be returned (optional)
+    // number (optional)
     size: 56,
-    // Array<string> | Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. (optional)
-    sort: ...,
+    // string (optional)
+    search: search_example,
   } satisfies GetOrgUsersRequest;
 
   try {
@@ -201,10 +199,9 @@ example().catch(console.error);
 
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
-| **pageable** | [](.md) |  | [Defaults to `undefined`] |
-| **page** | `number` | Zero-based page index (0..N) | [Optional] [Defaults to `0`] |
-| **size** | `number` | The size of the page to be returned | [Optional] [Defaults to `20`] |
-| **sort** | `Array<string>` | Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. | [Optional] |
+| **page** | `number` |  | [Optional] [Defaults to `0`] |
+| **size** | `number` |  | [Optional] [Defaults to `20`] |
+| **search** | `string` |  | [Optional] [Defaults to `undefined`] |
 
 ### Return type
 

@@ -39,3 +39,6 @@ spring:
 server:
   port: ${SERVER_PORT}
   shutdown: ${SERVER_SHUTDOWN}
+
+frontend:
+  url: ${FRONTEND_URL}

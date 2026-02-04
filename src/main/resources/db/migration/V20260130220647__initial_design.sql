@@ -22,13 +22,14 @@ CREATE TABLE workspaces (
 
 ALTER SEQUENCE workspaces_id_seq RESTART WITH 1000000000;
 
+CREATE TYPE workspace_role AS ENUM ('OWNER', 'ADMIN', 'MEMBER', 'VIEWER');
 
 -- WORKSPACE_MEMBERS
 CREATE TABLE workspace_members (
                                    id              BIGSERIAL           PRIMARY KEY,
                                    workspace_id    BIGINT              NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
                                    user_id         BIGINT              NOT NULL REFERENCES users(id)     ON DELETE CASCADE,
-                                   role            workspace_role      NOT NULL DEFAULT 'member',
+                                   role            workspace_role      NOT NULL DEFAULT 'MEMBER',
                                    joined_at       TIMESTAMPTZ         NOT NULL DEFAULT NOW(),
 
                                    CONSTRAINT uk_workspace_members UNIQUE (workspace_id, user_id)
@@ -36,6 +37,7 @@ CREATE TABLE workspace_members (
 
 ALTER SEQUENCE workspace_members_id_seq RESTART WITH 1000000000;
 
+CREATE TYPE channel_type AS ENUM ('DM', 'GROUP', 'CHANNEL', 'ANNOUNCEMENT');
 
 -- CHANNELS
 CREATE TABLE channels (
@@ -51,6 +53,18 @@ CREATE TABLE channels (
 
 ALTER SEQUENCE channels_id_seq RESTART WITH 1000000000;
 
+CREATE TABLE channel_members (
+                                id              BIGSERIAL           PRIMARY KEY,
+                                channel_id      BIGINT              NOT NULL REFERENCES channels(id) ON DELETE CASCADE,
+                                user_id         BIGINT              NOT NULL REFERENCES users(id)     ON DELETE CASCADE,
+                                joined_at       TIMESTAMPTZ         NOT NULL DEFAULT NOW(),
+                                last_read_at    TIMESTAMPTZ         NOT NULL DEFAULT NOW(),
+                                role            workspace_role      NOT NULL DEFAULT 'MEMBER',
+                                unread_count    INT                 NOT NULL DEFAULT 0,
+                                CONSTRAINT uk_channel_members UNIQUE (channel_id, user_id)
+);
+
+ALTER SEQUENCE channel_members_id_seq RESTART WITH 1000000000;
 
 -- MESSAGES
 CREATE TABLE messages (
@@ -78,13 +92,15 @@ CREATE TABLE attachments (
 ALTER SEQUENCE attachments_id_seq RESTART WITH 1000000000;
 
 
+CREATE TYPE invite_status AS ENUM ('PENDING', 'ACCEPTED', 'REJECTED', 'CANCELLED', 'EXPIRED');
+
 -- INVITES
 CREATE TABLE invites (
                          id              BIGSERIAL           PRIMARY KEY,
                          workspace_id    BIGINT              NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
                          email           VARCHAR(255)        NOT NULL,
                          invited_by      BIGINT              NOT NULL REFERENCES users(id)     ON DELETE RESTRICT,
-                         status          invite_status       NOT NULL DEFAULT 'pending',
+                         status          invite_status       NOT NULL DEFAULT 'PENDING',
                          expires_at      TIMESTAMPTZ,
                          created_at      TIMESTAMPTZ         NOT NULL DEFAULT NOW(),
 

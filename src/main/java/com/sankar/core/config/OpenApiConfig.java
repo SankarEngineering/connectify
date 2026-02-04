@@ -2,10 +2,7 @@ package com.sankar.core.config;
 
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
-import io.swagger.v3.oas.models.security.OAuthFlow;
-import io.swagger.v3.oas.models.security.OAuthFlows;
-import io.swagger.v3.oas.models.security.SecurityRequirement;
-import io.swagger.v3.oas.models.security.SecurityScheme;
+import io.swagger.v3.oas.models.security.*;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -25,11 +22,11 @@ public class OpenApiConfig {
                                                         new OAuthFlow()
                                                                 .authorizationUrl("/oauth2/authorize")
                                                                 .tokenUrl("/oauth2/token")
+                                                                .scopes(new Scopes())
                                                 )
                                         )
                         )
                 );
-
     }
 }
 

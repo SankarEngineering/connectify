@@ -1,74 +1,38 @@
 import "./index.css";
-import Auth from "./pages/auth/Auth";
-import { tokenStorage } from "./api/apiConfig";
-import { Route, Routes, BrowserRouter, Navigate } from "react-router";
-import type { ReactNode } from "react";
-import Chat from "./pages/main/Chat";
-import Workspace from "./pages/workspace/Workspace";
-import { ThemeProvider } from "./context/ThemeContext";
+import Auth from "./pages/public/Auth";
+import { AuthProvider, useAuth } from "./context/AuthContext";
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router";
 
-function ProtectedRoute({ children }: { children: ReactNode }) {
-  const token = tokenStorage.getAccessToken();
-  if (!token) {
-    return <Navigate to="/auth" replace />;
-  }
-  return <>{children}</>;
-}
+// 1. Create a wrapper for protected logic
+const ProtectedRoute = () => {
+  const { user, loading } = useAuth();
+  if (loading) return <div>Loading...</div>;
+  return user ? <Outlet /> : <Navigate to="/" replace />;
+};
 
-function PublicRoute({ children }: { children: ReactNode }) {
-  const token = tokenStorage.getAccessToken();
-  const isExpired = tokenStorage.isTokenExpired();
+function AppContent() {
+  // Now this works because it's a child of AuthProvider
+  const { user } = useAuth();
   
-  if (token && !isExpired) {
-    return <Navigate to="/workspace" replace />;
-  }
-  return <>{children}</>;
-}
+  console.log("Current User:", user);
 
-function App() {
   return (
-    <ThemeProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route
-            path="/auth"
-            element={
-              <PublicRoute>
-                <Auth />
-              </PublicRoute>
-            }
-          />
-          
-          <Route
-            path="/workspace"
-            element={
-              <ProtectedRoute>
-                <Workspace />
-              </ProtectedRoute>
-            }
-          />
-
-          <Route
-            path="/chat"
-            element={
-              <ProtectedRoute>
-                <Chat />
-              </ProtectedRoute>
-            }
-          />
-
-          <Route
-            path="*"
-            element={
-              tokenStorage.getAccessToken() && !tokenStorage.isTokenExpired()
-                ? <Navigate to="/workspace" replace />
-                : <Navigate to="/auth" replace />
-            }
-          />
-        </Routes>
-      </BrowserRouter>
-    </ThemeProvider>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Auth />} />
+        <Route element={<ProtectedRoute />}>
+          <Route path="/dashboard" element={<div>Dashboard Page</div>} />
+          <Route path="/profile" element={<div>Profile Page</div>} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   );
 }
 
-export default App;
+export default function App() {
+  return (
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
+  );
+}

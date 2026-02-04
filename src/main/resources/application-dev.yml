@@ -45,3 +45,6 @@ springdoc:
     path: /swagger-ui.html
     enabled: true
 
+frontend:
+  url: http://localhost:5173
+debug: true

@@ -57,17 +57,17 @@ export function CreateWorkspaceDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="bg-slate-800 border-slate-700">
+      <DialogContent className="bg-card border-border">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
-            <DialogTitle className="text-white">Create Workspace</DialogTitle>
-            <DialogDescription className="text-slate-400">
+            <DialogTitle>Create Workspace</DialogTitle>
+            <DialogDescription className="text-muted-foreground">
               Create a new workspace to collaborate with your team.
             </DialogDescription>
           </DialogHeader>
           <div className="py-4 space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="name" className="text-slate-300">
+              <Label htmlFor="name" className="text-foreground">
                 Workspace Name
               </Label>
               <Input
@@ -75,11 +75,11 @@ export function CreateWorkspaceDialog({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="My Workspace"
-                className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-400"
+                className="bg-background border-input text-foreground placeholder:text-muted-foreground"
                 disabled={loading}
               />
             </div>
-            {error && <p className="text-sm text-red-400">{error}</p>}
+            {error && <p className="text-sm text-destructive">{error}</p>}
           </div>
           <DialogFooter>
             <Button
@@ -87,7 +87,7 @@ export function CreateWorkspaceDialog({
               variant="ghost"
               onClick={() => handleOpenChange(false)}
               disabled={loading}
-              className="text-slate-300"
+              className="text-muted-foreground hover:text-foreground"
             >
               Cancel
             </Button>
@@ -100,4 +100,3 @@ export function CreateWorkspaceDialog({
     </Dialog>
   );
 }
-

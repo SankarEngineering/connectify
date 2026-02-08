@@ -58,7 +58,7 @@ const Auth = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-slate-100 to-slate-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 flex items-center justify-center p-4 text-foreground">
       <Card className="w-full max-w-md shadow-2xl">
         <CardHeader className="space-y-2 text-center">
           <CardTitle className="text-3xl font-bold">Welcome Back</CardTitle>
@@ -70,7 +70,7 @@ const Auth = () => {
           <Button
             onClick={handleGithubLogin}
             disabled={isLoading}
-            className="w-full h-11 bg-slate-900 hover:bg-slate-800 text-white"
+            className="w-full h-11 bg-primary hover:bg-primary/90 text-primary-foreground"
             variant="default"
           >
             <GithubIcon className="mr-2 h-5 w-5" />

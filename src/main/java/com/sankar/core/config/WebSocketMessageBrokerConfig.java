@@ -7,7 +7,6 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.context.event.EventListener;
 import org.springframework.messaging.simp.config.MessageBrokerRegistry;
 import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
-import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBroker;
 import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
 import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
@@ -24,9 +23,12 @@ import java.util.concurrent.ConcurrentHashMap;
 public class WebSocketMessageBrokerConfig implements WebSocketMessageBrokerConfigurer {
 
     private final PresenceService presenceService;
+    private final WebSocketHandshakeHandler webSocketHandshakeHandler;
 
-    public WebSocketMessageBrokerConfig(@Lazy PresenceService presenceService) {
+    public WebSocketMessageBrokerConfig(@Lazy PresenceService presenceService,
+                                         WebSocketHandshakeHandler webSocketHandshakeHandler) {
         this.presenceService = presenceService;
+        this.webSocketHandshakeHandler = webSocketHandshakeHandler;
     }
 
     // Track connected sessions to user IDs
@@ -43,9 +45,11 @@ public class WebSocketMessageBrokerConfig implements WebSocketMessageBrokerConfi
     public void registerStompEndpoints(StompEndpointRegistry registry) {
         registry.addEndpoint("/ws/chat")
                 .setAllowedOriginPatterns("*")
+                .setHandshakeHandler(webSocketHandshakeHandler)
                 .withSockJS();
         registry.addEndpoint("/ws")
                 .setAllowedOriginPatterns("*")
+                .setHandshakeHandler(webSocketHandshakeHandler)
                 .withSockJS();
     }
 
@@ -82,16 +86,16 @@ public class WebSocketMessageBrokerConfig implements WebSocketMessageBrokerConfi
     }
 
     private Long extractUserId(Principal principal) {
-        if (principal instanceof OAuth2AuthenticationToken oauth2Token) {
-            Object userIdAttr = oauth2Token.getPrincipal().getAttributes().get("userId");
-            if (userIdAttr instanceof Long) {
-                return (Long) userIdAttr;
-            } else if (userIdAttr instanceof String) {
-                try {
-                    return Long.parseLong((String) userIdAttr);
-                } catch (NumberFormatException e) {
-                    log.warn("Could not parse userId from principal: {}", userIdAttr);
-                }
+        // First check if it's our custom UserIdPrincipal
+        if (principal instanceof WebSocketHandshakeHandler.UserIdPrincipal userIdPrincipal) {
+            return userIdPrincipal.getUserId();
+        }
+        // Fallback to parsing from principal name (which should be the user ID)
+        if (principal != null) {
+            try {
+                return Long.parseLong(principal.getName());
+            } catch (NumberFormatException e) {
+                log.warn("Could not parse userId from principal name: {}", principal.getName());
             }
         }
         return null;

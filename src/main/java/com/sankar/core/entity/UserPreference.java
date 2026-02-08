@@ -43,6 +43,10 @@ public class UserPreference {
     @Builder.Default
     private Boolean emailNotifications = true;
 
+    @Column(name = "sound_notifications", nullable = false)
+    @Builder.Default
+    private Boolean soundNotifications = true;
+
     @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
     private OffsetDateTime updatedAt;

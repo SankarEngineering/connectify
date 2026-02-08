@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface MessageJpaRepository extends JpaRepository<Message, Long> {
@@ -27,5 +28,12 @@ public interface MessageJpaRepository extends JpaRepository<Message, Long> {
 
     @Query("SELECT COUNT(m) FROM Message m WHERE m.channel.id = :channelId AND m.sentAt > :after")
     long countMessagesAfter(@Param("channelId") Long channelId, @Param("after") OffsetDateTime after);
+
+    @Query("SELECT m FROM Message m WHERE m.channel.id = :channelId " +
+           "AND m.sender.id != :userId " +
+           "AND m.id NOT IN (SELECT r.message.id FROM MessageReadReceipt r WHERE r.user.id = :userId)")
+    List<Message> findUnreadMessagesInChannel(@Param("channelId") Long channelId, @Param("userId") Long userId);
+
+    Optional<Message> findBySenderIdAndIdempotentKey(Long senderId, String idempotentKey);
 }
 

@@ -15,9 +15,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { PlusIcon, LogOutIcon, UsersIcon, MailIcon, BuildingIcon, MoonIcon, SunIcon, UserIcon } from 'lucide-react';
+import { PlusIcon, LogOutIcon, UsersIcon, MailIcon, BuildingIcon, MoonIcon, SunIcon, UserIcon, MessageSquareIcon, SettingsIcon } from 'lucide-react';
 import { CreateWorkspaceDialog } from '@/components/workspace/CreateWorkspaceDialog';
 import { PendingInvites } from '@/components/invite/PendingInvites';
+import { useTheme } from '@/context/theme';
 
 export default function Dashboard() {
   const { user, logout, updatePreferences } = useAuth();
@@ -26,20 +27,12 @@ export default function Dashboard() {
   const [pendingInvites, setPendingInvites] = useState<Invite[]>([]);
   const [loading, setLoading] = useState(true);
   const [showCreateDialog, setShowCreateDialog] = useState(false);
-  const [darkMode, setDarkMode] = useState(user?.preferences?.darkMode ?? false);
+  const { resolvedTheme, setTheme } = useTheme();
+  const isDark = resolvedTheme === 'dark';
 
   useEffect(() => {
     loadData();
   }, []);
-
-  useEffect(() => {
-    // Apply dark mode to document
-    if (darkMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  }, [darkMode]);
 
   const loadData = async () => {
     try {
@@ -63,15 +56,15 @@ export default function Dashboard() {
   };
 
   const handleToggleDarkMode = async () => {
-    const newDarkMode = !darkMode;
-    setDarkMode(newDarkMode);
+    const nextTheme = isDark ? 'light' : 'dark';
+    setTheme(nextTheme);
     try {
-      const updatedPrefs = await userApi.setDarkMode(newDarkMode);
+      const updatedPrefs = await userApi.setDarkMode(nextTheme === 'dark');
       updatePreferences(updatedPrefs);
     } catch (error) {
       console.error('Failed to update dark mode:', error);
       // Revert on error
-      setDarkMode(!newDarkMode);
+      setTheme(isDark ? 'dark' : 'light');
     }
   };
 
@@ -95,26 +88,26 @@ export default function Dashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center">
-        <div className="text-white">Loading...</div>
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-slate-100 to-slate-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 flex items-center justify-center text-foreground">
+        <div>Loading...</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-slate-100 to-slate-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 text-foreground">
       {/* Header */}
-      <header className="border-b border-slate-700 bg-slate-900/50 backdrop-blur-sm">
+      <header className="border-b border-border bg-background/70 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <BuildingIcon className="h-8 w-8 text-indigo-400" />
-            <h1 className="text-xl font-bold text-white">Workspaces</h1>
+            <BuildingIcon className="h-8 w-8 text-indigo-500" />
+            <h1 className="text-xl font-bold">Workspaces</h1>
           </div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="flex items-center gap-3 text-slate-300 hover:text-white">
+              <Button variant="ghost" className="flex items-center gap-3 text-muted-foreground hover:text-foreground">
                 <Avatar className="h-8 w-8">
-                  <AvatarFallback className="bg-indigo-600 text-white text-sm">
+                  <AvatarFallback className="bg-indigo-600 text-primary-foreground text-sm">
                     {getInitials(user?.displayName)}
                   </AvatarFallback>
                 </Avatar>
@@ -125,20 +118,20 @@ export default function Dashboard() {
               <DropdownMenuLabel className="font-normal">
                 <div className="flex flex-col space-y-1">
                   <div className="flex items-center gap-2">
-                    <UserIcon className="h-4 w-4 text-slate-500" />
+                    <UserIcon className="h-4 w-4 text-muted-foreground" />
                     <p className="text-sm font-medium">{user?.displayName || 'User'}</p>
                   </div>
                   {user?.email && (
                     <div className="flex items-center gap-2">
-                      <MailIcon className="h-4 w-4 text-slate-500" />
-                      <p className="text-xs text-slate-500">{user.email}</p>
+                      <MailIcon className="h-4 w-4 text-muted-foreground" />
+                      <p className="text-xs text-muted-foreground">{user.email}</p>
                     </div>
                   )}
                 </div>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleToggleDarkMode} className="cursor-pointer">
-                {darkMode ? (
+                {isDark ? (
                   <>
                     <SunIcon className="h-4 w-4 mr-2" />
                     Light Mode
@@ -188,11 +181,11 @@ export default function Dashboard() {
 
           <TabsContent value="workspaces">
             {workspaces.length === 0 ? (
-              <Card className="bg-slate-800/50 border-slate-700">
+              <Card className="bg-card/70 border-border">
                 <CardContent className="flex flex-col items-center justify-center py-12">
-                  <UsersIcon className="h-12 w-12 text-slate-500 mb-4" />
-                  <h3 className="text-lg font-medium text-white mb-2">No workspaces yet</h3>
-                  <p className="text-slate-400 mb-4">Create your first workspace to get started</p>
+                  <UsersIcon className="h-12 w-12 text-muted-foreground mb-4" />
+                  <h3 className="text-lg font-medium mb-2">No workspaces yet</h3>
+                  <p className="text-muted-foreground mb-4">Create your first workspace to get started</p>
                   <Button onClick={() => setShowCreateDialog(true)}>
                     <PlusIcon className="h-4 w-4 mr-2" />
                     Create Workspace
@@ -204,15 +197,38 @@ export default function Dashboard() {
                 {workspaces.map((workspace) => (
                   <Card
                     key={workspace.id}
-                    className="bg-slate-800/50 border-slate-700 hover:border-indigo-500/50 transition-colors cursor-pointer"
-                    onClick={() => navigate(`/workspace/${workspace.id}`)}
+                    className="bg-card/70 border-border hover:border-indigo-500/40 transition-all group"
                   >
-                    <CardHeader>
-                      <CardTitle className="text-white">{workspace.name}</CardTitle>
-                      <CardDescription className="text-slate-400">
+                    <CardHeader className="pb-3">
+                      <CardTitle className="flex items-center gap-2">
+                        <div className="h-10 w-10 rounded-lg bg-indigo-600 flex items-center justify-center text-primary-foreground font-bold">
+                          {workspace.name.charAt(0).toUpperCase()}
+                        </div>
+                        <span className="truncate">{workspace.name}</span>
+                      </CardTitle>
+                      <CardDescription className="text-muted-foreground">
                         Created by {workspace.createdByName}
                       </CardDescription>
                     </CardHeader>
+                    <CardContent className="pt-0">
+                      <div className="flex gap-2">
+                        <Button
+                          onClick={() => navigate(`/workspace/${workspace.id}/chat`)}
+                          className="flex-1 gap-2 bg-indigo-600 hover:bg-indigo-700"
+                        >
+                          <MessageSquareIcon className="h-4 w-4" />
+                          Open Chat
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          onClick={() => navigate(`/workspace/${workspace.id}`)}
+                          className="border-border text-muted-foreground hover:text-foreground hover:bg-accent"
+                        >
+                          <SettingsIcon className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </CardContent>
                   </Card>
                 ))}
               </div>
@@ -237,4 +253,3 @@ export default function Dashboard() {
     </div>
   );
 }
-

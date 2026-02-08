@@ -1,6 +1,7 @@
 package com.sankar.core.dto;
 
 import com.sankar.core.model.enums.ChannelType;
+import com.sankar.core.model.enums.MessageStatus;
 import com.sankar.core.model.enums.NotificationType;
 
 import java.time.OffsetDateTime;
@@ -12,7 +13,9 @@ public class ChatDTOs {
     public record SendMessageRequest(
             Long channelId,
             String content,
-            Long replyToId
+            Long replyToId,
+            String idempotentKey,
+            List<Long> attachmentIds
     ) {}
 
     public record MessageResponse(
@@ -24,7 +27,41 @@ public class ChatDTOs {
             String content,
             OffsetDateTime sentAt,
             Long replyToId,
-            String replyToContent
+            String replyToContent,
+            MessageStatus status,
+            List<AttachmentResponse> attachments
+    ) {}
+
+    // Attachment DTOs
+    public record AttachmentResponse(
+            Long id,
+            String url,
+            String thumbnailUrl,
+            String fileName,
+            String mimeType,
+            Long sizeBytes,
+            boolean isImage,
+            boolean isVideo,
+            boolean isAudio,
+            OffsetDateTime uploadedAt
+    ) {}
+
+    public record UploadAttachmentResponse(
+            Long id,
+            String url,
+            String thumbnailUrl,
+            String fileName,
+            String mimeType,
+            Long sizeBytes
+    ) {}
+
+    // Message status update DTO for WebSocket broadcasts
+    public record MessageStatusUpdate(
+            Long messageId,
+            Long channelId,
+            MessageStatus status,
+            Long userId,
+            OffsetDateTime timestamp
     ) {}
 
     public record MessageListResponse(
@@ -116,6 +153,11 @@ public class ChatDTOs {
             Long channelId,
             Long userId,
             Long lastReadMessageId
+    ) {}
+
+    public record MarkMessagesReadRequest(
+            Long channelId,
+            java.util.List<Long> messageIds
     ) {}
 }
 

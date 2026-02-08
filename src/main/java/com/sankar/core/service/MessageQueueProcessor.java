@@ -71,6 +71,27 @@ public class MessageQueueProcessor {
     }
 
     private void broadcastMessage(Message message) {
+        // Convert attachments to response DTOs
+        java.util.List<AttachmentResponse> attachments = message.getAttachments().stream()
+                .map(a -> {
+                    String thumbnailUrl = a.getThumbnailStorageKey() != null
+                            ? "/api/attachments/" + a.getId() + "/thumbnail"
+                            : null;
+                    return new AttachmentResponse(
+                            a.getId(),
+                            a.getUrl(),
+                            thumbnailUrl,
+                            a.getFileName(),
+                            a.getMimeType(),
+                            a.getSizeBytes(),
+                            a.isImage(),
+                            a.isVideo(),
+                            a.isAudio(),
+                            a.getUploadedAt()
+                    );
+                })
+                .collect(java.util.stream.Collectors.toList());
+
         MessageResponse messageResponse = new MessageResponse(
                 message.getId(),
                 message.getChannel().getId(),
@@ -80,7 +101,9 @@ public class MessageQueueProcessor {
                 message.getContent(),
                 message.getSentAt(),
                 message.getReplyTo() != null ? message.getReplyTo().getId() : null,
-                message.getReplyTo() != null ? truncateContent(message.getReplyTo().getContent(), 100) : null
+                message.getReplyTo() != null ? truncateContent(message.getReplyTo().getContent(), 100) : null,
+                message.getStatus(),
+                attachments
         );
 
         // Send to channel topic

@@ -293,6 +293,21 @@ export interface Channel {
   members: ChannelMemberInfo[];
 }
 
+export type MessageStatus = 'SENT' | 'DELIVERED' | 'READ';
+
+export interface Attachment {
+  id: number;
+  url: string;
+  thumbnailUrl?: string;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  isImage: boolean;
+  isVideo: boolean;
+  isAudio: boolean;
+  uploadedAt: string;
+}
+
 export interface Message {
   id: number;
   channelId: number;
@@ -303,6 +318,8 @@ export interface Message {
   sentAt: string;
   replyToId: number | null;
   replyToContent: string | null;
+  status: MessageStatus;
+  attachments?: Attachment[];
 }
 
 export interface MessageListResponse {
@@ -314,12 +331,22 @@ export interface RecentChatsResponse {
   channels: Channel[];
 }
 
+// Generate a UUID for idempotent message sending
+export const generateIdempotentKey = (): string => {
+  return crypto.randomUUID();
+};
+
 // Chat API
 export const chatApi = {
-  sendMessage: (channelId: number, content: string, replyToId?: number) =>
+  sendMessage: (channelId: number, content: string, replyToId?: number, idempotentKey?: string) =>
     fetchApi<Message>('/api/chat/messages', {
       method: 'POST',
-      body: JSON.stringify({ channelId, content, replyToId }),
+      body: JSON.stringify({
+        channelId,
+        content,
+        replyToId,
+        idempotentKey: idempotentKey || generateIdempotentKey()
+      }),
     }),
 
   getMessages: (channelId: number, page = 0, size = 50) =>
@@ -341,4 +368,44 @@ export const chatApi = {
     fetchApi<void>(`/api/chat/channels/${channelId}/read${lastReadMessageId ? `?lastReadMessageId=${lastReadMessageId}` : ''}`, {
       method: 'POST',
     }),
+
+  markMessagesAsRead: (channelId: number, messageIds: number[]) =>
+    fetchApi<void>('/api/chat/messages/read', {
+      method: 'POST',
+      body: JSON.stringify({ channelId, messageIds }),
+    }),
+};
+
+// Attachment API
+export interface UploadAttachmentResponse {
+  id: number;
+  url: string;
+  thumbnailUrl?: string;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+}
+
+export const attachmentApi = {
+  uploadAttachment: async (messageId: number, file: File): Promise<UploadAttachmentResponse> => {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const response = await fetch(`${API_BASE_URL}/api/attachments/upload/${messageId}`, {
+      method: 'POST',
+      credentials: 'include',
+      body: formData,
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ message: 'Upload failed' }));
+      throw new ApiError(response.status, error.code || 'UPLOAD_ERROR', error.message);
+    }
+
+    return response.json();
+  },
+
+  getAttachmentUrl: (attachmentId: number) => `${API_BASE_URL}/api/attachments/${attachmentId}`,
+
+  getThumbnailUrl: (attachmentId: number) => `${API_BASE_URL}/api/attachments/${attachmentId}/thumbnail`,
 };

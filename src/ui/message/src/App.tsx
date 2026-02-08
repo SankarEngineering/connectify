@@ -7,15 +7,18 @@ import WorkspaceDetail from "./pages/dashboard/WorkspaceDetail";
 import Chat from "./pages/dashboard/Chat";
 import { AuthProvider } from "./context/AuthContext";
 import { useAuth } from "./context/auth";
+import { ThemeProvider } from "./context/ThemeContext";
+import { useTheme } from "./context/theme";
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router";
+import { useEffect } from "react";
 
 // Protected route wrapper
 const ProtectedRoute = () => {
   const { user, loading } = useAuth();
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center">
-        <div className="text-white">Loading...</div>
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-slate-100 to-slate-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 flex items-center justify-center text-foreground">
+        <div>Loading...</div>
       </div>
     );
   }
@@ -39,10 +42,28 @@ function AppContent() {
   );
 }
 
+function ThemeSync() {
+  const { user } = useAuth();
+  const { theme, setTheme } = useTheme();
+
+  useEffect(() => {
+    if (!user?.preferences) return;
+    const preferred = user.preferences.darkMode ? "dark" : "light";
+    if (theme !== preferred) {
+      setTheme(preferred);
+    }
+  }, [setTheme, theme, user?.preferences]);
+
+  return null;
+}
+
 export default function App() {
   return (
-    <AuthProvider>
-      <AppContent />
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <ThemeSync />
+        <AppContent />
+      </AuthProvider>
+    </ThemeProvider>
   );
 }

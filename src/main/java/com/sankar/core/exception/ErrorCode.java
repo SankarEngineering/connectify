@@ -60,7 +60,12 @@ public enum ErrorCode {
 
     // Access errors
     ACCESS_DENIED("19000", "Access denied", HttpStatus.FORBIDDEN),
-    USER_NOT_FOUND("19001", "User not found", HttpStatus.NOT_FOUND);
+    USER_NOT_FOUND("19001", "User not found", HttpStatus.NOT_FOUND),
+
+    // General errors
+    NOT_FOUND("20000", "Resource not found", HttpStatus.NOT_FOUND),
+    VALIDATION_ERROR("20001", "Validation error", HttpStatus.BAD_REQUEST),
+    INTERNAL_ERROR("20002", "Internal server error", HttpStatus.INTERNAL_SERVER_ERROR);
 
     private final String code;
     private final String message;

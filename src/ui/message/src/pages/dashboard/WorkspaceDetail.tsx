@@ -78,33 +78,33 @@ export default function WorkspaceDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center">
-        <div className="text-white">Loading...</div>
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-slate-100 to-slate-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 flex items-center justify-center text-foreground">
+        <div>Loading...</div>
       </div>
     );
   }
 
   if (!workspace) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center">
-        <div className="text-white">Workspace not found</div>
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-slate-100 to-slate-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 flex items-center justify-center text-foreground">
+        <div>Workspace not found</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-slate-100 to-slate-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 text-foreground">
       {/* Header */}
-      <header className="border-b border-slate-700 bg-slate-900/50 backdrop-blur-sm">
+      <header className="border-b border-border bg-background/70 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <Button variant="ghost" size="sm" onClick={() => navigate('/dashboard')} className="text-slate-300">
+            <Button variant="ghost" size="sm" onClick={() => navigate('/dashboard')} className="text-muted-foreground hover:text-foreground">
               <ArrowLeftIcon className="h-4 w-4 mr-2" />
               Back
             </Button>
             <div>
-              <h1 className="text-xl font-bold text-white">{workspace.workspace.name}</h1>
-              <p className="text-sm text-slate-400">Created by {workspace.workspace.createdByName}</p>
+              <h1 className="text-xl font-bold">{workspace.workspace.name}</h1>
+              <p className="text-sm text-muted-foreground">Created by {workspace.workspace.createdByName}</p>
             </div>
           </div>
           <Button onClick={() => navigate(`/workspace/${workspaceId}/chat`)} className="gap-2">
@@ -139,26 +139,26 @@ export default function WorkspaceDetailPage() {
           </div>
 
           <TabsContent value="members">
-            <Card className="bg-slate-800/50 border-slate-700">
+            <Card className="bg-card/70 border-border">
               <CardHeader>
-                <CardTitle className="text-white">Team Members</CardTitle>
-                <CardDescription className="text-slate-400">
+                <CardTitle>Team Members</CardTitle>
+                <CardDescription className="text-muted-foreground">
                   People who have access to this workspace
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
                   {workspace.members.map((member) => (
-                    <div key={member.id} className="flex items-center justify-between p-3 rounded-lg bg-slate-700/50">
+                    <div key={member.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/40">
                       <div className="flex items-center gap-3">
                         <Avatar>
-                          <AvatarFallback className="bg-indigo-600 text-white">
+                          <AvatarFallback className="bg-indigo-600 text-primary-foreground">
                             {getInitials(member.userDisplayName)}
                           </AvatarFallback>
                         </Avatar>
                         <div>
-                          <p className="font-medium text-white">{member.userDisplayName}</p>
-                          <p className="text-sm text-slate-400">{member.userEmail}</p>
+                          <p className="font-medium">{member.userDisplayName}</p>
+                          <p className="text-sm text-muted-foreground">{member.userEmail}</p>
                         </div>
                       </div>
                       <Badge variant={getRoleBadgeVariant(member.role)}>{member.role}</Badge>
@@ -170,29 +170,29 @@ export default function WorkspaceDetailPage() {
           </TabsContent>
 
           <TabsContent value="invite-links">
-            <Card className="bg-slate-800/50 border-slate-700">
+            <Card className="bg-card/70 border-border">
               <CardHeader>
-                <CardTitle className="text-white">Invite Links</CardTitle>
-                <CardDescription className="text-slate-400">
+                <CardTitle>Invite Links</CardTitle>
+                <CardDescription className="text-muted-foreground">
                   Shareable links to invite people to this workspace
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 {inviteLinks.length === 0 ? (
-                  <p className="text-slate-400 text-center py-8">No invite links created yet</p>
+                  <p className="text-muted-foreground text-center py-8">No invite links created yet</p>
                 ) : (
                   <div className="space-y-3">
                     {inviteLinks.map((link) => (
-                      <div key={link.id} className="flex items-center justify-between p-3 rounded-lg bg-slate-700/50">
+                      <div key={link.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/40">
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1">
                             <Badge variant={getRoleBadgeVariant(link.role)}>{link.role}</Badge>
                             {!link.isActive && <Badge variant="destructive">Inactive</Badge>}
                           </div>
-                          <p className="text-sm text-slate-400 truncate">
+                          <p className="text-sm text-muted-foreground truncate">
                             {getInviteUrl(link.token)}
                           </p>
-                          <p className="text-xs text-slate-500 mt-1">
+                          <p className="text-xs text-muted-foreground mt-1">
                             Uses: {link.useCount}{link.maxUses ? `/${link.maxUses}` : ''}
                             {link.expiresAt && ` • Expires ${new Date(link.expiresAt).toLocaleDateString()}`}
                             {' • '}Created by {link.createdByName}
@@ -203,7 +203,7 @@ export default function WorkspaceDetailPage() {
                             variant="ghost"
                             size="sm"
                             onClick={() => handleCopyLink(link.token)}
-                            className="text-slate-300"
+                            className="text-muted-foreground hover:text-foreground"
                           >
                             {copiedToken === link.token ? (
                               <CheckIcon className="h-4 w-4 text-green-400" />
@@ -239,4 +239,3 @@ export default function WorkspaceDetailPage() {
     </div>
   );
 }
-

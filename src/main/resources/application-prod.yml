@@ -3,6 +3,11 @@ spring:
     active: dev
   application:
     name: core
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 50MB
+      max-request-size: 55MB
   freemarker:
     template-loader-path: classpath:/templates/
     suffix: .ftl

@@ -17,7 +17,7 @@ function getStoredTheme(): Theme {
       return stored;
     }
   }
-  return "dark";
+  return "system";
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
@@ -40,6 +40,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const root = document.documentElement;
     root.classList.remove("light", "dark");
     root.classList.add(resolvedTheme);
+    root.style.colorScheme = resolvedTheme;
   }, [resolvedTheme]);
 
   useEffect(() => {

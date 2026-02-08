@@ -26,6 +26,19 @@ public class Attachment {
     @Column(nullable = false, columnDefinition = "TEXT")
     private String url;
 
+    @Column(name = "file_name")
+    private String fileName;
+
+    @Column(name = "storage_key", length = 500)
+    private String storageKey;
+
+    @Column(name = "storage_type", length = 50)
+    @Builder.Default
+    private String storageType = "LOCAL";
+
+    @Column(name = "thumbnail_storage_key", length = 500)
+    private String thumbnailStorageKey;
+
     @Column(name = "mime_type", nullable = false, length = 100)
     private String mimeType;
 
@@ -35,5 +48,26 @@ public class Attachment {
     @CreationTimestamp
     @Column(name = "uploaded_at", nullable = false, updatable = false)
     private OffsetDateTime uploadedAt;
+
+    /**
+     * Check if this attachment is an image
+     */
+    public boolean isImage() {
+        return mimeType != null && mimeType.startsWith("image/");
+    }
+
+    /**
+     * Check if this attachment is a video
+     */
+    public boolean isVideo() {
+        return mimeType != null && mimeType.startsWith("video/");
+    }
+
+    /**
+     * Check if this attachment is audio
+     */
+    public boolean isAudio() {
+        return mimeType != null && mimeType.startsWith("audio/");
+    }
 }
 

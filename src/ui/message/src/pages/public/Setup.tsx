@@ -78,7 +78,7 @@ const Setup = () => {
 
   const getStatusIcon = () => {
     if (isChecking) {
-      return <Loader2Icon className="h-5 w-5 animate-spin text-slate-400" />
+      return <Loader2Icon className="h-5 w-5 animate-spin text-muted-foreground" />
     }
     if (isAvailable === true) {
       return <CheckCircleIcon className="h-5 w-5 text-green-500" />
@@ -90,11 +90,11 @@ const Setup = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-slate-100 to-slate-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 flex items-center justify-center p-4 text-foreground">
       <Card className="w-full max-w-md shadow-2xl">
         <CardHeader className="space-y-2 text-center">
           <div className="mx-auto w-12 h-12 bg-indigo-600 rounded-full flex items-center justify-center mb-2">
-            <UserIcon className="h-6 w-6 text-white" />
+            <UserIcon className="h-6 w-6 text-primary-foreground" />
           </div>
           <CardTitle className="text-2xl font-bold">Choose Your Username</CardTitle>
           <CardDescription>
@@ -120,7 +120,7 @@ const Setup = () => {
                   {getStatusIcon()}
                 </div>
               </div>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-muted-foreground">
                 3-50 characters. Letters, numbers, and underscores only.
               </p>
               {isAvailable === false && username.length >= 3 && (
@@ -158,4 +158,3 @@ const Setup = () => {
 }
 
 export default Setup
-

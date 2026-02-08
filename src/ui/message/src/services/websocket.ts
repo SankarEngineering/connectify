@@ -1,7 +1,7 @@
 import { Client } from '@stomp/stompjs';
 import type { IMessage, StompSubscription } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
-import type { Message } from './api';
+import type { Message, MessageStatus } from './api';
 
 const WS_URL = import.meta.env.VITE_WS_URL || 'http://localhost:9090/ws/chat';
 
@@ -16,7 +16,7 @@ function redirectToLogin() {
 }
 
 export interface WebSocketMessage {
-  type: 'NEW_MESSAGE' | 'TYPING' | 'READ_RECEIPT' | 'PRESENCE_UPDATE' | 'ERROR';
+  type: 'NEW_MESSAGE' | 'TYPING' | 'READ_RECEIPT' | 'PRESENCE_UPDATE' | 'MESSAGE_STATUS_UPDATE' | 'ERROR';
   payload: unknown;
 }
 
@@ -38,10 +38,19 @@ export interface PresenceUpdate {
   isOnline: boolean;
 }
 
+export interface MessageStatusUpdate {
+  messageId: number;
+  channelId: number;
+  status: MessageStatus;
+  userId: number;
+  timestamp: string;
+}
+
 type MessageHandler = (message: Message) => void;
 type TypingHandler = (indicator: TypingIndicator) => void;
 type ReadReceiptHandler = (receipt: ReadReceipt) => void;
 type PresenceHandler = (update: PresenceUpdate) => void;
+type MessageStatusHandler = (update: MessageStatusUpdate) => void;
 
 class WebSocketService {
   private client: Client | null = null;
@@ -50,6 +59,7 @@ class WebSocketService {
   private typingHandlers: Map<number, TypingHandler[]> = new Map();
   private readReceiptHandlers: Map<number, ReadReceiptHandler[]> = new Map();
   private presenceHandlers: Map<number, PresenceHandler[]> = new Map();
+  private messageStatusHandlers: MessageStatusHandler[] = [];
   private connected = false;
   private reconnectAttempts = 0;
   private maxReconnectAttempts = 5;
@@ -192,15 +202,16 @@ class WebSocketService {
     this.presenceHandlers.set(workspaceId, handlers);
   }
 
-  sendMessage(channelId: number, content: string, replyToId?: number): void {
+  sendMessage(channelId: number, content: string, replyToId?: number, idempotentKey?: string): void {
     if (!this.client || !this.connected) {
       console.warn('WebSocket not connected');
       return;
     }
 
+    const key = idempotentKey || crypto.randomUUID();
     this.client.publish({
       destination: '/app/chat.send',
-      body: JSON.stringify({ channelId, content, replyToId }),
+      body: JSON.stringify({ channelId, content, replyToId, idempotentKey: key }),
     });
   }
 
@@ -229,6 +240,38 @@ class WebSocketService {
       destination: '/app/presence.heartbeat',
       body: '',
     });
+  }
+
+  subscribeToMessageStatus(onStatusUpdate: MessageStatusHandler): void {
+    if (!this.client || !this.connected) {
+      console.warn('WebSocket not connected');
+      return;
+    }
+
+    const topic = '/user/queue/message-status';
+    if (!this.subscriptions.has(topic)) {
+      const subscription = this.client.subscribe(topic, (message: IMessage) => {
+        const wsMessage: WebSocketMessage = JSON.parse(message.body);
+        if (wsMessage.type === 'MESSAGE_STATUS_UPDATE') {
+          this.messageStatusHandlers.forEach((handler) =>
+            handler(wsMessage.payload as MessageStatusUpdate)
+          );
+        }
+      });
+      this.subscriptions.set(topic, subscription);
+    }
+
+    this.messageStatusHandlers.push(onStatusUpdate);
+  }
+
+  unsubscribeFromMessageStatus(): void {
+    const topic = '/user/queue/message-status';
+    const subscription = this.subscriptions.get(topic);
+    if (subscription) {
+      subscription.unsubscribe();
+      this.subscriptions.delete(topic);
+    }
+    this.messageStatusHandlers = [];
   }
 }
 

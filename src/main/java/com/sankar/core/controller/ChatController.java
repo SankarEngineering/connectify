@@ -88,7 +88,18 @@ public class ChatController {
             @RequestParam(required = false) Long lastReadMessageId
     ) {
         Long userId = getCurrentUser(principal).getId();
-        chatService.markAsRead(userId, channelId, lastReadMessageId);
+        chatService.markChannelAsRead(userId, channelId);
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/messages/read")
+    @Operation(summary = "Mark specific messages as read")
+    public ResponseEntity<Void> markMessagesAsRead(
+            @AuthenticationPrincipal OAuth2User principal,
+            @RequestBody MarkMessagesReadRequest request
+    ) {
+        Long userId = getCurrentUser(principal).getId();
+        chatService.markMessagesAsRead(userId, request.channelId(), request.messageIds());
         return ResponseEntity.ok().build();
     }
 

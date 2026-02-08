@@ -41,21 +41,21 @@ export function PendingInvites({ invites, onAccepted, onRejected }: PendingInvit
 
   if (invites.length === 0) {
     return (
-      <Card className="bg-slate-800/50 border-slate-700">
+      <Card className="bg-card/70 border-border">
         <CardContent className="flex flex-col items-center justify-center py-12">
-          <MailIcon className="h-12 w-12 text-slate-500 mb-4" />
-          <h3 className="text-lg font-medium text-white mb-2">No pending invites</h3>
-          <p className="text-slate-400">You don't have any workspace invitations</p>
+          <MailIcon className="h-12 w-12 text-muted-foreground mb-4" />
+          <h3 className="text-lg font-medium mb-2">No pending invites</h3>
+          <p className="text-muted-foreground">You don't have any workspace invitations</p>
         </CardContent>
       </Card>
     );
   }
 
   return (
-    <Card className="bg-slate-800/50 border-slate-700">
+    <Card className="bg-card/70 border-border">
       <CardHeader>
-        <CardTitle className="text-white">Pending Invitations</CardTitle>
-        <CardDescription className="text-slate-400">
+        <CardTitle>Pending Invitations</CardTitle>
+        <CardDescription className="text-muted-foreground">
           You've been invited to join these workspaces
         </CardDescription>
       </CardHeader>
@@ -64,21 +64,21 @@ export function PendingInvites({ invites, onAccepted, onRejected }: PendingInvit
           {invites.map((invite) => (
             <div
               key={invite.id}
-              className="flex items-center justify-between p-4 rounded-lg bg-slate-700/50 border border-slate-600"
+              className="flex items-center justify-between p-4 rounded-lg bg-muted/40 border border-border"
             >
               <div className="flex items-center gap-4">
                 <Avatar className="h-12 w-12">
-                  <AvatarFallback className="bg-indigo-600 text-white text-lg">
+                  <AvatarFallback className="bg-indigo-600 text-primary-foreground text-lg">
                     <BuildingIcon className="h-6 w-6" />
                   </AvatarFallback>
                 </Avatar>
                 <div>
-                  <p className="font-medium text-white text-lg">{invite.workspaceName}</p>
-                  <p className="text-sm text-slate-400">
+                  <p className="font-medium text-lg">{invite.workspaceName}</p>
+                  <p className="text-sm text-muted-foreground">
                     Invited by {invite.invitedByName}
                   </p>
                   {invite.expiresAt && (
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-muted-foreground">
                       Expires {new Date(invite.expiresAt).toLocaleDateString()}
                     </p>
                   )}
@@ -112,4 +112,3 @@ export function PendingInvites({ invites, onAccepted, onRejected }: PendingInvit
     </Card>
   );
 }
-

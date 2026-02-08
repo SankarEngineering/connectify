@@ -90,17 +90,17 @@ export function InviteMemberDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="bg-slate-800 border-slate-700">
+      <DialogContent className="bg-card border-border">
         <DialogHeader>
-          <DialogTitle className="text-white">Generate Invite Link</DialogTitle>
-          <DialogDescription className="text-slate-400">
+          <DialogTitle>Generate Invite Link</DialogTitle>
+          <DialogDescription className="text-muted-foreground">
             Create a shareable link to invite people to <strong>{workspaceName}</strong>
           </DialogDescription>
         </DialogHeader>
 
         {generatedLink ? (
           <div className="py-4 space-y-4">
-            <div className="p-4 bg-slate-700/50 rounded-lg space-y-3">
+            <div className="p-4 bg-muted/40 rounded-lg space-y-3">
               <div className="flex items-center gap-2 text-green-400">
                 <LinkIcon className="h-4 w-4" />
                 <span className="text-sm font-medium">Invite link generated!</span>
@@ -109,24 +109,24 @@ export function InviteMemberDialog({
                 <Input
                   value={getInviteUrl(generatedLink.token)}
                   readOnly
-                  className="bg-slate-700 border-slate-600 text-white text-sm"
+                  className="bg-background border-input text-foreground text-sm"
                 />
                 <Button onClick={handleCopy} variant="secondary" size="icon">
                   {copied ? <CheckIcon className="h-4 w-4 text-green-400" /> : <CopyIcon className="h-4 w-4" />}
                 </Button>
               </div>
-              <div className="text-xs text-slate-400 space-y-1">
-                <p>Role: <span className="text-slate-300">{generatedLink.role}</span></p>
+              <div className="text-xs text-muted-foreground space-y-1">
+                <p>Role: <span className="text-foreground">{generatedLink.role}</span></p>
                 {generatedLink.maxUses && (
-                  <p>Max uses: <span className="text-slate-300">{generatedLink.maxUses}</span></p>
+                  <p>Max uses: <span className="text-foreground">{generatedLink.maxUses}</span></p>
                 )}
                 {generatedLink.expiresAt && (
-                  <p>Expires: <span className="text-slate-300">{new Date(generatedLink.expiresAt).toLocaleDateString()}</span></p>
+                  <p>Expires: <span className="text-foreground">{new Date(generatedLink.expiresAt).toLocaleDateString()}</span></p>
                 )}
               </div>
             </div>
             <DialogFooter>
-              <Button variant="ghost" onClick={handleCreateAnother} className="text-slate-300">
+              <Button variant="ghost" onClick={handleCreateAnother} className="text-muted-foreground hover:text-foreground">
                 Create Another
               </Button>
               <Button onClick={() => handleOpenChange(false)}>Done</Button>
@@ -135,12 +135,12 @@ export function InviteMemberDialog({
         ) : (
           <div className="py-4 space-y-4">
             <div className="space-y-2">
-              <Label className="text-slate-300">Role</Label>
+              <Label className="text-foreground">Role</Label>
               <Select value={role} onValueChange={(v: string) => setRole(v as 'MEMBER' | 'ADMIN')}>
-                <SelectTrigger className="bg-slate-700 border-slate-600 text-white">
+                <SelectTrigger className="bg-background border-input text-foreground">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="bg-slate-700 border-slate-600">
+                <SelectContent className="bg-popover border-border">
                   <SelectItem value="MEMBER">Member</SelectItem>
                   <SelectItem value="ADMIN">Admin</SelectItem>
                 </SelectContent>
@@ -149,30 +149,30 @@ export function InviteMemberDialog({
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label className="text-slate-300">Max Uses (optional)</Label>
+                <Label className="text-foreground">Max Uses (optional)</Label>
                 <Input
                   type="number"
                   min="1"
                   value={maxUses}
                   onChange={(e) => setMaxUses(e.target.value)}
                   placeholder="Unlimited"
-                  className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-400"
+                  className="bg-background border-input text-foreground placeholder:text-muted-foreground"
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-slate-300">Expires In (days)</Label>
+                <Label className="text-foreground">Expires In (days)</Label>
                 <Input
                   type="number"
                   min="1"
                   value={expiresInDays}
                   onChange={(e) => setExpiresInDays(e.target.value)}
                   placeholder="Never"
-                  className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-400"
+                  className="bg-background border-input text-foreground placeholder:text-muted-foreground"
                 />
               </div>
             </div>
 
-            {error && <p className="text-sm text-red-400">{error}</p>}
+            {error && <p className="text-sm text-destructive">{error}</p>}
 
             <DialogFooter>
               <Button
@@ -180,7 +180,7 @@ export function InviteMemberDialog({
                 variant="ghost"
                 onClick={() => handleOpenChange(false)}
                 disabled={loading}
-                className="text-slate-300"
+                className="text-muted-foreground hover:text-foreground"
               >
                 Cancel
               </Button>
@@ -194,4 +194,3 @@ export function InviteMemberDialog({
     </Dialog>
   );
 }
-

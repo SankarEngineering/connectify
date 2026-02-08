@@ -8,6 +8,7 @@ import com.sankar.core.service.ChatService;
 import com.sankar.core.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -27,9 +28,10 @@ public class ChatController {
     @Operation(summary = "Send a message")
     public ResponseEntity<MessageResponse> sendMessage(
             @AuthenticationPrincipal OAuth2User principal,
-            @RequestBody SendMessageRequest request
+            @RequestBody SendMessageRequest request,
+            HttpSession session
     ) {
-        Long userId = getCurrentUser(principal).getId();
+        Long userId = getCurrentUser(principal, session).getId();
         MessageResponse response = chatService.sendMessage(userId, request);
         return ResponseEntity.ok(response);
     }
@@ -40,9 +42,10 @@ public class ChatController {
             @AuthenticationPrincipal OAuth2User principal,
             @PathVariable Long channelId,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "50") int size
+            @RequestParam(defaultValue = "50") int size,
+            HttpSession session
     ) {
-        Long userId = getCurrentUser(principal).getId();
+        Long userId = getCurrentUser(principal, session).getId();
         MessageListResponse response = chatService.getMessages(userId, channelId, page, size);
         return ResponseEntity.ok(response);
     }
@@ -51,9 +54,10 @@ public class ChatController {
     @Operation(summary = "Get recent chats for a workspace")
     public ResponseEntity<RecentChatsResponse> getRecentChats(
             @AuthenticationPrincipal OAuth2User principal,
-            @PathVariable Long workspaceId
+            @PathVariable Long workspaceId,
+            HttpSession session
     ) {
-        Long userId = getCurrentUser(principal).getId();
+        Long userId = getCurrentUser(principal, session).getId();
         var channels = chatService.getRecentChats(userId, workspaceId);
         return ResponseEntity.ok(new RecentChatsResponse(channels));
     }
@@ -62,9 +66,10 @@ public class ChatController {
     @Operation(summary = "Get channel details")
     public ResponseEntity<ChannelResponse> getChannel(
             @AuthenticationPrincipal OAuth2User principal,
-            @PathVariable Long channelId
+            @PathVariable Long channelId,
+            HttpSession session
     ) {
-        Long userId = getCurrentUser(principal).getId();
+        Long userId = getCurrentUser(principal, session).getId();
         ChannelResponse response = chatService.getChannel(userId, channelId);
         return ResponseEntity.ok(response);
     }
@@ -73,9 +78,10 @@ public class ChatController {
     @Operation(summary = "Get or create a DM channel with another user")
     public ResponseEntity<ChannelResponse> getOrCreateDM(
             @AuthenticationPrincipal OAuth2User principal,
-            @RequestBody CreateDMRequest request
+            @RequestBody CreateDMRequest request,
+            HttpSession session
     ) {
-        Long userId = getCurrentUser(principal).getId();
+        Long userId = getCurrentUser(principal, session).getId();
         ChannelResponse response = chatService.getOrCreateDM(userId, request);
         return ResponseEntity.ok(response);
     }
@@ -85,9 +91,10 @@ public class ChatController {
     public ResponseEntity<Void> markAsRead(
             @AuthenticationPrincipal OAuth2User principal,
             @PathVariable Long channelId,
-            @RequestParam(required = false) Long lastReadMessageId
+            @RequestParam(required = false) Long lastReadMessageId,
+            HttpSession session
     ) {
-        Long userId = getCurrentUser(principal).getId();
+        Long userId = getCurrentUser(principal, session).getId();
         chatService.markChannelAsRead(userId, channelId);
         return ResponseEntity.ok().build();
     }
@@ -96,20 +103,33 @@ public class ChatController {
     @Operation(summary = "Mark specific messages as read")
     public ResponseEntity<Void> markMessagesAsRead(
             @AuthenticationPrincipal OAuth2User principal,
-            @RequestBody MarkMessagesReadRequest request
+            @RequestBody MarkMessagesReadRequest request,
+            HttpSession session
     ) {
-        Long userId = getCurrentUser(principal).getId();
+        Long userId = getCurrentUser(principal, session).getId();
         chatService.markMessagesAsRead(userId, request.channelId(), request.messageIds());
         return ResponseEntity.ok().build();
     }
 
-    private User getCurrentUser(OAuth2User principal) {
-        if (principal == null) {
-            throw new CommonException(ErrorCode.USER_NOT_EXIST);
+    /**
+     * Get current user from either OAuth2 principal or session (for email/password auth).
+     */
+    private User getCurrentUser(OAuth2User principal, HttpSession session) {
+        // First try OAuth2 authentication
+        if (principal != null) {
+            String oauthId = principal.getName();
+            return userService.findByOauthId(oauthId)
+                    .orElseThrow(() -> new CommonException(ErrorCode.USER_NOT_EXIST));
         }
-        String oauthId = principal.getName();
-        return userService.findByOauthId(oauthId)
-                .orElseThrow(() -> new CommonException(ErrorCode.USER_NOT_EXIST));
+
+        // Then try session-based authentication (email/password)
+        Long userId = (Long) session.getAttribute("userId");
+        if (userId != null) {
+            return userService.findById(userId)
+                    .orElseThrow(() -> new CommonException(ErrorCode.USER_NOT_EXIST));
+        }
+
+        throw new CommonException(ErrorCode.USER_NOT_EXIST);
     }
 }
 

@@ -624,6 +624,7 @@ export default function Chat() {
                         ? "text-foreground hover:bg-muted"
                         : "text-muted-foreground hover:bg-muted"
                     )}
+                    aria-label={soundEnabled ? "Mute notifications" : "Unmute notifications"}
                     title={soundEnabled ? "Mute notifications" : "Unmute notifications"}
                   >
                     {soundEnabled ? (
@@ -690,6 +691,7 @@ export default function Chat() {
                         <button
                           onClick={() => setReplyingTo(message)}
                           className="opacity-0 group-hover:opacity-100 transition-opacity p-1 hover:bg-muted rounded"
+                          aria-label={`Reply to ${message.senderName}`}
                           title="Reply"
                         >
                           <ReplyIcon className="h-3 w-3 text-muted-foreground" />
@@ -816,6 +818,7 @@ export default function Chat() {
                     <button
                       onClick={() => setReplyingTo(null)}
                       className="ml-2 p-1 hover:bg-muted rounded transition-colors"
+                      aria-label="Cancel reply"
                     >
                       <XIcon className="h-4 w-4 text-muted-foreground" />
                     </button>
@@ -839,6 +842,7 @@ export default function Chat() {
                               type="button"
                               onClick={() => removeSelectedFile(index)}
                               className="absolute -top-1 -right-1 bg-red-500 rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
+                              aria-label={`Remove ${file.name}`}
                             >
                               <XIcon className="h-3 w-3 text-white" />
                             </button>
@@ -851,6 +855,7 @@ export default function Chat() {
                               type="button"
                               onClick={() => removeSelectedFile(index)}
                               className="text-muted-foreground hover:text-red-400"
+                              aria-label={`Remove ${file.name}`}
                             >
                               <XIcon className="h-3 w-3" />
                             </button>

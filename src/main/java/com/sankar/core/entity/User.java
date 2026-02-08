@@ -22,15 +22,25 @@ public class User {
     @Column(name = "display_name", nullable = false, length = 100)
     private String displayName;
 
-    @Column(nullable = false, unique = true, length = 255)
+    @Column(unique = true, length = 255)
     private String email;
-
 
     @Column(unique = true, length = 50)
     private String username;
 
     @Column(name = "oauth_id", unique = true, length = 255)
     private String oauthId;
+
+    @Column(name = "password_hash", length = 255)
+    private String passwordHash;
+
+    @Column(name = "email_verified", nullable = false)
+    @Builder.Default
+    private Boolean emailVerified = false;
+
+    @Column(name = "auth_provider", nullable = false, length = 20)
+    @Builder.Default
+    private String authProvider = "OAUTH";
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
@@ -55,6 +65,20 @@ public class User {
         if (!online) {
             this.lastSeen = OffsetDateTime.now();
         }
+    }
+
+    /**
+     * Check if this user uses email/password authentication
+     */
+    public boolean isEmailAuthUser() {
+        return "EMAIL".equals(authProvider);
+    }
+
+    /**
+     * Check if this user uses OAuth authentication
+     */
+    public boolean isOAuthUser() {
+        return "OAUTH".equals(authProvider);
     }
 }
 

@@ -10,6 +10,7 @@ import com.sankar.core.service.InviteLinkService;
 import com.sankar.core.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -32,8 +33,9 @@ public class InviteLinkController {
     public ResponseEntity<InviteLinkResponse> createInviteLink(
             @PathVariable Long workspaceId,
             @RequestBody CreateInviteLinkRequest request,
-            @AuthenticationPrincipal OAuth2User principal) {
-        User currentUser = getCurrentUser(principal);
+            @AuthenticationPrincipal OAuth2User principal,
+            HttpSession session) {
+        User currentUser = getCurrentUser(principal, session);
         InviteLink link = inviteLinkService.createInviteLink(
                 workspaceId, request.role(), request.maxUses(), request.expiresInDays(), currentUser);
         return ResponseEntity.status(HttpStatus.CREATED).body(InviteLinkResponse.from(link));
@@ -43,8 +45,9 @@ public class InviteLinkController {
     @Operation(summary = "Get all invite links for a workspace")
     public ResponseEntity<InviteLinkListResponse> getWorkspaceInviteLinks(
             @PathVariable Long workspaceId,
-            @AuthenticationPrincipal OAuth2User principal) {
-        User currentUser = getCurrentUser(principal);
+            @AuthenticationPrincipal OAuth2User principal,
+            HttpSession session) {
+        User currentUser = getCurrentUser(principal, session);
         List<InviteLink> links = inviteLinkService.getWorkspaceInviteLinks(workspaceId, currentUser);
         List<InviteLinkResponse> responses = links.stream()
                 .map(InviteLinkResponse::from)
@@ -63,8 +66,9 @@ public class InviteLinkController {
     @Operation(summary = "Join a workspace using an invite link token")
     public ResponseEntity<JoinViaLinkResponse> joinViaInviteLink(
             @PathVariable String token,
-            @AuthenticationPrincipal OAuth2User principal) {
-        User currentUser = getCurrentUser(principal);
+            @AuthenticationPrincipal OAuth2User principal,
+            HttpSession session) {
+        User currentUser = getCurrentUser(principal, session);
         WorkspaceMember member = inviteLinkService.joinViaInviteLink(token, currentUser);
         return ResponseEntity.ok(new JoinViaLinkResponse(
                 member.getWorkspace().getId(),
@@ -77,8 +81,9 @@ public class InviteLinkController {
     @Operation(summary = "Deactivate an invite link")
     public ResponseEntity<InviteLinkResponse> deactivateInviteLink(
             @PathVariable Long linkId,
-            @AuthenticationPrincipal OAuth2User principal) {
-        User currentUser = getCurrentUser(principal);
+            @AuthenticationPrincipal OAuth2User principal,
+            HttpSession session) {
+        User currentUser = getCurrentUser(principal, session);
         InviteLink link = inviteLinkService.deactivateInviteLink(linkId, currentUser);
         return ResponseEntity.ok(InviteLinkResponse.from(link));
     }
@@ -87,19 +92,32 @@ public class InviteLinkController {
     @Operation(summary = "Delete an invite link")
     public ResponseEntity<Void> deleteInviteLink(
             @PathVariable Long linkId,
-            @AuthenticationPrincipal OAuth2User principal) {
-        User currentUser = getCurrentUser(principal);
+            @AuthenticationPrincipal OAuth2User principal,
+            HttpSession session) {
+        User currentUser = getCurrentUser(principal, session);
         inviteLinkService.deleteInviteLink(linkId, currentUser);
         return ResponseEntity.noContent().build();
     }
 
-    private User getCurrentUser(OAuth2User principal) {
-        if (principal == null) {
-            throw new CommonException(ErrorCode.USER_NOT_EXIST);
+    /**
+     * Get current user from either OAuth2 principal or session (for email/password auth).
+     */
+    private User getCurrentUser(OAuth2User principal, HttpSession session) {
+        // First try OAuth2 authentication
+        if (principal != null) {
+            String oauthId = principal.getName();
+            return userService.findByOauthId(oauthId)
+                    .orElseThrow(() -> new CommonException(ErrorCode.USER_NOT_EXIST));
         }
-        String oauthId = principal.getName();
-        return userService.findByOauthId(oauthId)
-                .orElseThrow(() -> new CommonException(ErrorCode.USER_NOT_EXIST));
+
+        // Then try session-based authentication (email/password)
+        Long userId = (Long) session.getAttribute("userId");
+        if (userId != null) {
+            return userService.findById(userId)
+                    .orElseThrow(() -> new CommonException(ErrorCode.USER_NOT_EXIST));
+        }
+
+        throw new CommonException(ErrorCode.USER_NOT_EXIST);
     }
 }
 

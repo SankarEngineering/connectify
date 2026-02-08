@@ -2,6 +2,9 @@ import "./index.css";
 import Auth from "./pages/public/Auth";
 import Setup from "./pages/public/Setup";
 import JoinWorkspace from "./pages/public/JoinWorkspace";
+import VerifyEmail from "./pages/public/VerifyEmail";
+import ForgotPassword from "./pages/public/ForgotPassword";
+import ResetPassword from "./pages/public/ResetPassword";
 import Dashboard from "./pages/dashboard/Dashboard";
 import WorkspaceDetail from "./pages/dashboard/WorkspaceDetail";
 import Chat from "./pages/dashboard/Chat";
@@ -30,6 +33,10 @@ function AppContent() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Auth />} />
+        <Route path="/auth" element={<Auth />} />
+        <Route path="/verify-email" element={<VerifyEmail />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/join/:token" element={<JoinWorkspace />} />
         <Route element={<ProtectedRoute />}>
           <Route path="/setup" element={<Setup />} />

@@ -15,8 +15,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { PlusIcon, LogOutIcon, UsersIcon, MailIcon, BuildingIcon, MoonIcon, SunIcon, UserIcon, MessageSquareIcon, SettingsIcon } from 'lucide-react';
+import { PlusIcon, LogOutIcon, UsersIcon, MailIcon, BuildingIcon, MoonIcon, SunIcon, UserIcon, MessageSquareIcon, SettingsIcon, LinkIcon } from 'lucide-react';
 import { CreateWorkspaceDialog } from '@/components/workspace/CreateWorkspaceDialog';
+import { JoinWorkspaceDialog } from '@/components/workspace/JoinWorkspaceDialog';
 import { PendingInvites } from '@/components/invite/PendingInvites';
 import { useTheme } from '@/context/theme';
 
@@ -27,6 +28,7 @@ export default function Dashboard() {
   const [pendingInvites, setPendingInvites] = useState<Invite[]>([]);
   const [loading, setLoading] = useState(true);
   const [showCreateDialog, setShowCreateDialog] = useState(false);
+  const [showJoinDialog, setShowJoinDialog] = useState(false);
   const { resolvedTheme, setTheme } = useTheme();
   const isDark = resolvedTheme === 'dark';
 
@@ -98,10 +100,13 @@ export default function Dashboard() {
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-slate-100 to-slate-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 text-foreground">
       {/* Header */}
       <header className="border-b border-border bg-background/70 backdrop-blur-sm">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <BuildingIcon className="h-8 w-8 text-indigo-500" />
-            <h1 className="text-xl font-bold">Workspaces</h1>
+            <div>
+              <h1 className="text-xl font-bold">Workspaces</h1>
+              <p className="text-xs text-muted-foreground">Manage teams and invitations</p>
+            </div>
           </div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -154,10 +159,10 @@ export default function Dashboard() {
       </header>
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 py-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         <Tabs defaultValue="workspaces" className="space-y-6">
-          <div className="flex items-center justify-between">
-            <TabsList>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <TabsList className="w-full sm:w-auto">
               <TabsTrigger value="workspaces" className="gap-2">
                 <UsersIcon className="h-4 w-4" />
                 Workspaces
@@ -173,10 +178,20 @@ export default function Dashboard() {
                 )}
               </TabsTrigger>
             </TabsList>
-            <Button onClick={() => setShowCreateDialog(true)} className="gap-2">
-              <PlusIcon className="h-4 w-4" />
-              Create Workspace
-            </Button>
+            <div className="flex gap-2 w-full sm:w-auto">
+              <Button
+                variant="outline"
+                onClick={() => setShowJoinDialog(true)}
+                className="gap-2 flex-1 sm:flex-none"
+              >
+                <LinkIcon className="h-4 w-4" />
+                Join Workspace
+              </Button>
+              <Button onClick={() => setShowCreateDialog(true)} className="gap-2 flex-1 sm:flex-none">
+                <PlusIcon className="h-4 w-4" />
+                Create Workspace
+              </Button>
+            </div>
           </div>
 
           <TabsContent value="workspaces">
@@ -249,6 +264,12 @@ export default function Dashboard() {
         open={showCreateDialog}
         onOpenChange={setShowCreateDialog}
         onCreated={handleWorkspaceCreated}
+      />
+
+      <JoinWorkspaceDialog
+        open={showJoinDialog}
+        onOpenChange={setShowJoinDialog}
+        onJoined={loadData}
       />
     </div>
   );

@@ -51,6 +51,16 @@ public enum ErrorCode {
     INVALID_USERNAME("16000", "Username must be 3-50 characters and contain only letters, numbers, and underscores", HttpStatus.BAD_REQUEST),
     USERNAME_ALREADY_EXISTS("16001", "This username is already taken", HttpStatus.CONFLICT),
 
+    // Authentication errors
+    EMAIL_ALREADY_EXISTS("16100", "An account with this email already exists", HttpStatus.CONFLICT),
+    INVALID_CREDENTIALS("16101", "Invalid email or password", HttpStatus.UNAUTHORIZED),
+    EMAIL_NOT_VERIFIED("16102", "Please verify your email before logging in", HttpStatus.FORBIDDEN),
+    INVALID_VERIFICATION_CODE("16103", "Invalid or expired verification code", HttpStatus.BAD_REQUEST),
+    EMAIL_ALREADY_VERIFIED("16104", "Email is already verified", HttpStatus.BAD_REQUEST),
+    INVALID_RESET_CODE("16105", "Invalid or expired password reset code", HttpStatus.BAD_REQUEST),
+    WEAK_PASSWORD("16106", "Password must be at least 8 characters long", HttpStatus.BAD_REQUEST),
+    USE_OAUTH_LOGIN("16107", "This account uses social login. Please sign in with your social provider.", HttpStatus.BAD_REQUEST),
+
     // Channel errors
     CHANNEL_NOT_FOUND("17000", "Channel not found", HttpStatus.NOT_FOUND),
     CHANNEL_ALREADY_EXISTS("17001", "A channel with this name already exists", HttpStatus.CONFLICT),

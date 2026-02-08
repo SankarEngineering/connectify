@@ -136,6 +136,20 @@ async function fetchApi<T>(endpoint: string, options: RequestInit = {}): Promise
   return response.json();
 }
 
+// Auth API Types
+export interface AuthResponse {
+  id: number;
+  email: string;
+  displayName: string;
+  username: string | null;
+  emailVerified: boolean;
+  profileComplete: boolean;
+}
+
+export interface MessageResponse {
+  message: string;
+}
+
 // Auth API
 export const authApi = {
   logout: async () => {
@@ -144,6 +158,102 @@ export const authApi = {
       method: 'POST',
       credentials: 'include',
     });
+  },
+
+  signup: async (email: string, password: string, displayName: string): Promise<AuthResponse> => {
+    const response = await fetch(`${API_BASE_URL}/api/auth/signup`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ email, password, displayName }),
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ message: 'Signup failed' }));
+      throw new ApiError(response.status, error.code || 'SIGNUP_ERROR', error.message);
+    }
+
+    return response.json();
+  },
+
+  login: async (email: string, password: string): Promise<AuthResponse> => {
+    const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ email, password }),
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ message: 'Login failed' }));
+      throw new ApiError(response.status, error.code || 'LOGIN_ERROR', error.message);
+    }
+
+    return response.json();
+  },
+
+  verifyEmail: async (email: string, code: string): Promise<AuthResponse> => {
+    const response = await fetch(`${API_BASE_URL}/api/auth/verify-email`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ email, code }),
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ message: 'Verification failed' }));
+      throw new ApiError(response.status, error.code || 'VERIFY_ERROR', error.message);
+    }
+
+    return response.json();
+  },
+
+  resendVerification: async (email: string): Promise<MessageResponse> => {
+    const response = await fetch(`${API_BASE_URL}/api/auth/resend-verification`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ email }),
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ message: 'Failed to resend code' }));
+      throw new ApiError(response.status, error.code || 'RESEND_ERROR', error.message);
+    }
+
+    return response.json();
+  },
+
+  forgotPassword: async (email: string): Promise<MessageResponse> => {
+    const response = await fetch(`${API_BASE_URL}/api/auth/forgot-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ email }),
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ message: 'Request failed' }));
+      throw new ApiError(response.status, error.code || 'FORGOT_ERROR', error.message);
+    }
+
+    return response.json();
+  },
+
+  resetPassword: async (email: string, code: string, newPassword: string): Promise<AuthResponse> => {
+    const response = await fetch(`${API_BASE_URL}/api/auth/reset-password`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ email, code, newPassword }),
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ message: 'Reset failed' }));
+      throw new ApiError(response.status, error.code || 'RESET_ERROR', error.message);
+    }
+
+    return response.json();
   },
 };
 

@@ -10,6 +10,7 @@ import com.sankar.core.service.UserService;
 import com.sankar.core.service.WorkspaceService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -33,8 +34,9 @@ public class InviteController {
     public ResponseEntity<InviteResponse> createInvite(
             @PathVariable Long workspaceId,
             @RequestBody CreateInviteRequest request,
-            @AuthenticationPrincipal OAuth2User principal) {
-        User currentUser = getCurrentUser(principal);
+            @AuthenticationPrincipal OAuth2User principal,
+            HttpSession session) {
+        User currentUser = getCurrentUser(principal, session);
         Invite invite = inviteService.createInvite(
                 workspaceId, request.email(), request.expiresInDays(), currentUser);
         return ResponseEntity.status(HttpStatus.CREATED).body(InviteResponse.from(invite));
@@ -44,10 +46,11 @@ public class InviteController {
     @Operation(summary = "Get all invites for a workspace")
     public ResponseEntity<InviteListResponse> getWorkspaceInvites(
             @PathVariable Long workspaceId,
-            @AuthenticationPrincipal OAuth2User principal) {
-        User currentUser = getCurrentUser(principal);
+            @AuthenticationPrincipal OAuth2User principal,
+            HttpSession session) {
+        User currentUser = getCurrentUser(principal, session);
         workspaceService.getMembership(workspaceId, currentUser.getId());
-        
+
         List<Invite> invites = inviteService.getInvitesForWorkspace(workspaceId);
         List<InviteResponse> responses = invites.stream()
                 .map(InviteResponse::from)
@@ -58,8 +61,9 @@ public class InviteController {
     @GetMapping("/api/invites/pending")
     @Operation(summary = "Get pending invites for current user")
     public ResponseEntity<PendingInvitesResponse> getPendingInvites(
-            @AuthenticationPrincipal OAuth2User principal) {
-        User currentUser = getCurrentUser(principal);
+            @AuthenticationPrincipal OAuth2User principal,
+            HttpSession session) {
+        User currentUser = getCurrentUser(principal, session);
         List<Invite> invites = inviteService.getPendingInvitesForEmail(currentUser.getEmail());
         List<InviteResponse> responses = invites.stream()
                 .map(InviteResponse::from)
@@ -71,8 +75,9 @@ public class InviteController {
     @Operation(summary = "Accept an invite")
     public ResponseEntity<InviteResponse> acceptInvite(
             @PathVariable Long inviteId,
-            @AuthenticationPrincipal OAuth2User principal) {
-        User currentUser = getCurrentUser(principal);
+            @AuthenticationPrincipal OAuth2User principal,
+            HttpSession session) {
+        User currentUser = getCurrentUser(principal, session);
         Invite invite = inviteService.acceptInvite(inviteId, currentUser);
         return ResponseEntity.ok(InviteResponse.from(invite));
     }
@@ -81,8 +86,9 @@ public class InviteController {
     @Operation(summary = "Reject an invite")
     public ResponseEntity<InviteResponse> rejectInvite(
             @PathVariable Long inviteId,
-            @AuthenticationPrincipal OAuth2User principal) {
-        User currentUser = getCurrentUser(principal);
+            @AuthenticationPrincipal OAuth2User principal,
+            HttpSession session) {
+        User currentUser = getCurrentUser(principal, session);
         Invite invite = inviteService.rejectInvite(inviteId, currentUser);
         return ResponseEntity.ok(InviteResponse.from(invite));
     }
@@ -91,8 +97,9 @@ public class InviteController {
     @Operation(summary = "Cancel an invite")
     public ResponseEntity<Void> cancelInvite(
             @PathVariable Long inviteId,
-            @AuthenticationPrincipal OAuth2User principal) {
-        User currentUser = getCurrentUser(principal);
+            @AuthenticationPrincipal OAuth2User principal,
+            HttpSession session) {
+        User currentUser = getCurrentUser(principal, session);
         inviteService.cancelInvite(inviteId, currentUser);
         return ResponseEntity.noContent().build();
     }
@@ -102,20 +109,32 @@ public class InviteController {
     public ResponseEntity<InviteResponse> resendInvite(
             @PathVariable Long inviteId,
             @RequestParam(required = false) Integer expiresInDays,
-            @AuthenticationPrincipal OAuth2User principal) {
-        User currentUser = getCurrentUser(principal);
+            @AuthenticationPrincipal OAuth2User principal,
+            HttpSession session) {
+        User currentUser = getCurrentUser(principal, session);
         Invite invite = inviteService.resendInvite(inviteId, expiresInDays, currentUser);
         return ResponseEntity.ok(InviteResponse.from(invite));
     }
 
-    private User getCurrentUser(OAuth2User principal) {
-        if (principal == null) {
-            throw new CommonException(ErrorCode.USER_NOT_EXIST);
+    /**
+     * Get current user from either OAuth2 principal or session (for email/password auth).
+     */
+    private User getCurrentUser(OAuth2User principal, HttpSession session) {
+        // First try OAuth2 authentication
+        if (principal != null) {
+            String oauthId = principal.getName();
+            return userService.findByOauthId(oauthId)
+                    .orElseThrow(() -> new CommonException(ErrorCode.USER_NOT_EXIST));
         }
-        // Use oauthId (principal.getName()) instead of email since GitHub may not provide email
-        String oauthId = principal.getName();
-        return userService.findByOauthId(oauthId)
-                .orElseThrow(() -> new CommonException(ErrorCode.USER_NOT_EXIST));
+
+        // Then try session-based authentication (email/password)
+        Long userId = (Long) session.getAttribute("userId");
+        if (userId != null) {
+            return userService.findById(userId)
+                    .orElseThrow(() -> new CommonException(ErrorCode.USER_NOT_EXIST));
+        }
+
+        throw new CommonException(ErrorCode.USER_NOT_EXIST);
     }
 }
 

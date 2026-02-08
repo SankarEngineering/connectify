@@ -152,7 +152,7 @@ public class UserService {
         return preferenceRepository.save(preferences);
     }
 
-    private UserPreference createDefaultPreferences(User user) {
+    public UserPreference createDefaultPreferences(User user) {
         UserPreference preferences = UserPreference.builder()
                 .user(user)
                 .darkMode(false)

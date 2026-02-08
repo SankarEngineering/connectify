@@ -5,7 +5,8 @@ import com.sankar.core.entity.*;
 import com.sankar.core.exception.CommonException;
 import com.sankar.core.exception.ErrorCode;
 import com.sankar.core.model.enums.ChannelType;
-import com.sankar.core.model.enums.MessageQueueStatus;
+import com.sankar.core.model.enums.EventQueueStatus;
+import com.sankar.core.model.enums.EventQueueType;
 import com.sankar.core.model.enums.MessageStatus;
 import com.sankar.core.model.enums.WorkspaceRole;
 import com.sankar.core.repository.*;
@@ -18,7 +19,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.OffsetDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -29,7 +32,7 @@ public class ChatService {
     private final ChannelJpaRepository channelRepository;
     private final ChannelMemberJpaRepository channelMemberRepository;
     private final MessageJpaRepository messageRepository;
-    private final MessageQueueJpaRepository messageQueueRepository;
+    private final EventQueueJpaRepository eventQueueRepository;
     private final MessageReadReceiptJpaRepository messageReadReceiptRepository;
     private final UserJpaRepository userRepository;
     private final WorkspaceMemberJpaRepository workspaceMemberRepository;
@@ -76,12 +79,18 @@ public class ChatService {
         channel.updateLastMessageAt();
         channelRepository.save(channel);
 
-        // Add to message queue for async processing (notifications, etc.)
-        MessageQueue queueItem = MessageQueue.builder()
-                .message(message)
-                .status(MessageQueueStatus.PENDING)
+        // Add to event queue for async processing (notifications, etc.)
+        Map<String, Object> payload = new HashMap<>();
+        payload.put("messageId", message.getId());
+
+        EventQueue queueItem = EventQueue.builder()
+                .eventType(EventQueueType.MESSAGE)
+                .status(EventQueueStatus.PENDING)
+                .payload(payload)
+                .referenceId(message.getId())
+                .referenceType("MESSAGE")
                 .build();
-        messageQueueRepository.save(queueItem);
+        eventQueueRepository.save(queueItem);
 
         return toMessageResponse(message);
     }

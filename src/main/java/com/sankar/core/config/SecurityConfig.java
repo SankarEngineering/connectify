@@ -29,9 +29,12 @@ import java.util.List;
 public class SecurityConfig {
 
     private final CustomOAuth2UserService customOAuth2UserService;
+    private final SessionAuthenticationFilter sessionAuthenticationFilter;
 
-    public SecurityConfig(CustomOAuth2UserService customOAuth2UserService) {
+    public SecurityConfig(CustomOAuth2UserService customOAuth2UserService,
+                          SessionAuthenticationFilter sessionAuthenticationFilter) {
         this.customOAuth2UserService = customOAuth2UserService;
+        this.sessionAuthenticationFilter = sessionAuthenticationFilter;
     }
 
     @Value("${frontend.url} ")
@@ -40,7 +43,7 @@ public class SecurityConfig {
 
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
@@ -51,6 +54,8 @@ public class SecurityConfig {
                         .requestMatchers("/v3/api-docs/**", "/v3/api-docs").permitAll()
                         .requestMatchers("/swagger-resources/**", "/webjars/**").permitAll()
                         .requestMatchers("/ws/**", "/ws/chat/**").permitAll()
+                        // Auth endpoints - allow unauthenticated access
+                        .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers(
                                 "/",
                                 "/index.html",
@@ -69,13 +74,19 @@ public class SecurityConfig {
                 .exceptionHandling(exception -> exception
                         .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
                 )
+                .sessionManagement(sm -> sm
+                        .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
+                        .sessionFixation().changeSessionId()
+                )
                 .logout(logout ->
                         logout
                                 .invalidateHttpSession(true)
                                 .clearAuthentication(true)
                                 .logoutSuccessUrl(frontendUrl)
                                 .deleteCookies("JSESSIONID").permitAll()
-                );
+                )
+                // Add session authentication filter before UsernamePasswordAuthenticationFilter
+                .addFilterBefore(sessionAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }

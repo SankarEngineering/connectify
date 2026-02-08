@@ -76,15 +76,15 @@ export default function JoinWorkspace() {
             </CardDescription>
           )}
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-5">
           {error && (
-            <div className="p-3 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded-md text-sm">
+            <div className="rounded-md border border-destructive/20 bg-destructive/10 px-3 py-2 text-sm text-destructive">
               {error}
             </div>
           )}
 
           {linkInfo && !linkInfo.isValid && (
-            <div className="p-3 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 rounded-md text-sm">
+            <div className="rounded-md border border-yellow-500/20 bg-yellow-500/10 px-3 py-2 text-sm text-yellow-700 dark:text-yellow-300">
               This invite link is no longer valid. It may have expired or reached its maximum uses.
             </div>
           )}
@@ -92,7 +92,7 @@ export default function JoinWorkspace() {
           {linkInfo && linkInfo.isValid && (
             <>
               {user ? (
-                <Button onClick={handleJoin} disabled={joining} className="w-full">
+                <Button onClick={handleJoin} disabled={joining} className="w-full" size="lg">
                   {joining ? "Joining..." : `Join ${linkInfo.workspaceName}`}
                 </Button>
               ) : (
@@ -100,7 +100,7 @@ export default function JoinWorkspace() {
                   <p className="text-sm text-muted-foreground text-center">
                     Please sign in to join this workspace
                   </p>
-                  <Button onClick={handleLogin} className="w-full">
+                  <Button onClick={handleLogin} className="w-full" size="lg">
                     Sign in with GitHub
                   </Button>
                 </div>
@@ -108,7 +108,7 @@ export default function JoinWorkspace() {
             </>
           )}
 
-          <Button variant="ghost" onClick={() => navigate("/")} className="w-full">
+          <Button variant="outline" onClick={() => navigate("/")} className="w-full">
             Go to Home
           </Button>
         </CardContent>

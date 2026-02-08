@@ -96,7 +96,7 @@ export default function WorkspaceDetailPage() {
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-slate-100 to-slate-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 text-foreground">
       {/* Header */}
       <header className="border-b border-border bg-background/70 backdrop-blur-sm">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
             <Button variant="ghost" size="sm" onClick={() => navigate('/dashboard')} className="text-muted-foreground hover:text-foreground">
               <ArrowLeftIcon className="h-4 w-4 mr-2" />
@@ -107,7 +107,7 @@ export default function WorkspaceDetailPage() {
               <p className="text-sm text-muted-foreground">Created by {workspace.workspace.createdByName}</p>
             </div>
           </div>
-          <Button onClick={() => navigate(`/workspace/${workspaceId}/chat`)} className="gap-2">
+          <Button onClick={() => navigate(`/workspace/${workspaceId}/chat`)} className="gap-2 w-full sm:w-auto">
             <MessageSquareIcon className="h-4 w-4" />
             Open Chat
           </Button>
@@ -115,10 +115,10 @@ export default function WorkspaceDetailPage() {
       </header>
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 py-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         <Tabs defaultValue="members" className="space-y-6">
-          <div className="flex items-center justify-between">
-            <TabsList>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <TabsList className="w-full sm:w-auto">
               <TabsTrigger value="members" className="gap-2">
                 <UsersIcon className="h-4 w-4" />
                 Members
@@ -132,7 +132,7 @@ export default function WorkspaceDetailPage() {
                 </Badge>
               </TabsTrigger>
             </TabsList>
-            <Button onClick={() => setShowInviteDialog(true)} className="gap-2">
+            <Button onClick={() => setShowInviteDialog(true)} className="gap-2 w-full sm:w-auto">
               <UserPlusIcon className="h-4 w-4" />
               Generate Invite Link
             </Button>

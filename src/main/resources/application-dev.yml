@@ -64,3 +64,13 @@ frontend:
 
 storage:
   type: POSTGRES
+
+resend:
+  api-key: re_DQQPT7uB_PtMLkmTD3CNuycazkpmuRKiR
+
+app:
+  name: Messaging App
+  email:
+    enabled: true
+    from: onboarding@resend.dev
+    dev-override: sankar.work.email@gmail.com

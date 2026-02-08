@@ -138,6 +138,7 @@ const Setup = () => {
 
             <Button
               type="submit"
+              size="lg"
               className="w-full"
               disabled={!isAvailable || isSubmitting}
             >

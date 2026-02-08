@@ -9,6 +9,7 @@ import com.sankar.core.service.AttachmentService;
 import com.sankar.core.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.InputStreamResource;
@@ -37,10 +38,11 @@ public class AttachmentController {
     public ResponseEntity<UploadAttachmentResponse> uploadAttachment(
             @AuthenticationPrincipal OAuth2User principal,
             @PathVariable Long messageId,
-            @RequestParam("file") MultipartFile file) {
-        
-        getCurrentUser(principal); // Verify user is authenticated
-        
+            @RequestParam("file") MultipartFile file,
+            HttpSession session) {
+
+        getCurrentUser(principal, session); // Verify user is authenticated
+
         UploadAttachmentResponse response = attachmentService.uploadAttachment(messageId, file);
         return ResponseEntity.ok(response);
     }
@@ -49,9 +51,10 @@ public class AttachmentController {
     @Operation(summary = "Download an attachment")
     public ResponseEntity<InputStreamResource> downloadAttachment(
             @AuthenticationPrincipal OAuth2User principal,
-            @PathVariable Long attachmentId) {
+            @PathVariable Long attachmentId,
+            HttpSession session) {
 
-        getCurrentUser(principal); // Verify user is authenticated
+        getCurrentUser(principal, session); // Verify user is authenticated
 
         Attachment attachment = attachmentService.getAttachment(attachmentId);
         InputStream inputStream = attachmentService.downloadAttachment(attachment);
@@ -72,9 +75,10 @@ public class AttachmentController {
     @Operation(summary = "Get video thumbnail")
     public ResponseEntity<InputStreamResource> getThumbnail(
             @AuthenticationPrincipal OAuth2User principal,
-            @PathVariable Long attachmentId) {
+            @PathVariable Long attachmentId,
+            HttpSession session) {
 
-        getCurrentUser(principal); // Verify user is authenticated
+        getCurrentUser(principal, session); // Verify user is authenticated
 
         Attachment attachment = attachmentService.getAttachment(attachmentId);
 
@@ -101,10 +105,10 @@ public class AttachmentController {
             @PathVariable String month,
             @PathVariable String day,
             @PathVariable String filename) {
-        
+
         // Construct storage key from path
         String storageKey = year + "/" + month + "/" + day + "/" + filename;
-        
+
         // For public access, we don't require authentication
         // This allows images to be displayed in chat without auth headers
         // Security is provided by the random UUID in the filename
@@ -114,13 +118,25 @@ public class AttachmentController {
         throw new CommonException(ErrorCode.NOT_FOUND);
     }
 
-    private User getCurrentUser(OAuth2User principal) {
-        if (principal == null) {
-            throw new CommonException(ErrorCode.USER_NOT_EXIST);
+    /**
+     * Get current user from either OAuth2 principal or session (for email/password auth).
+     */
+    private User getCurrentUser(OAuth2User principal, HttpSession session) {
+        // First try OAuth2 authentication
+        if (principal != null) {
+            String oauthId = principal.getName();
+            return userService.findByOauthId(oauthId)
+                    .orElseThrow(() -> new CommonException(ErrorCode.USER_NOT_EXIST));
         }
-        String oauthId = principal.getName();
-        return userService.findByOauthId(oauthId)
-                .orElseThrow(() -> new CommonException(ErrorCode.USER_NOT_EXIST));
+
+        // Then try session-based authentication (email/password)
+        Long userId = (Long) session.getAttribute("userId");
+        if (userId != null) {
+            return userService.findById(userId)
+                    .orElseThrow(() -> new CommonException(ErrorCode.USER_NOT_EXIST));
+        }
+
+        throw new CommonException(ErrorCode.USER_NOT_EXIST);
     }
 }
 

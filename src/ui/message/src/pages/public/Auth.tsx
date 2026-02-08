@@ -1,56 +1,61 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { GithubIcon } from 'lucide-react'
-import { useAuth } from '@/context/AuthContext'
-import { Navigate, useNavigate } from 'react-router'
+import { useAuth } from '@/context/auth'
+import { useNavigate } from 'react-router'
+import { userApi } from '@/services/api'
 
 const Auth = () => {
   const { user, login, logout } = useAuth()
   const [isLoading, setIsLoading] = useState(false)
-
-  const backendUrl=import.meta.env.VITE_API_BASE_URL;
+  const navigate = useNavigate()
 
   const handleGithubLogin = () => {
-  setIsLoading(true);
-  
-  // Ensure we don't double up on slashes
-  const authPath = import.meta.env.VITE_GITHUB_OAUTH_URL
-
-  window.location.href = `http://localhost:9090/oauth2/authorization/github`;
-};
-const navigate=useNavigate();
-
-  useEffect(() => {
-  const checkSession = async () => {
-    if (user){
-      navigate("/dashboard")
-      //naviage to dashboard
-    }
-
     setIsLoading(true);
-    try {
-      const apiUrl = `${backendUrl.replace(/\/$/, '')}/api/user/me`;
-      const res = await fetch(apiUrl, {
-        credentials: 'include', // Crucial for cookies/sessions
-        headers: { Accept: 'application/json' },
-      });
-
-      if (res.ok) {
-        const userData = await res.json();
-        login(userData); // Update your AuthContext state
-      }
-    } catch (err) {
-      console.error('Session check failed:', err);
-    } finally {
-      setIsLoading(false);
-    }
+    const backendUrl = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') || 'http://localhost:9090';
+    window.location.href = `${backendUrl}/oauth2/authorization/github`;
   };
 
-  checkSession();
-}, [backendUrl, login, user,navigate]);
+  useEffect(() => {
+    const checkSession = async () => {
+      if (user) {
+        navigate("/dashboard");
+        return;
+      }
+
+      setIsLoading(true);
+      try {
+        const response = await userApi.getMe();
+        // Transform the response to match our User type
+        const userData = {
+          id: response.user.id,
+          email: response.user.email,
+          username: response.user.username,
+          displayName: response.user.displayName,
+          createdAt: response.user.createdAt,
+          profileComplete: response.user.profileComplete,
+          preferences: response.preferences,
+        };
+        login(userData);
+        // If profile is not complete (no username), redirect to setup page
+        if (!response.user.profileComplete) {
+          navigate("/setup");
+        } else {
+          navigate("/dashboard");
+        }
+      } catch (err) {
+        // User not logged in, stay on auth page
+        console.log('No active session');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    checkSession();
+  }, []);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center p-4">

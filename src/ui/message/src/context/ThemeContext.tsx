@@ -1,17 +1,7 @@
-import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
-
-type Theme = "light" | "dark" | "system";
-type ResolvedTheme = "light" | "dark";
-
-interface ThemeContextType {
-  theme: Theme;
-  resolvedTheme: ResolvedTheme;
-  setTheme: (theme: Theme) => void;
-}
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { ThemeContext, type ResolvedTheme, type Theme } from "./theme";
 
 const THEME_KEY = "connectify-theme";
-
-const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 function getSystemTheme(): ResolvedTheme {
   if (typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches) {
@@ -32,23 +22,25 @@ function getStoredTheme(): Theme {
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(getStoredTheme);
-  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(
-    theme === "system" ? getSystemTheme() : theme
-  );
+  const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(getSystemTheme);
 
   const setTheme = (newTheme: Theme) => {
     setThemeState(newTheme);
     localStorage.setItem(THEME_KEY, newTheme);
+    if (newTheme === "system") {
+      setSystemTheme(getSystemTheme());
+    }
   };
 
-  useEffect(() => {
-    const resolved = theme === "system" ? getSystemTheme() : theme;
-    setResolvedTheme(resolved);
+  const resolvedTheme = useMemo<ResolvedTheme>(() => {
+    return theme === "system" ? systemTheme : theme;
+  }, [systemTheme, theme]);
 
+  useEffect(() => {
     const root = document.documentElement;
     root.classList.remove("light", "dark");
-    root.classList.add(resolved);
-  }, [theme]);
+    root.classList.add(resolvedTheme);
+  }, [resolvedTheme]);
 
   useEffect(() => {
     if (theme !== "system") return;
@@ -56,7 +48,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
     const handleChange = (e: MediaQueryListEvent) => {
       const newResolved = e.matches ? "dark" : "light";
-      setResolvedTheme(newResolved);
+      setSystemTheme(newResolved);
       document.documentElement.classList.remove("light", "dark");
       document.documentElement.classList.add(newResolved);
     };
@@ -72,11 +64,4 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   );
 }
 
-export function useTheme() {
-  const context = useContext(ThemeContext);
-  if (context === undefined) {
-    throw new Error("useTheme must be used within a ThemeProvider");
-  }
-  return context;
-}
-
+ 

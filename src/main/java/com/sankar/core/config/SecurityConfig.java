@@ -28,15 +28,14 @@ import java.util.List;
 @EnableMethodSecurity
 public class SecurityConfig {
 
+    private final CustomOAuth2UserService customOAuth2UserService;
 
-    public SecurityConfig(CustomOidcUserService customOidcUserService) {
-        this.customOidcUserService = customOidcUserService;
+    public SecurityConfig(CustomOAuth2UserService customOAuth2UserService) {
+        this.customOAuth2UserService = customOAuth2UserService;
     }
 
     @Value("${frontend.url} ")
     String frontendUrl;
-
-    final CustomOidcUserService customOidcUserService;
 
 
 
@@ -51,6 +50,7 @@ public class SecurityConfig {
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/swagger-ui/index.html").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/v3/api-docs").permitAll()
                         .requestMatchers("/swagger-resources/**", "/webjars/**").permitAll()
+                        .requestMatchers("/ws/**", "/ws/chat/**").permitAll()
                         .requestMatchers(
                                 "/",
                                 "/index.html",
@@ -63,10 +63,8 @@ public class SecurityConfig {
                 )
                 .oauth2Login(oauth2 ->
                         oauth2.userInfoEndpoint(userInfo ->
-                                        userInfo
-                                                .oidcUserService(customOidcUserService))
+                                        userInfo.userService(customOAuth2UserService))
                                 .defaultSuccessUrl(frontendUrl, true)
-
                 )
                 .exceptionHandling(exception -> exception
                         .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))

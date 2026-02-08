@@ -13,6 +13,9 @@ export default defineConfig({
     alias: {
       "@": path.resolve(__dirname, "./src"),
     },
-  }
-  
+  },
+  define: {
+    // Fix for sockjs-client which expects Node.js global
+    global: 'globalThis',
+  },
 })

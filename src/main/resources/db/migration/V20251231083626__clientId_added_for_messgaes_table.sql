@@ -1,2 +1,0 @@
-DELETE from messages;
-ALTER TABLE messages ADD COLUMN client_id VARCHAR(500) UNIQUE NOT NULL;

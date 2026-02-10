@@ -1,6 +1,4 @@
 spring:
-  profiles:
-    active: dev
   application:
     name: core
   servlet:
@@ -12,7 +10,7 @@ spring:
     template-loader-path: classpath:/templates/
     suffix: .ftl
     charset: UTF-8
-    cache: ${FREEMARKER_CACHE}
+    cache: ${FREEMARKER_CACHE:true}
   security:
     oauth2:
       client:
@@ -51,8 +49,33 @@ spring:
       - classpath:db/migration
 
 server:
-  port: ${SERVER_PORT}
-  shutdown: ${SERVER_SHUTDOWN}
+  port: ${SERVER_PORT:8080}
+  shutdown: ${SERVER_SHUTDOWN:graceful}
+  servlet:
+    session:
+      cookie:
+        same-site: lax
+        secure: true
+        http-only: true
+
+# Disable Swagger in production
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
 
 frontend:
   url: ${FRONTEND_URL}
+
+storage:
+  type: ${STORAGE_TYPE:POSTGRES}
+
+resend:
+  api-key: ${RESEND_API_KEY}
+
+app:
+  name: ${APP_NAME:Messaging App}
+  email:
+    enabled: ${EMAIL_ENABLED:true}
+    from: ${EMAIL_FROM:noreply@yourdomain.com}

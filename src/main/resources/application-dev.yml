@@ -51,6 +51,11 @@ spring:
 server:
   port: 9090
   shutdown: graceful
+  servlet:
+    session:
+      cookie:
+        same-site: lax
+        secure: false
 
 springdoc:
   api-docs:
@@ -59,8 +64,10 @@ springdoc:
     path: /swagger-ui.html
     enabled: true
 
+# For local dev, frontend is bundled in static/ and served by Spring Boot (same-origin).
+# Change this to your ngrok URL only when testing via ngrok.
 frontend:
-  url: http://localhost:5173
+  url: http://localhost:9090
 
 storage:
   type: POSTGRES

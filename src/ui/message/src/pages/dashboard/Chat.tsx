@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router';
 import { useAuth } from '@/context/auth';
-import { chatApi, workspaceApi, attachmentApi, type Channel, type Message, type Workspace, type WorkspaceMember, type MessageStatus, type Attachment } from '@/services/api';
+import { chatApi, workspaceApi, attachmentApi, type Channel, type Message, type Workspace, type WorkspaceMember, type MessageStatus, type Attachment, type SearchResultItem } from '@/services/api';
 import { websocketService, type MessageStatusUpdate } from '@/services/websocket';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -37,6 +37,7 @@ import {
   ImageIcon,
   FileIcon,
   PlayIcon,
+  SearchIcon,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -79,7 +80,15 @@ export default function Chat() {
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [uploadingFiles, setUploadingFiles] = useState(false);
   const [playingVideoId, setPlayingVideoId] = useState<number | null>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState<SearchResultItem[]>([]);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [searchTotalCount, setSearchTotalCount] = useState(0);
+  const [highlightedMessageId, setHighlightedMessageId] = useState<number | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const messageRefs = useRef<Map<number, HTMLDivElement>>(new Map());
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const isWindowFocused = useRef(true);
   const selectedChannelRef = useRef<Channel | null>(null);
@@ -123,6 +132,106 @@ export default function Chat() {
       });
     }
   }, [soundEnabled]);
+
+  // Keyboard shortcut for search (Cmd+K or Ctrl+K)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        setSearchOpen(true);
+        setTimeout(() => searchInputRef.current?.focus(), 100);
+      }
+      if (e.key === 'Escape' && searchOpen) {
+        setSearchOpen(false);
+        setSearchQuery('');
+        setSearchResults([]);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [searchOpen]);
+
+  // Search messages
+  const handleSearch = useCallback(async (query: string) => {
+    if (!query.trim() || !workspaceId) {
+      setSearchResults([]);
+      setSearchTotalCount(0);
+      return;
+    }
+
+    setSearchLoading(true);
+    try {
+      const response = await chatApi.searchMessages(Number(workspaceId), query);
+      setSearchResults(response.results);
+      setSearchTotalCount(response.totalCount);
+    } catch (error) {
+      console.error('Search failed:', error);
+      setSearchResults([]);
+      setSearchTotalCount(0);
+    } finally {
+      setSearchLoading(false);
+    }
+  }, [workspaceId]);
+
+  // Debounced search
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (searchQuery.trim()) {
+        handleSearch(searchQuery);
+      } else {
+        setSearchResults([]);
+        setSearchTotalCount(0);
+      }
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [searchQuery, handleSearch]);
+
+  // Navigate to search result
+  const handleSearchResultClick = async (result: SearchResultItem) => {
+    // Set the message to highlight
+    setHighlightedMessageId(result.id);
+
+    // Find or load the channel
+    const existingChannel = recentChats.find(c => c.id === result.channelId);
+    if (existingChannel) {
+      handleSelectChannel(existingChannel);
+    } else {
+      // Load the channel
+      try {
+        const channel = await chatApi.getChannel(result.channelId);
+        setSelectedChannel(channel);
+        setRecentChats(prev => [channel, ...prev]);
+      } catch (error) {
+        console.error('Failed to load channel:', error);
+      }
+    }
+    // Close search
+    setSearchOpen(false);
+    setSearchQuery('');
+    setSearchResults([]);
+  };
+
+  // Scroll to highlighted message and clear highlight after delay
+  useEffect(() => {
+    if (highlightedMessageId && messages.length > 0) {
+      // Wait for messages to render
+      setTimeout(() => {
+        const messageElement = messageRefs.current.get(highlightedMessageId);
+        if (messageElement) {
+          messageElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 100);
+
+      // Clear highlight after 3 seconds
+      const timer = setTimeout(() => {
+        setHighlightedMessageId(null);
+      }, 3000);
+
+      return () => clearTimeout(timer);
+    }
+  }, [highlightedMessageId, messages]);
 
   // WebSocket connection
   useEffect(() => {
@@ -189,8 +298,18 @@ export default function Chat() {
     }
   }, [selectedChannel, wsConnected, handleNewMessage, handleMessageStatusUpdate]);
 
+  // Clear state and reload when workspace changes
   useEffect(() => {
     if (workspaceId) {
+      // Clear previous workspace's data to prevent cross-workspace access
+      setSelectedChannel(null);
+      setMessages([]);
+      setRecentChats([]);
+      setMembers([]);
+      setReplyingTo(null);
+      setSelectedFiles([]);
+      setNewMessage('');
+
       loadWorkspaceData();
     }
   }, [workspaceId]);
@@ -324,8 +443,20 @@ export default function Chat() {
   const handleStartDM = async (memberId: number) => {
     if (!workspaceId || memberId === user?.id) return;
 
+    // Verify the member belongs to the current workspace
+    const isMemberOfWorkspace = members.some(m => m.userId === memberId);
+    if (!isMemberOfWorkspace) {
+      console.error('Cannot start DM: User is not a member of this workspace');
+      return;
+    }
+
     try {
       const channel = await chatApi.getOrCreateDM(Number(workspaceId), memberId);
+      // Verify the returned channel belongs to the current workspace
+      if (channel.workspaceId !== Number(workspaceId)) {
+        console.error('Cannot start DM: Returned channel does not belong to this workspace');
+        return;
+      }
       setSelectedChannel(channel);
       // Add to recent chats if not already there
       if (!recentChats.find(c => c.id === channel.id)) {
@@ -334,6 +465,16 @@ export default function Chat() {
     } catch (error) {
       console.error('Failed to create DM:', error);
     }
+  };
+
+  // Safely select a channel with workspace validation
+  const handleSelectChannel = (channel: Channel) => {
+    // Verify the channel belongs to the current workspace
+    if (channel.workspaceId !== Number(workspaceId)) {
+      console.error('Cannot select channel: Channel does not belong to this workspace');
+      return;
+    }
+    setSelectedChannel(channel);
   };
 
   const getInitials = (name?: string) => {
@@ -494,7 +635,7 @@ export default function Chat() {
                   {recentChats.map((channel) => (
                     <button
                       key={channel.id}
-                      onClick={() => setSelectedChannel(channel)}
+                      onClick={() => handleSelectChannel(channel)}
                       className={cn(
                         "w-full flex items-center gap-3 p-2 rounded-lg transition-colors text-left",
                         selectedChannel?.id === channel.id
@@ -573,7 +714,7 @@ export default function Chat() {
               {recentChats.slice(0, 5).map((channel) => (
                 <button
                   key={channel.id}
-                  onClick={() => setSelectedChannel(channel)}
+                  onClick={() => handleSelectChannel(channel)}
                   className={cn(
                     "w-full flex items-center justify-center p-2 rounded-lg transition-colors",
                     selectedChannel?.id === channel.id
@@ -615,6 +756,18 @@ export default function Chat() {
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
+                  {/* Search button */}
+                  <button
+                    onClick={() => {
+                      setSearchOpen(true);
+                      setTimeout(() => searchInputRef.current?.focus(), 100);
+                    }}
+                    className="p-1.5 rounded-lg transition-colors text-muted-foreground hover:text-foreground hover:bg-muted"
+                    aria-label="Search messages (⌘K)"
+                    title="Search messages (⌘K)"
+                  >
+                    <SearchIcon className="h-4 w-4" />
+                  </button>
                   {/* Sound toggle button */}
                   <button
                     onClick={() => setSoundEnabled(!soundEnabled)}
@@ -662,9 +815,17 @@ export default function Chat() {
                 messages.map((message) => (
                   <div
                     key={message.id}
+                    ref={(el) => {
+                      if (el) {
+                        messageRefs.current.set(message.id, el);
+                      } else {
+                        messageRefs.current.delete(message.id);
+                      }
+                    }}
                     className={cn(
-                      "flex gap-3 group",
-                      message.senderId === user?.id ? "flex-row-reverse" : ""
+                      "flex gap-3 group transition-all duration-500",
+                      message.senderId === user?.id ? "flex-row-reverse" : "",
+                      highlightedMessageId === message.id && "ring-2 ring-indigo-500 ring-offset-2 ring-offset-background rounded-lg bg-indigo-500/10"
                     )}
                   >
                     <Avatar className="h-8 w-8 flex-shrink-0">
@@ -918,9 +1079,116 @@ export default function Chat() {
             <MessageSquareIcon className="h-16 w-16 mb-4" />
             <h2 className="text-xl font-semibold text-foreground mb-2">Select a conversation</h2>
             <p>Choose a chat from the sidebar or start a new conversation with a team member</p>
+            <Button
+              variant="outline"
+              className="mt-4"
+              onClick={() => {
+                setSearchOpen(true);
+                setTimeout(() => searchInputRef.current?.focus(), 100);
+              }}
+            >
+              <SearchIcon className="h-4 w-4 mr-2" />
+              Search messages (⌘K)
+            </Button>
           </div>
         )}
       </div>
+
+      {/* Search Modal */}
+      {searchOpen && (
+        <div className="fixed inset-0 z-50 flex items-start justify-center pt-[15vh]">
+          {/* Backdrop */}
+          <div
+            className="absolute inset-0 bg-background/80 backdrop-blur-sm"
+            onClick={() => {
+              setSearchOpen(false);
+              setSearchQuery('');
+              setSearchResults([]);
+            }}
+          />
+
+          {/* Search Panel */}
+          <div className="relative w-full max-w-2xl mx-4 bg-card border border-border rounded-xl shadow-2xl overflow-hidden">
+            {/* Search Input */}
+            <div className="flex items-center gap-3 p-4 border-b border-border">
+              <SearchIcon className="h-5 w-5 text-muted-foreground flex-shrink-0" />
+              <Input
+                ref={searchInputRef}
+                type="text"
+                placeholder="Search messages..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="flex-1 border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 text-lg"
+              />
+              {searchLoading && (
+                <div className="h-5 w-5 border-2 border-muted-foreground border-t-transparent rounded-full animate-spin" />
+              )}
+              <button
+                onClick={() => {
+                  setSearchOpen(false);
+                  setSearchQuery('');
+                  setSearchResults([]);
+                }}
+                className="p-1 rounded hover:bg-muted text-muted-foreground"
+              >
+                <XIcon className="h-5 w-5" />
+              </button>
+            </div>
+
+            {/* Search Results */}
+            <div className="max-h-[50vh] overflow-y-auto">
+              {searchQuery.trim() === '' ? (
+                <div className="p-8 text-center text-muted-foreground">
+                  <SearchIcon className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                  <p>Type to search messages across this workspace</p>
+                  <p className="text-sm mt-2">Press <kbd className="px-2 py-1 bg-muted rounded text-xs">Esc</kbd> to close</p>
+                </div>
+              ) : searchResults.length === 0 && !searchLoading ? (
+                <div className="p-8 text-center text-muted-foreground">
+                  <p>No messages found for "{searchQuery}"</p>
+                </div>
+              ) : (
+                <div className="divide-y divide-border">
+                  {searchResults.map((result) => (
+                    <button
+                      key={result.id}
+                      onClick={() => handleSearchResultClick(result)}
+                      className="w-full p-4 text-left hover:bg-muted/50 transition-colors"
+                    >
+                      <div className="flex items-center gap-2 mb-1">
+                        <Avatar className="h-6 w-6">
+                          <AvatarFallback className="text-xs bg-muted">
+                            {getInitials(result.senderName)}
+                          </AvatarFallback>
+                        </Avatar>
+                        <span className="font-medium text-sm">{result.senderName}</span>
+                        <span className="text-xs text-muted-foreground">in</span>
+                        <span className="text-sm text-indigo-400">
+                          {result.channelType === 'DM' ? result.channelName : `#${result.channelName}`}
+                        </span>
+                        <span className="text-xs text-muted-foreground ml-auto">
+                          {formatTime(result.sentAt)}
+                        </span>
+                      </div>
+                      <p
+                        className="text-sm text-muted-foreground line-clamp-2"
+                        dangerouslySetInnerHTML={{ __html: result.highlightedContent }}
+                      />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Footer */}
+            {searchTotalCount > 0 && (
+              <div className="p-3 border-t border-border bg-muted/30 text-center text-sm text-muted-foreground">
+                Found {searchTotalCount} message{searchTotalCount !== 1 ? 's' : ''}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

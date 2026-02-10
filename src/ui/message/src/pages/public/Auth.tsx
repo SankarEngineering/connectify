@@ -26,7 +26,8 @@ const Auth = () => {
 
   const handleGithubLogin = () => {
     setIsLoading(true);
-    const backendUrl = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') || 'http://localhost:9090';
+    // Use relative path so it goes through Vite's proxy (works with ngrok too)
+    const backendUrl = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') || '';
     window.location.href = `${backendUrl}/oauth2/authorization/github`;
   };
 

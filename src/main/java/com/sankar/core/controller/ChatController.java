@@ -111,6 +111,23 @@ public class ChatController {
         return ResponseEntity.ok().build();
     }
 
+    @GetMapping("/search")
+    @Operation(summary = "Search messages using full-text search")
+    public ResponseEntity<SearchMessagesResponse> searchMessages(
+            @AuthenticationPrincipal OAuth2User principal,
+            @RequestParam Long workspaceId,
+            @RequestParam(required = false) Long channelId,
+            @RequestParam String query,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            HttpSession session
+    ) {
+        Long userId = getCurrentUser(principal, session).getId();
+        SearchMessagesRequest request = new SearchMessagesRequest(workspaceId, channelId, query, page, size);
+        SearchMessagesResponse response = chatService.searchMessages(userId, request);
+        return ResponseEntity.ok(response);
+    }
+
     /**
      * Get current user from either OAuth2 principal or session (for email/password auth).
      */

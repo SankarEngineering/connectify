@@ -159,5 +159,35 @@ public class ChatDTOs {
             Long channelId,
             java.util.List<Long> messageIds
     ) {}
+
+    // Search DTOs
+    public record SearchMessagesRequest(
+            Long workspaceId,
+            Long channelId,  // Optional - if provided, search only in this channel
+            String query,
+            int page,
+            int size
+    ) {}
+
+    public record SearchResultItem(
+            Long id,
+            Long channelId,
+            String channelName,
+            ChannelType channelType,
+            Long senderId,
+            String senderName,
+            String senderUsername,
+            String content,
+            String highlightedContent,  // Content with search terms highlighted
+            OffsetDateTime sentAt
+    ) {}
+
+    public record SearchMessagesResponse(
+            List<SearchResultItem> results,
+            long totalCount,
+            int page,
+            int size,
+            boolean hasMore
+    ) {}
 }
 

@@ -1,5 +1,7 @@
 // API Base Configuration
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') || 'http://localhost:9090';
+// Use empty string (same-origin) by default so requests go through Vite's proxy.
+// This ensures cookies work correctly when accessed via ngrok or any reverse proxy.
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') || '';
 
 // Types
 export interface User {
@@ -484,7 +486,34 @@ export const chatApi = {
       method: 'POST',
       body: JSON.stringify({ channelId, messageIds }),
     }),
+
+  searchMessages: (workspaceId: number, query: string, page = 0, size = 20, channelId?: number) =>
+    fetchApi<SearchMessagesResponse>(
+      `/api/chat/search?workspaceId=${workspaceId}&query=${encodeURIComponent(query)}&page=${page}&size=${size}${channelId ? `&channelId=${channelId}` : ''}`
+    ),
 };
+
+// Search types
+export interface SearchResultItem {
+  id: number;
+  channelId: number;
+  channelName: string;
+  channelType: 'DM' | 'GROUP' | 'PUBLIC';
+  senderId: number;
+  senderName: string;
+  senderUsername: string | null;
+  content: string;
+  highlightedContent: string;
+  sentAt: string;
+}
+
+export interface SearchMessagesResponse {
+  results: SearchResultItem[];
+  totalCount: number;
+  page: number;
+  size: number;
+  hasMore: boolean;
+}
 
 // Attachment API
 export interface UploadAttachmentResponse {

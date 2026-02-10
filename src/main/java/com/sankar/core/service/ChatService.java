@@ -402,5 +402,96 @@ public class ChatService {
                 memberInfos
         );
     }
+
+    /**
+     * Search messages using PostgreSQL full-text search.
+     *
+     * @param userId The user performing the search
+     * @param request The search request containing query and filters
+     * @return Search results with highlighted content
+     */
+    @Transactional(readOnly = true)
+    public SearchMessagesResponse searchMessages(Long userId, SearchMessagesRequest request) {
+        // Validate query
+        if (request.query() == null || request.query().trim().isEmpty()) {
+            return new SearchMessagesResponse(List.of(), 0, request.page(), request.size(), false);
+        }
+
+        String query = request.query().trim();
+        int page = Math.max(0, request.page());
+        int size = Math.min(50, Math.max(1, request.size())); // Limit to 50 results per page
+
+        Page<Message> messagePage;
+
+        if (request.channelId() != null) {
+            // Search within a specific channel
+            // Verify user is a member of the channel
+            boolean isMember = channelMemberRepository.existsByChannelIdAndUserId(request.channelId(), userId);
+            if (!isMember) {
+                throw new CommonException(ErrorCode.ACCESS_DENIED);
+            }
+            messagePage = messageRepository.searchMessagesInChannel(
+                    request.channelId(), query, PageRequest.of(page, size));
+        } else {
+            // Search across all channels in the workspace
+            // Verify user is a member of the workspace
+            workspaceMemberRepository.findByWorkspaceIdAndUserId(request.workspaceId(), userId)
+                    .orElseThrow(() -> new CommonException(ErrorCode.ACCESS_DENIED));
+            messagePage = messageRepository.searchMessages(
+                    request.workspaceId(), query, PageRequest.of(page, size));
+        }
+
+        List<SearchResultItem> results = messagePage.getContent().stream()
+                .map(message -> toSearchResultItem(message, query))
+                .collect(Collectors.toList());
+
+        return new SearchMessagesResponse(
+                results,
+                messagePage.getTotalElements(),
+                page,
+                size,
+                messagePage.hasNext()
+        );
+    }
+
+    private SearchResultItem toSearchResultItem(Message message, String query) {
+        Channel channel = message.getChannel();
+        User sender = message.getSender();
+
+        // Create highlighted content by wrapping matching terms with <mark> tags
+        String highlightedContent = highlightSearchTerms(message.getContent(), query);
+
+        return new SearchResultItem(
+                message.getId(),
+                channel.getId(),
+                channel.getName(),
+                channel.getType(),
+                sender.getId(),
+                sender.getDisplayName(),
+                sender.getUsername(),
+                message.getContent(),
+                highlightedContent,
+                message.getSentAt()
+        );
+    }
+
+    private String highlightSearchTerms(String content, String query) {
+        if (content == null || query == null) {
+            return content;
+        }
+
+        // Split query into words and highlight each
+        String[] terms = query.toLowerCase().split("\\s+");
+        String result = content;
+
+        for (String term : terms) {
+            if (!term.isEmpty()) {
+                // Case-insensitive replacement with <mark> tags
+                result = result.replaceAll("(?i)(" + java.util.regex.Pattern.quote(term) + ")", "<mark>$1</mark>");
+            }
+        }
+
+        return result;
+    }
 }
 

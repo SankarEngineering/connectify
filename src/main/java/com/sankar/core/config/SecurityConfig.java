@@ -1,5 +1,6 @@
 package com.sankar.core.config;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -16,6 +17,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -26,18 +28,22 @@ import java.util.List;
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
+@Slf4j
 public class SecurityConfig {
 
     private final CustomOAuth2UserService customOAuth2UserService;
     private final SessionAuthenticationFilter sessionAuthenticationFilter;
+    private final RlsContextFilter rlsContextFilter;
 
     public SecurityConfig(CustomOAuth2UserService customOAuth2UserService,
-                          SessionAuthenticationFilter sessionAuthenticationFilter) {
+                          SessionAuthenticationFilter sessionAuthenticationFilter,
+                          RlsContextFilter rlsContextFilter) {
         this.customOAuth2UserService = customOAuth2UserService;
         this.sessionAuthenticationFilter = sessionAuthenticationFilter;
+        this.rlsContextFilter = rlsContextFilter;
     }
 
-    @Value("${frontend.url} ")
+    @Value("${frontend.url}")
     String frontendUrl;
 
 
@@ -86,7 +92,9 @@ public class SecurityConfig {
                                 .deleteCookies("JSESSIONID").permitAll()
                 )
                 // Add session authentication filter before UsernamePasswordAuthenticationFilter
-                .addFilterBefore(sessionAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore(sessionAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                // Add RLS context filter after session authentication
+                .addFilterAfter(rlsContextFilter, SessionAuthenticationFilter.class);
 
         return http.build();
     }
@@ -104,15 +112,32 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of(frontendUrl.trim()));
+
+        // Clean up the frontend URL - remove any whitespace
+        String cleanFrontendUrl = frontendUrl != null ? frontendUrl.trim() : "";
+
+        // Build the list of allowed origins
+        List<String> allowedOrigins = Arrays.asList(
+                cleanFrontendUrl,
+                "http://localhost:3000",
+                "http://localhost:5173",
+                "http://localhost:8080"
+        );
+
+        log.info("CORS Configuration - Allowed Origins: {}", allowedOrigins);
+        log.info("Frontend URL from config: '{}' (length: {})", cleanFrontendUrl, cleanFrontendUrl.length());
+
+        configuration.setAllowedOrigins(allowedOrigins);
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
         configuration.setAllowedHeaders(List.of("*"));
-        configuration.setExposedHeaders(List.of("Authorization"));
+        configuration.setExposedHeaders(List.of("Authorization", "Set-Cookie"));
         configuration.setAllowCredentials(true);
         configuration.setMaxAge(3600L);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
+
+        log.info("CORS configuration registered for all endpoints");
         return source;
     }
 }

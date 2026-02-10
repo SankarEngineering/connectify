@@ -3,7 +3,9 @@ import type { IMessage, StompSubscription } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 import type { Message, MessageStatus } from './api';
 
-const WS_URL = import.meta.env.VITE_WS_URL || 'http://localhost:9090/ws/chat';
+// Use relative path by default so WebSocket connects through Vite's proxy.
+// This ensures session cookies are sent correctly via ngrok or any reverse proxy.
+const WS_URL = import.meta.env.VITE_WS_URL || '/ws/chat';
 
 // Clear auth state and redirect to login page (Auth page is at root /)
 function redirectToLogin() {

@@ -53,7 +53,7 @@ export default function JoinWorkspace() {
     if (token) {
       sessionStorage.setItem("pendingInviteToken", token);
     }
-    window.location.href = `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:9090'}/oauth2/authorization/github`;
+    window.location.href = `${import.meta.env.VITE_API_BASE_URL || ''}/oauth2/authorization/github`;
   };
 
   if (loading || authLoading) {

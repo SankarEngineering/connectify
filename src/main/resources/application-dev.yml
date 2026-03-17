@@ -72,9 +72,6 @@ frontend:
 storage:
   type: POSTGRES
 
-resend:
-  api-key: re_DQQPT7uB_PtMLkmTD3CNuycazkpmuRKiR
-
 app:
   name: Messaging App
   email:

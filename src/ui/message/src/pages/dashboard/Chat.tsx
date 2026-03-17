@@ -16,8 +16,23 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
+  SidebarProvider,
+  Sidebar,
+  SidebarHeader,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarGroupContent,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarMenuBadge,
+  SidebarTrigger,
+  SidebarRail,
+  SidebarInset,
+} from '@/components/ui/sidebar';
+import {
   ChevronDownIcon,
   SendIcon,
   MessageSquareIcon,
@@ -34,7 +49,6 @@ import {
   Volume2Icon,
   VolumeXIcon,
   PaperclipIcon,
-  ImageIcon,
   FileIcon,
   PlayIcon,
   SearchIcon,
@@ -70,7 +84,6 @@ export default function Chat() {
   const [selectedChannel, setSelectedChannel] = useState<Channel | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [newMessage, setNewMessage] = useState('');
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [sendingMessage, setSendingMessage] = useState(false);
   const [wsConnected, setWsConnected] = useState(false);
@@ -532,217 +545,173 @@ export default function Chat() {
   }
 
   return (
-    <div className="h-screen flex bg-gradient-to-br from-slate-50 via-slate-100 to-slate-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 text-foreground">
-      {/* Sidebar */}
-      <div className={cn(
-        "flex flex-col border-r border-border bg-background/70 transition-all duration-300",
-        sidebarCollapsed ? "w-16" : "w-72"
-      )}>
-        {/* Sidebar Header */}
-        <div className="p-3 border-b border-border">
-          {!sidebarCollapsed ? (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  className="w-full justify-between px-3 py-2 h-auto hover:bg-accent"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="h-9 w-9 rounded-lg bg-indigo-600 flex items-center justify-center text-primary-foreground font-bold flex-shrink-0">
+    <SidebarProvider>
+      <Sidebar collapsible="icon">
+        <SidebarHeader>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <SidebarMenuButton
+                    size="lg"
+                    className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                  >
+                    <div className="h-8 w-8 rounded-lg bg-indigo-600 flex items-center justify-center text-primary-foreground font-bold text-sm flex-shrink-0">
                       {workspace?.name?.charAt(0).toUpperCase() || 'W'}
                     </div>
-                    <div className="text-left min-w-0">
-                      <div className="font-semibold truncate">{workspace?.name}</div>
-                      <div className="text-xs text-muted-foreground">{members.length} members</div>
+                    <div className="grid flex-1 text-left text-sm leading-tight">
+                      <span className="truncate font-semibold">{workspace?.name}</span>
+                      <span className="truncate text-xs text-muted-foreground">{members.length} members</span>
                     </div>
-                  </div>
-                  <ChevronDownIcon className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-64">
-                <DropdownMenuLabel className="text-xs text-muted-foreground uppercase">Switch Workspace</DropdownMenuLabel>
-                {allWorkspaces.map((ws) => (
-                  <DropdownMenuItem
-                    key={ws.id}
-                    onClick={() => navigate(`/workspace/${ws.id}/chat`)}
-                    className={cn(
-                      "cursor-pointer",
-                      ws.id === workspace?.id && "bg-indigo-600/20"
-                    )}
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="h-8 w-8 rounded-lg bg-indigo-600 flex items-center justify-center text-primary-foreground font-bold text-sm">
+                    <ChevronDownIcon className="ml-auto" />
+                  </SidebarMenuButton>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  className="w-[--radix-popper-anchor-width] min-w-56 rounded-lg"
+                  align="start"
+                  side="bottom"
+                  sideOffset={4}
+                >
+                  <DropdownMenuLabel className="text-xs text-muted-foreground uppercase">Switch Workspace</DropdownMenuLabel>
+                  {allWorkspaces.map((ws) => (
+                    <DropdownMenuItem
+                      key={ws.id}
+                      onClick={() => navigate(`/workspace/${ws.id}/chat`)}
+                      className={cn(
+                        "cursor-pointer gap-3",
+                        ws.id === workspace?.id && "bg-indigo-600/20"
+                      )}
+                    >
+                      <div className="h-6 w-6 rounded-md bg-indigo-600 flex items-center justify-center text-primary-foreground font-bold text-xs">
                         {ws.name.charAt(0).toUpperCase()}
                       </div>
                       <span className="truncate">{ws.name}</span>
-                    </div>
-                    {ws.id === workspace?.id && (
-                      <CheckIcon className="h-4 w-4 ml-auto text-indigo-400" />
-                    )}
-                  </DropdownMenuItem>
-                ))}
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => navigate('/dashboard')} className="cursor-pointer">
-                  <HomeIcon className="h-4 w-4 mr-2" />
-                  All Workspaces
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => navigate(`/workspace/${workspaceId}`)} className="cursor-pointer">
-                  <SettingsIcon className="h-4 w-4 mr-2" />
-                  Workspace Settings
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          ) : (
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setSidebarCollapsed(false)}
-              className="w-full h-10 text-muted-foreground hover:text-foreground"
-              title={workspace?.name}
-            >
-              <div className="h-8 w-8 rounded-lg bg-indigo-600 flex items-center justify-center text-primary-foreground font-bold text-sm">
-                {workspace?.name?.charAt(0).toUpperCase() || 'W'}
-              </div>
-            </Button>
-          )}
-        </div>
-
-        {/* Collapse Toggle */}
-        <div className="px-2 py-1 border-b border-border">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-            className="w-full text-muted-foreground hover:text-foreground h-7"
-          >
-            {sidebarCollapsed ? <ChevronRightIcon className="h-4 w-4" /> : <ChevronLeftIcon className="h-4 w-4" />}
-          </Button>
-        </div>
-
-        {/* Sidebar Content */}
-        <div className="flex-1 overflow-y-auto">
-          {/* Recent Chats Section */}
-          {!sidebarCollapsed && (
-            <div className="p-3">
-              <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-2">
-                <MessageSquareIcon className="h-3 w-3" />
-                Recent Chats
-              </h3>
-              {recentChats.length === 0 ? (
-                <p className="text-sm text-muted-foreground px-2">No recent chats</p>
-              ) : (
-                <div className="space-y-1">
-                  {recentChats.map((channel) => (
-                    <button
-                      key={channel.id}
-                      onClick={() => handleSelectChannel(channel)}
-                      className={cn(
-                        "w-full flex items-center gap-3 p-2 rounded-lg transition-colors text-left",
-                        selectedChannel?.id === channel.id
-                          ? "bg-indigo-600/20 text-foreground"
-                          : "hover:bg-accent text-foreground"
+                      {ws.id === workspace?.id && (
+                        <CheckIcon className="h-4 w-4 ml-auto text-indigo-400" />
                       )}
-                    >
-                      <Avatar className="h-8 w-8 flex-shrink-0">
-                        <AvatarFallback className="bg-muted text-xs">
-                          {channel.type === 'DM' ? getInitials(channel.name) : <HashIcon className="h-4 w-4" />}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between">
-                          <span className="text-sm font-medium truncate">{channel.name}</span>
-                          {channel.unreadCount > 0 && (
-                            <Badge variant="default" className="ml-2 h-5 min-w-5 flex items-center justify-center">
-                              {channel.unreadCount}
-                            </Badge>
+                    </DropdownMenuItem>
+                  ))}
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => navigate('/dashboard')} className="cursor-pointer">
+                    <HomeIcon className="h-4 w-4 mr-2" />
+                    All Workspaces
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => navigate(`/workspace/${workspaceId}`)} className="cursor-pointer">
+                    <SettingsIcon className="h-4 w-4 mr-2" />
+                    Workspace Settings
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarHeader>
+
+        <SidebarContent>
+          {/* Recent Chats */}
+          <SidebarGroup>
+            <SidebarGroupLabel>
+              <MessageSquareIcon className="h-3 w-3 mr-1" />
+              Recent Chats
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {recentChats.length === 0 ? (
+                  <p className="text-sm text-muted-foreground px-2 py-1">No recent chats</p>
+                ) : (
+                  recentChats.map((channel) => (
+                    <SidebarMenuItem key={channel.id}>
+                      <SidebarMenuButton
+                        onClick={() => handleSelectChannel(channel)}
+                        isActive={selectedChannel?.id === channel.id}
+                        tooltip={channel.name}
+                      >
+                        <Avatar className="h-5 w-5 flex-shrink-0">
+                          <AvatarFallback className="bg-muted text-[10px]">
+                            {channel.type === 'DM' ? getInitials(channel.name) : <HashIcon className="h-3 w-3" />}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1 min-w-0">
+                          <span className="truncate">{channel.name}</span>
+                          {channel.lastMessageContent && (
+                            <p className="text-xs text-muted-foreground truncate">{channel.lastMessageContent}</p>
                           )}
                         </div>
-                        {channel.lastMessageContent && (
-                          <p className="text-xs text-muted-foreground truncate">{channel.lastMessageContent}</p>
-                        )}
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
+                      </SidebarMenuButton>
+                      {channel.unreadCount > 0 && (
+                        <SidebarMenuBadge>
+                          <Badge variant="default" className="h-5 min-w-5 flex items-center justify-center text-[10px]">
+                            {channel.unreadCount}
+                          </Badge>
+                        </SidebarMenuBadge>
+                      )}
+                    </SidebarMenuItem>
+                  ))
+                )}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
 
-          {/* Members Section */}
-          {!sidebarCollapsed && (
-            <div className="p-3 border-t border-border">
-              <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-2">
-                <UsersIcon className="h-3 w-3" />
-                Members ({members.length})
-              </h3>
-              <div className="space-y-1">
+          {/* Members */}
+          <SidebarGroup>
+            <SidebarGroupLabel>
+              <UsersIcon className="h-3 w-3 mr-1" />
+              Members ({members.length})
+            </SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
                 {members.map((member) => (
-                  <button
-                    key={member.id}
-                    onClick={() => handleStartDM(member.userId)}
-                    disabled={member.userId === user?.id}
-                    className={cn(
-                      "w-full flex items-center gap-3 p-2 rounded-lg transition-colors text-left",
-                      member.userId === user?.id
-                        ? "opacity-50 cursor-default"
-                        : "hover:bg-accent"
-                    )}
-                  >
-                    <div className="relative">
-                      <Avatar className="h-8 w-8">
-                        <AvatarFallback className="bg-indigo-600 text-xs text-primary-foreground">
+                  <SidebarMenuItem key={member.id}>
+                    <SidebarMenuButton
+                      onClick={() => handleStartDM(member.userId)}
+                      disabled={member.userId === user?.id}
+                      tooltip={member.userDisplayName}
+                    >
+                      <Avatar className="h-5 w-5 flex-shrink-0">
+                        <AvatarFallback className="bg-indigo-600 text-[10px] text-primary-foreground">
                           {getInitials(member.userDisplayName)}
                         </AvatarFallback>
                       </Avatar>
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <span className="text-sm text-foreground truncate block">
-                        {member.userDisplayName}
-                        {member.userId === user?.id && ' (you)'}
-                      </span>
-                      <span className="text-xs text-muted-foreground">{member.role}</span>
-                    </div>
-                  </button>
+                      <div className="flex-1 min-w-0">
+                        <span className="truncate block">
+                          {member.userDisplayName}
+                          {member.userId === user?.id && ' (you)'}
+                        </span>
+                        <span className="text-xs text-muted-foreground">{member.role}</span>
+                      </div>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
                 ))}
-              </div>
-            </div>
-          )}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
 
-          {/* Collapsed sidebar icons */}
-          {sidebarCollapsed && (
-            <div className="p-2 space-y-2">
-              {recentChats.slice(0, 5).map((channel) => (
-                <button
-                  key={channel.id}
-                  onClick={() => handleSelectChannel(channel)}
-                  className={cn(
-                    "w-full flex items-center justify-center p-2 rounded-lg transition-colors",
-                    selectedChannel?.id === channel.id
-                      ? "bg-indigo-600/20"
-                      : "hover:bg-accent"
-                  )}
-                  title={channel.name}
-                >
-                  <Avatar className="h-8 w-8">
-                    <AvatarFallback className="bg-muted text-xs">
-                      {channel.type === 'DM' ? getInitials(channel.name) : <HashIcon className="h-4 w-4" />}
-                    </AvatarFallback>
-                  </Avatar>
+        <SidebarFooter>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild tooltip="Workspace Settings">
+                <button onClick={() => navigate(`/workspace/${workspaceId}`)}>
+                  <SettingsIcon className="h-4 w-4" />
+                  <span>Workspace Settings</span>
                 </button>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarFooter>
 
-      {/* Main Chat Area */}
-      <div className="flex-1 flex flex-col">
+        <SidebarRail />
+      </Sidebar>
+
+      <SidebarInset className="flex flex-col">
+        {/* Main Chat Area */}
+        <div className="flex-1 flex flex-col">
         {selectedChannel ? (
           <>
             {/* Chat Header */}
             <div className="p-4 border-b border-border bg-background/60">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
+                  <SidebarTrigger className="-ml-1" />
                   <Avatar className="h-10 w-10">
                     <AvatarFallback className="bg-indigo-600 text-primary-foreground">
                       {selectedChannel.type === 'DM' ? getInitials(selectedChannel.name) : <HashIcon className="h-5 w-5" />}
@@ -1189,6 +1158,7 @@ export default function Chat() {
           </div>
         </div>
       )}
-    </div>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }

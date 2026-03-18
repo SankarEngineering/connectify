@@ -55,22 +55,37 @@ export default function WorkspaceDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-slate-100 to-slate-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 flex items-center justify-center text-foreground">
-        <div>Loading...</div>
+      <div className="min-h-screen bg-background flex items-center justify-center text-foreground">
+        <div className="flex flex-col items-center gap-4 animate-fade-in">
+          <div className="h-10 w-10 rounded-xl bg-indigo-500/20 flex items-center justify-center">
+            <UsersIcon className="h-5 w-5 text-indigo-400 animate-pulse" />
+          </div>
+          <div className="flex flex-col items-center gap-2">
+            <div className="h-3 w-28 skeleton rounded-full" />
+            <div className="h-2 w-16 skeleton rounded-full" />
+          </div>
+        </div>
       </div>
     );
   }
 
   if (!workspace) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-slate-100 to-slate-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 flex items-center justify-center text-foreground">
-        <div>Workspace not found</div>
+      <div className="min-h-screen bg-background flex items-center justify-center text-foreground">
+        <div className="text-center animate-fade-in-up">
+          <div className="h-14 w-14 rounded-2xl bg-muted/30 flex items-center justify-center mx-auto mb-5">
+            <UsersIcon className="h-6 w-6 text-muted-foreground/40" />
+          </div>
+          <h3 className="text-base font-semibold mb-1">Workspace not found</h3>
+          <p className="text-sm text-muted-foreground/60">This workspace may have been deleted</p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-slate-100 to-slate-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 text-foreground">
+    <div className="min-h-screen bg-background text-foreground">
+      <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-500/[0.03] via-transparent to-transparent pointer-events-none" />
       <WorkspaceDetailHeader
         workspaceId={workspaceId!}
         workspaceName={workspace.workspace.name}

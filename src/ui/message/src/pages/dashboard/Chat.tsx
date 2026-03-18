@@ -93,6 +93,7 @@ export default function Chat() {
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [uploadingFiles, setUploadingFiles] = useState(false);
   const [playingVideoId, setPlayingVideoId] = useState<number | null>(null);
+  const [zoomedImage, setZoomedImage] = useState<Attachment | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<SearchResultItem[]>([]);
@@ -159,11 +160,14 @@ export default function Chat() {
         setSearchQuery('');
         setSearchResults([]);
       }
+      if (e.key === 'Escape' && zoomedImage) {
+        setZoomedImage(null);
+      }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [searchOpen]);
+  }, [searchOpen, zoomedImage]);
 
   // Search messages
   const handleSearch = useCallback(async (query: string) => {
@@ -525,18 +529,30 @@ export default function Chat() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-slate-100 to-slate-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 flex items-center justify-center text-foreground">
-        <div>Loading...</div>
+      <div className="min-h-screen bg-background flex items-center justify-center text-foreground">
+        <div className="flex flex-col items-center gap-4 animate-fade-in">
+          <div className="h-10 w-10 rounded-xl bg-indigo-500/20 flex items-center justify-center">
+            <MessageSquareIcon className="h-5 w-5 text-indigo-400 animate-pulse" />
+          </div>
+          <div className="flex flex-col items-center gap-2">
+            <div className="h-3 w-32 skeleton rounded-full" />
+            <div className="h-2 w-20 skeleton rounded-full" />
+          </div>
+        </div>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-slate-100 to-slate-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 flex items-center justify-center text-foreground">
-        <div className="text-center">
-          <div className="text-destructive mb-4">Error: {error}</div>
-          <Button onClick={() => navigate('/dashboard')} variant="outline">
+      <div className="min-h-screen bg-background flex items-center justify-center text-foreground">
+        <div className="text-center animate-fade-in-up max-w-sm mx-auto px-6">
+          <div className="h-14 w-14 rounded-2xl bg-destructive/10 flex items-center justify-center mx-auto mb-5">
+            <XIcon className="h-6 w-6 text-destructive" />
+          </div>
+          <h3 className="text-base font-semibold mb-2">Something went wrong</h3>
+          <p className="text-sm text-muted-foreground mb-6">{error}</p>
+          <Button onClick={() => navigate('/dashboard')} variant="outline" size="sm" className="rounded-full px-6">
             Back to Dashboard
           </Button>
         </div>
@@ -554,50 +570,50 @@ export default function Chat() {
                 <DropdownMenuTrigger asChild>
                   <SidebarMenuButton
                     size="lg"
-                    className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                    className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground hover:bg-sidebar-accent/50 transition-colors"
                   >
-                    <div className="h-8 w-8 rounded-lg bg-indigo-600 flex items-center justify-center text-primary-foreground font-bold text-sm flex-shrink-0">
+                    <div className="h-8 w-8 rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-600 flex items-center justify-center text-white font-semibold text-sm flex-shrink-0 shadow-sm">
                       {workspace?.name?.charAt(0).toUpperCase() || 'W'}
                     </div>
                     <div className="grid flex-1 text-left text-sm leading-tight">
-                      <span className="truncate font-semibold">{workspace?.name}</span>
-                      <span className="truncate text-xs text-muted-foreground">{members.length} members</span>
+                      <span className="truncate font-semibold tracking-tight">{workspace?.name}</span>
+                      <span className="truncate text-[11px] text-muted-foreground">{members.length} members</span>
                     </div>
-                    <ChevronDownIcon className="ml-auto" />
+                    <ChevronDownIcon className="ml-auto h-4 w-4 text-muted-foreground" />
                   </SidebarMenuButton>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
-                  className="w-[--radix-popper-anchor-width] min-w-56 rounded-lg"
+                  className="w-[--radix-popper-anchor-width] min-w-56 rounded-xl p-1.5"
                   align="start"
                   side="bottom"
                   sideOffset={4}
                 >
-                  <DropdownMenuLabel className="text-xs text-muted-foreground uppercase">Switch Workspace</DropdownMenuLabel>
+                  <DropdownMenuLabel className="text-[11px] text-muted-foreground uppercase tracking-wider font-medium px-2">Switch Workspace</DropdownMenuLabel>
                   {allWorkspaces.map((ws) => (
                     <DropdownMenuItem
                       key={ws.id}
                       onClick={() => navigate(`/workspace/${ws.id}/chat`)}
                       className={cn(
-                        "cursor-pointer gap-3",
-                        ws.id === workspace?.id && "bg-indigo-600/20"
+                        "cursor-pointer gap-3 rounded-lg",
+                        ws.id === workspace?.id && "bg-indigo-500/10"
                       )}
                     >
-                      <div className="h-6 w-6 rounded-md bg-indigo-600 flex items-center justify-center text-primary-foreground font-bold text-xs">
+                      <div className="h-6 w-6 rounded-lg bg-gradient-to-br from-indigo-500 to-indigo-600 flex items-center justify-center text-white font-semibold text-xs">
                         {ws.name.charAt(0).toUpperCase()}
                       </div>
-                      <span className="truncate">{ws.name}</span>
+                      <span className="truncate text-sm">{ws.name}</span>
                       {ws.id === workspace?.id && (
                         <CheckIcon className="h-4 w-4 ml-auto text-indigo-400" />
                       )}
                     </DropdownMenuItem>
                   ))}
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={() => navigate('/dashboard')} className="cursor-pointer">
-                    <HomeIcon className="h-4 w-4 mr-2" />
+                  <DropdownMenuItem onClick={() => navigate('/dashboard')} className="cursor-pointer rounded-lg gap-2">
+                    <HomeIcon className="h-4 w-4" />
                     All Workspaces
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => navigate(`/workspace/${workspaceId}`)} className="cursor-pointer">
-                    <SettingsIcon className="h-4 w-4 mr-2" />
+                  <DropdownMenuItem onClick={() => navigate(`/workspace/${workspaceId}`)} className="cursor-pointer rounded-lg gap-2">
+                    <SettingsIcon className="h-4 w-4" />
                     Workspace Settings
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -606,17 +622,17 @@ export default function Chat() {
           </SidebarMenu>
         </SidebarHeader>
 
-        <SidebarContent>
+        <SidebarContent className="custom-scrollbar">
           {/* Recent Chats */}
           <SidebarGroup>
-            <SidebarGroupLabel>
-              <MessageSquareIcon className="h-3 w-3 mr-1" />
-              Recent Chats
+            <SidebarGroupLabel className="text-[11px] uppercase tracking-wider font-medium text-muted-foreground/70">
+              <MessageSquareIcon className="h-3 w-3 mr-1.5" />
+              Chats
             </SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 {recentChats.length === 0 ? (
-                  <p className="text-sm text-muted-foreground px-2 py-1">No recent chats</p>
+                  <p className="text-[13px] text-muted-foreground/60 px-3 py-2">No recent chats</p>
                 ) : (
                   recentChats.map((channel) => (
                     <SidebarMenuItem key={channel.id}>
@@ -624,24 +640,32 @@ export default function Chat() {
                         onClick={() => handleSelectChannel(channel)}
                         isActive={selectedChannel?.id === channel.id}
                         tooltip={channel.name}
+                        className="transition-colors"
                       >
-                        <Avatar className="h-5 w-5 flex-shrink-0">
-                          <AvatarFallback className="bg-muted text-[10px]">
-                            {channel.type === 'DM' ? getInitials(channel.name) : <HashIcon className="h-3 w-3" />}
-                          </AvatarFallback>
-                        </Avatar>
+                        <div className="relative">
+                          <Avatar className="h-7 w-7 flex-shrink-0">
+                            <AvatarFallback className={cn(
+                              "text-[10px] font-medium",
+                              selectedChannel?.id === channel.id
+                                ? "bg-indigo-500/20 text-indigo-400"
+                                : "bg-muted text-muted-foreground"
+                            )}>
+                              {channel.type === 'DM' ? getInitials(channel.name) : <HashIcon className="h-3 w-3" />}
+                            </AvatarFallback>
+                          </Avatar>
+                        </div>
                         <div className="flex-1 min-w-0">
-                          <span className="truncate">{channel.name}</span>
+                          <span className="truncate text-[13px] font-medium">{channel.name}</span>
                           {channel.lastMessageContent && (
-                            <p className="text-xs text-muted-foreground truncate">{channel.lastMessageContent}</p>
+                            <p className="text-[11px] text-muted-foreground/60 truncate leading-tight mt-0.5">{channel.lastMessageContent}</p>
                           )}
                         </div>
                       </SidebarMenuButton>
                       {channel.unreadCount > 0 && (
                         <SidebarMenuBadge>
-                          <Badge variant="default" className="h-5 min-w-5 flex items-center justify-center text-[10px]">
+                          <span className="h-[18px] min-w-[18px] px-1 flex items-center justify-center text-[10px] font-semibold bg-indigo-500 text-white rounded-full">
                             {channel.unreadCount}
-                          </Badge>
+                          </span>
                         </SidebarMenuBadge>
                       )}
                     </SidebarMenuItem>
@@ -653,9 +677,10 @@ export default function Chat() {
 
           {/* Members */}
           <SidebarGroup>
-            <SidebarGroupLabel>
-              <UsersIcon className="h-3 w-3 mr-1" />
-              Members ({members.length})
+            <SidebarGroupLabel className="text-[11px] uppercase tracking-wider font-medium text-muted-foreground/70">
+              <UsersIcon className="h-3 w-3 mr-1.5" />
+              Members
+              <span className="ml-1 text-muted-foreground/40">{members.length}</span>
             </SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
@@ -665,18 +690,23 @@ export default function Chat() {
                       onClick={() => handleStartDM(member.userId)}
                       disabled={member.userId === user?.id}
                       tooltip={member.userDisplayName}
+                      className="transition-colors"
                     >
-                      <Avatar className="h-5 w-5 flex-shrink-0">
-                        <AvatarFallback className="bg-indigo-600 text-[10px] text-primary-foreground">
-                          {getInitials(member.userDisplayName)}
-                        </AvatarFallback>
-                      </Avatar>
+                      <div className="relative">
+                        <Avatar className="h-7 w-7 flex-shrink-0">
+                          <AvatarFallback className="bg-gradient-to-br from-indigo-500 to-indigo-600 text-[10px] text-white font-medium">
+                            {getInitials(member.userDisplayName)}
+                          </AvatarFallback>
+                        </Avatar>
+                        {/* Online indicator dot */}
+                        <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 border-2 border-sidebar" />
+                      </div>
                       <div className="flex-1 min-w-0">
-                        <span className="truncate block">
+                        <span className="truncate block text-[13px] font-medium">
                           {member.userDisplayName}
-                          {member.userId === user?.id && ' (you)'}
+                          {member.userId === user?.id && <span className="text-muted-foreground/50 font-normal"> (you)</span>}
                         </span>
-                        <span className="text-xs text-muted-foreground">{member.role}</span>
+                        <span className="text-[11px] text-muted-foreground/50 capitalize">{member.role.toLowerCase()}</span>
                       </div>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -686,13 +716,13 @@ export default function Chat() {
           </SidebarGroup>
         </SidebarContent>
 
-        <SidebarFooter>
+        <SidebarFooter className="border-t border-border/50">
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Workspace Settings">
+              <SidebarMenuButton asChild tooltip="Workspace Settings" className="text-muted-foreground/70 hover:text-foreground transition-colors">
                 <button onClick={() => navigate(`/workspace/${workspaceId}`)}>
                   <SettingsIcon className="h-4 w-4" />
-                  <span>Workspace Settings</span>
+                  <span className="text-[13px]">Settings</span>
                 </button>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -708,30 +738,43 @@ export default function Chat() {
         {selectedChannel ? (
           <>
             {/* Chat Header */}
-            <div className="p-4 border-b border-border bg-background/60">
+            <div className="px-4 py-3 border-b border-border/50 bg-background/80 glass">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <SidebarTrigger className="-ml-1" />
-                  <Avatar className="h-10 w-10">
-                    <AvatarFallback className="bg-indigo-600 text-primary-foreground">
-                      {selectedChannel.type === 'DM' ? getInitials(selectedChannel.name) : <HashIcon className="h-5 w-5" />}
-                    </AvatarFallback>
-                  </Avatar>
+                  <SidebarTrigger className="-ml-1 text-muted-foreground hover:text-foreground" />
+                  <div className="relative">
+                    <Avatar className="h-9 w-9">
+                      <AvatarFallback className="bg-gradient-to-br from-indigo-500 to-indigo-600 text-white font-medium text-sm">
+                        {selectedChannel.type === 'DM' ? getInitials(selectedChannel.name) : <HashIcon className="h-4 w-4" />}
+                      </AvatarFallback>
+                    </Avatar>
+                    {selectedChannel.type === 'DM' && (
+                      <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-emerald-400 border-2 border-background" />
+                    )}
+                  </div>
                   <div>
-                    <h2 className="font-semibold">{selectedChannel.name}</h2>
-                    <p className="text-xs text-muted-foreground">
+                    <h2 className="text-sm font-semibold tracking-tight leading-tight">{selectedChannel.name}</h2>
+                    <p className="text-[11px] text-muted-foreground/70">
                       {selectedChannel.type === 'DM' ? 'Direct Message' : `${selectedChannel.members.length} members`}
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-1">
+                  {/* Connection indicator - minimal dot */}
+                  <div
+                    className={cn(
+                      "h-2 w-2 rounded-full mr-2 transition-colors",
+                      wsConnected ? "bg-emerald-400" : "bg-red-400 animate-pulse"
+                    )}
+                    title={wsConnected ? "Connected" : "Disconnected"}
+                  />
                   {/* Search button */}
                   <button
                     onClick={() => {
                       setSearchOpen(true);
                       setTimeout(() => searchInputRef.current?.focus(), 100);
                     }}
-                    className="p-1.5 rounded-lg transition-colors text-muted-foreground hover:text-foreground hover:bg-muted"
+                    className="p-2 rounded-xl transition-colors text-muted-foreground hover:text-foreground hover:bg-muted/50"
                     aria-label="Search messages (⌘K)"
                     title="Search messages (⌘K)"
                   >
@@ -741,10 +784,10 @@ export default function Chat() {
                   <button
                     onClick={() => setSoundEnabled(!soundEnabled)}
                     className={cn(
-                      "p-1.5 rounded-lg transition-colors",
+                      "p-2 rounded-xl transition-colors",
                       soundEnabled
-                        ? "text-foreground hover:bg-muted"
-                        : "text-muted-foreground hover:bg-muted"
+                        ? "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                        : "text-muted-foreground/50 hover:text-foreground hover:bg-muted/50"
                     )}
                     aria-label={soundEnabled ? "Mute notifications" : "Unmute notifications"}
                     title={soundEnabled ? "Mute notifications" : "Unmute notifications"}
@@ -755,210 +798,249 @@ export default function Chat() {
                       <VolumeXIcon className="h-4 w-4" />
                     )}
                   </button>
-                  {/* Connection status */}
-                  <div className="text-xs">
-                    {wsConnected ? (
-                      <span className="flex items-center gap-1 text-green-400">
-                        <WifiIcon className="h-3 w-3" />
-                        Connected
-                      </span>
-                    ) : (
-                      <span className="flex items-center gap-1 text-red-400">
-                        <WifiOffIcon className="h-3 w-3" />
-                        Disconnected
-                      </span>
-                    )}
-                  </div>
                 </div>
               </div>
             </div>
 
             {/* Messages */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4">
+            <div className="flex-1 overflow-y-auto px-4 py-6 space-y-1 custom-scrollbar">
               {messages.length === 0 ? (
-                <div className="flex flex-col items-center justify-center h-full text-muted-foreground">
-                  <MessageSquareIcon className="h-12 w-12 mb-4" />
-                  <p>No messages yet. Start the conversation!</p>
+                <div className="flex flex-col items-center justify-center h-full text-muted-foreground animate-fade-in-up">
+                  <div className="h-16 w-16 rounded-2xl bg-muted/50 flex items-center justify-center mb-5">
+                    <MessageSquareIcon className="h-7 w-7 text-muted-foreground/50" />
+                  </div>
+                  <h3 className="text-base font-medium text-foreground mb-1">No messages yet</h3>
+                  <p className="text-sm text-muted-foreground/60">Send a message to start the conversation</p>
                 </div>
               ) : (
-                messages.map((message) => (
-                  <div
-                    key={message.id}
-                    ref={(el) => {
-                      if (el) {
-                        messageRefs.current.set(message.id, el);
-                      } else {
-                        messageRefs.current.delete(message.id);
-                      }
-                    }}
-                    className={cn(
-                      "flex gap-3 group transition-all duration-500",
-                      message.senderId === user?.id ? "flex-row-reverse" : "",
-                      highlightedMessageId === message.id && "ring-2 ring-indigo-500 ring-offset-2 ring-offset-background rounded-lg bg-indigo-500/10"
-                    )}
-                  >
-                    <Avatar className="h-8 w-8 flex-shrink-0">
-                      <AvatarFallback className={cn(
-                        "text-xs text-primary-foreground",
-                        message.senderId === user?.id ? "bg-indigo-600" : "bg-muted"
-                      )}>
-                        {getInitials(message.senderName)}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className={cn(
-                      "max-w-[70%]",
-                      message.senderId === user?.id ? "text-right" : ""
-                    )}>
-                      <div className={cn(
-                        "flex items-center gap-2 mb-1",
-                        message.senderId === user?.id ? "justify-end" : ""
-                      )}>
-                        {message.senderId !== user?.id && (
-                          <span className="text-sm font-medium text-foreground">{message.senderName}</span>
+                messages.map((message, index) => {
+                  const isOwn = message.senderId === user?.id;
+                  const showAvatar = index === 0 || messages[index - 1].senderId !== message.senderId;
+                  const isLastInGroup = index === messages.length - 1 || messages[index + 1]?.senderId !== message.senderId;
+
+                  return (
+                    <div
+                      key={message.id}
+                      ref={(el) => {
+                        if (el) {
+                          messageRefs.current.set(message.id, el);
+                        } else {
+                          messageRefs.current.delete(message.id);
+                        }
+                      }}
+                      className={cn(
+                        "flex gap-2.5 group transition-all duration-300",
+                        isOwn ? "flex-row-reverse" : "",
+                        showAvatar ? "mt-4" : "mt-0.5",
+                        highlightedMessageId === message.id && "ring-1 ring-indigo-500/50 ring-offset-4 ring-offset-background rounded-2xl bg-indigo-500/5"
+                      )}
+                    >
+                      {/* Avatar - only show for first message in group */}
+                      <div className="w-8 flex-shrink-0">
+                        {showAvatar && (
+                          <Avatar className="h-8 w-8">
+                            <AvatarFallback className={cn(
+                              "text-[11px] font-medium",
+                              isOwn
+                                ? "bg-gradient-to-br from-indigo-500 to-indigo-600 text-white"
+                                : "bg-muted text-muted-foreground"
+                            )}>
+                              {getInitials(message.senderName)}
+                            </AvatarFallback>
+                          </Avatar>
                         )}
-                        <span className="text-xs text-muted-foreground">{formatTime(message.sentAt)}</span>
-                        {/* Reply button - visible on hover */}
-                        <button
-                          onClick={() => setReplyingTo(message)}
-                          className="opacity-0 group-hover:opacity-100 transition-opacity p-1 hover:bg-muted rounded"
-                          aria-label={`Reply to ${message.senderName}`}
-                          title="Reply"
-                        >
-                          <ReplyIcon className="h-3 w-3 text-muted-foreground" />
-                        </button>
                       </div>
-                      <div className="relative inline-block">
-                        <div className={cn(
-                          "rounded-lg px-4 py-2",
-                          message.senderId === user?.id
-                            ? "bg-indigo-600 text-primary-foreground"
-                            : "bg-muted text-foreground"
-                        )}>
-                          {message.replyToContent && (
-                            <div className="text-xs opacity-70 border-l-2 border-current pl-2 mb-2 cursor-pointer hover:opacity-100">
-                              <span className="text-[10px] uppercase tracking-wide">Reply to</span>
-                              <p>{truncateText(message.replyToContent, 50)}</p>
-                            </div>
-                          )}
-                          {message.content && message.content !== '📎 Attachment' && (
-                            <p className="text-sm whitespace-pre-wrap">{message.content}</p>
-                          )}
-                          {/* Attachments */}
-                          {message.attachments && message.attachments.length > 0 && (
-                            <div className="mt-2 space-y-2">
-                              {message.attachments.map((attachment) => (
-                                <div key={attachment.id} className="rounded overflow-hidden">
-                                  {attachment.isImage ? (
-                                    <a href={attachmentApi.getAttachmentUrl(attachment.id)} target="_blank" rel="noopener noreferrer">
-                                      <img
-                                        src={attachmentApi.getAttachmentUrl(attachment.id)}
-                                        alt={attachment.fileName}
-                                        className="max-w-xs max-h-48 rounded cursor-pointer hover:opacity-90 transition-opacity"
-                                      />
-                                    </a>
-                                  ) : attachment.isVideo ? (
-                                    playingVideoId === attachment.id ? (
-                                      <video
-                                        src={attachmentApi.getAttachmentUrl(attachment.id)}
-                                        controls
-                                        autoPlay
-                                        className="max-w-xs max-h-48 rounded"
-                                        onEnded={() => setPlayingVideoId(null)}
-                                      />
-                                    ) : (
-                                      <div
-                                        className="relative cursor-pointer group max-w-xs"
-                                        onClick={() => setPlayingVideoId(attachment.id)}
+                      <div className={cn(
+                        "max-w-[65%]",
+                        isOwn ? "text-right" : ""
+                      )}>
+                        {/* Name & time - only show for first in group */}
+                        {showAvatar && (
+                          <div className={cn(
+                            "flex items-center gap-2 mb-1 px-1",
+                            isOwn ? "justify-end" : ""
+                          )}>
+                            {!isOwn && (
+                              <span className="text-[12px] font-semibold text-foreground/80">{message.senderName}</span>
+                            )}
+                            <span className="text-[11px] text-muted-foreground/50">{formatTime(message.sentAt)}</span>
+                          </div>
+                        )}
+                        <div className="relative inline-block">
+                          <div className={cn(
+                            "px-3.5 py-2 text-[13.5px] leading-relaxed",
+                            isOwn
+                              ? "bg-indigo-500 text-white"
+                              : "bg-muted/80 text-foreground",
+                            // Bubble shape
+                            isOwn
+                              ? (isLastInGroup ? "rounded-2xl rounded-br-md" : "rounded-2xl")
+                              : (isLastInGroup ? "rounded-2xl rounded-bl-md" : "rounded-2xl"),
+                          )}>
+                            {message.replyToContent && (
+                              <div className={cn(
+                                "text-[11px] border-l-2 pl-2 mb-2 cursor-pointer transition-opacity hover:opacity-100",
+                                isOwn
+                                  ? "border-white/40 text-white/70"
+                                  : "border-indigo-400/50 text-muted-foreground"
+                              )}>
+                                <span className="text-[10px] uppercase tracking-wider font-medium">Reply</span>
+                                <p className="mt-0.5">{truncateText(message.replyToContent, 50)}</p>
+                              </div>
+                            )}
+                            {message.content && message.content !== '📎 Attachment' && (
+                              <p className="whitespace-pre-wrap">{message.content}</p>
+                            )}
+                            {/* Attachments */}
+                            {message.attachments && message.attachments.length > 0 && (
+                              <div className="mt-1.5 space-y-1.5">
+                                {message.attachments.map((attachment) => (
+                                  <div key={attachment.id} className="rounded-xl overflow-hidden">
+                                    {attachment.isImage ? (
+                                      <button
+                                        type="button"
+                                        onClick={() => setZoomedImage(attachment)}
+                                        className="block"
+                                        aria-label={`Open ${attachment.fileName}`}
                                       >
-                                        {attachment.thumbnailUrl ? (
-                                          <img
-                                            src={attachmentApi.getThumbnailUrl(attachment.id)}
-                                            alt={attachment.fileName}
-                                            className="max-w-xs max-h-48 rounded object-cover"
-                                          />
-                                        ) : (
-                                          <div className="w-64 h-36 bg-card rounded flex items-center justify-center">
-                                            <FileIcon className="h-12 w-12 text-muted-foreground" />
+                                        <img
+                                          src={attachmentApi.getAttachmentUrl(attachment.id)}
+                                          alt={attachment.fileName}
+                                          className="max-w-xs max-h-48 rounded-lg cursor-pointer hover:brightness-90 transition-all"
+                                        />
+                                      </button>
+                                    ) : attachment.isVideo ? (
+                                      playingVideoId === attachment.id ? (
+                                        <video
+                                          src={attachmentApi.getAttachmentUrl(attachment.id)}
+                                          controls
+                                          autoPlay
+                                          className="max-w-xs max-h-48 rounded-lg"
+                                          onEnded={() => setPlayingVideoId(null)}
+                                        />
+                                      ) : (
+                                        <div
+                                          className="relative cursor-pointer max-w-xs"
+                                          onClick={() => setPlayingVideoId(attachment.id)}
+                                        >
+                                          {attachment.thumbnailUrl ? (
+                                            <img
+                                              src={attachmentApi.getThumbnailUrl(attachment.id)}
+                                              alt={attachment.fileName}
+                                              className="max-w-xs max-h-48 rounded-lg object-cover"
+                                            />
+                                          ) : (
+                                            <div className="w-64 h-36 bg-black/20 rounded-lg flex items-center justify-center">
+                                              <FileIcon className="h-10 w-10 text-muted-foreground/50" />
+                                            </div>
+                                          )}
+                                          <div className="absolute inset-0 flex items-center justify-center bg-black/20 hover:bg-black/30 transition-colors rounded-lg">
+                                            <div className="h-12 w-12 rounded-full bg-white/90 flex items-center justify-center hover:scale-105 transition-transform shadow-lg">
+                                              <PlayIcon className="h-5 w-5 text-slate-900 ml-0.5" fill="currentColor" />
+                                            </div>
                                           </div>
-                                        )}
-                                        <div className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/40 transition-colors rounded">
-                                          <div className="h-14 w-14 rounded-full bg-white/90 flex items-center justify-center group-hover:scale-110 transition-transform">
-                                            <PlayIcon className="h-7 w-7 text-slate-900 ml-1" fill="currentColor" />
+                                          <div className="absolute bottom-2 left-2 text-[11px] text-white bg-black/50 px-2 py-0.5 rounded-md backdrop-blur-sm">
+                                            {attachment.fileName}
                                           </div>
                                         </div>
-                                        <div className="absolute bottom-2 left-2 text-xs text-white bg-black/60 px-2 py-1 rounded">
-                                          {attachment.fileName}
-                                        </div>
+                                      )
+                                    ) : attachment.isAudio ? (
+                                      <div className={cn(
+                                        "flex items-center gap-2 p-2 rounded-lg",
+                                        isOwn ? "bg-indigo-600/50" : "bg-muted"
+                                      )}>
+                                        <audio
+                                          src={attachmentApi.getAttachmentUrl(attachment.id)}
+                                          controls
+                                          className="max-w-xs h-8"
+                                        />
+                                        <span className="text-[11px] opacity-60">{attachment.fileName}</span>
                                       </div>
-                                    )
-                                  ) : attachment.isAudio ? (
-                                    <div className="flex items-center gap-2 p-2 bg-card/70 rounded">
-                                      <audio
-                                        src={attachmentApi.getAttachmentUrl(attachment.id)}
-                                        controls
-                                        className="max-w-xs h-10"
-                                      />
-                                      <span className="text-xs opacity-70">{attachment.fileName}</span>
-                                    </div>
-                                  ) : (
-                                    <a
-                                      href={attachmentApi.getAttachmentUrl(attachment.id)}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="flex items-center gap-2 p-2 bg-card/70 rounded hover:bg-accent transition-colors"
-                                    >
-                                      <FileIcon className="h-5 w-5" />
-                                      <span className="text-sm truncate">{attachment.fileName}</span>
-                                      <span className="text-xs opacity-70">{formatFileSize(attachment.sizeBytes)}</span>
-                                    </a>
-                                  )}
-                                </div>
-                              ))}
-                            </div>
+                                    ) : (
+                                      <a
+                                        href={attachmentApi.getAttachmentUrl(attachment.id)}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className={cn(
+                                          "flex items-center gap-2.5 p-2.5 rounded-lg transition-colors",
+                                          isOwn
+                                            ? "bg-indigo-600/30 hover:bg-indigo-600/40"
+                                            : "bg-muted hover:bg-muted/80"
+                                        )}
+                                      >
+                                        <div className={cn(
+                                          "h-8 w-8 rounded-lg flex items-center justify-center flex-shrink-0",
+                                          isOwn ? "bg-white/20" : "bg-indigo-500/10"
+                                        )}>
+                                          <FileIcon className={cn("h-4 w-4", isOwn ? "text-white/80" : "text-indigo-400")} />
+                                        </div>
+                                        <div className="flex-1 min-w-0 text-left">
+                                          <span className="text-[12px] font-medium truncate block">{attachment.fileName}</span>
+                                          <span className="text-[10px] opacity-50">{formatFileSize(attachment.sizeBytes)}</span>
+                                        </div>
+                                      </a>
+                                    )}
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                          {/* Reply button - floating on hover */}
+                          <button
+                            onClick={() => setReplyingTo(message)}
+                            className={cn(
+                              "absolute top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-all p-1.5 rounded-full bg-background border border-border/50 shadow-sm hover:bg-muted",
+                              isOwn ? "-left-8" : "-right-8"
+                            )}
+                            aria-label={`Reply to ${message.senderName}`}
+                            title="Reply"
+                          >
+                            <ReplyIcon className="h-3 w-3 text-muted-foreground" />
+                          </button>
+                          {/* Message status indicator for own messages */}
+                          {isOwn && message.status && isLastInGroup && (
+                            <span className="inline-flex ml-1 mt-0.5">
+                              {renderMessageStatus(message.status)}
+                            </span>
                           )}
                         </div>
-                        {/* Message status indicator for own messages */}
-                        {message.senderId === user?.id && message.status && (
-                          <span className="absolute -bottom-1 -right-1 bg-background rounded-full p-0.5">
-                            {renderMessageStatus(message.status)}
-                          </span>
-                        )}
                       </div>
                     </div>
-                  </div>
-                ))
+                  );
+                })
               )}
               <div ref={messagesEndRef} />
             </div>
 
             {/* Message Input */}
-            <div className="border-t border-border bg-background/60">
+            <div className="bg-background/80 glass">
               {/* Reply Preview */}
               {replyingTo && (
-                <div className="px-4 pt-3 pb-0">
-                  <div className="flex items-center justify-between bg-card/70 rounded-t-lg px-3 py-2 border-l-2 border-indigo-500">
+                <div className="px-4 pt-3 pb-0 animate-fade-in">
+                  <div className="flex items-center gap-3 bg-indigo-500/5 rounded-xl px-3 py-2.5 border-l-[3px] border-indigo-500">
+                    <ReplyIcon className="h-3.5 w-3.5 text-indigo-400 flex-shrink-0" />
                     <div className="flex-1 min-w-0">
-                      <span className="text-xs text-indigo-400 font-medium">
-                        Replying to {replyingTo.senderName}
+                      <span className="text-[11px] text-indigo-400 font-semibold">
+                        {replyingTo.senderName}
                       </span>
-                      <p className="text-sm text-muted-foreground truncate">
+                      <p className="text-[12px] text-muted-foreground truncate leading-tight mt-0.5">
                         {truncateText(replyingTo.content, 100)}
                       </p>
                     </div>
                     <button
                       onClick={() => setReplyingTo(null)}
-                      className="ml-2 p-1 hover:bg-muted rounded transition-colors"
+                      className="p-1 hover:bg-muted rounded-lg transition-colors flex-shrink-0"
                       aria-label="Cancel reply"
                     >
-                      <XIcon className="h-4 w-4 text-muted-foreground" />
+                      <XIcon className="h-3.5 w-3.5 text-muted-foreground" />
                     </button>
                   </div>
                 </div>
               )}
               {/* Selected Files Preview */}
               {selectedFiles.length > 0 && (
-                <div className="px-4 pt-3 pb-0">
-                  <div className="flex flex-wrap gap-2 bg-card/70 rounded-lg p-2">
+                <div className="px-4 pt-3 pb-0 animate-fade-in">
+                  <div className="flex flex-wrap gap-2 bg-muted/30 rounded-xl p-2.5">
                     {selectedFiles.map((file, index) => (
                       <div key={index} className="relative group">
                         {file.type.startsWith('image/') ? (
@@ -966,25 +1048,25 @@ export default function Chat() {
                             <img
                               src={URL.createObjectURL(file)}
                               alt={file.name}
-                              className="h-16 w-16 object-cover rounded"
+                              className="h-16 w-16 object-cover rounded-lg"
                             />
                             <button
                               type="button"
                               onClick={() => removeSelectedFile(index)}
-                              className="absolute -top-1 -right-1 bg-red-500 rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
+                              className="absolute -top-1.5 -right-1.5 bg-destructive rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition-opacity shadow-sm"
                               aria-label={`Remove ${file.name}`}
                             >
                               <XIcon className="h-3 w-3 text-white" />
                             </button>
                           </div>
                         ) : (
-                          <div className="relative flex items-center gap-2 bg-muted rounded px-2 py-1">
-                            <FileIcon className="h-4 w-4 text-muted-foreground" />
-                            <span className="text-xs text-foreground max-w-[100px] truncate">{file.name}</span>
+                          <div className="relative flex items-center gap-2 bg-muted rounded-lg px-2.5 py-1.5">
+                            <FileIcon className="h-3.5 w-3.5 text-muted-foreground" />
+                            <span className="text-[11px] text-foreground max-w-[100px] truncate">{file.name}</span>
                             <button
                               type="button"
                               onClick={() => removeSelectedFile(index)}
-                              className="text-muted-foreground hover:text-red-400"
+                              className="text-muted-foreground hover:text-destructive transition-colors"
                               aria-label={`Remove ${file.name}`}
                             >
                               <XIcon className="h-3 w-3" />
@@ -1001,7 +1083,7 @@ export default function Chat() {
                   e.preventDefault();
                   handleSendMessage();
                 }}
-                className="flex gap-2 p-4"
+                className="flex items-center gap-2 p-3"
               >
                 {/* Hidden file input */}
                 <input
@@ -1013,62 +1095,68 @@ export default function Chat() {
                   className="hidden"
                 />
                 {/* Attachment button */}
-                <Button
+                <button
                   type="button"
-                  variant="ghost"
-                  size="icon"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={uploadingFiles}
-                  className="text-muted-foreground hover:text-foreground hover:bg-muted"
+                  className="p-2 rounded-xl text-muted-foreground/60 hover:text-foreground hover:bg-muted/50 transition-colors disabled:opacity-50"
                 >
-                  <PaperclipIcon className="h-4 w-4" />
-                </Button>
+                  <PaperclipIcon className="h-[18px] w-[18px]" />
+                </button>
                 <Input
                   value={newMessage}
                   onChange={(e) => setNewMessage(e.target.value)}
                   placeholder={replyingTo ? "Type your reply..." : selectedFiles.length > 0 ? "Add a caption..." : "Type a message..."}
-                  className="flex-1 bg-card border-border text-foreground placeholder:text-muted-foreground"
+                  className="flex-1 h-10 bg-muted/40 border-0 rounded-xl text-[13.5px] text-foreground placeholder:text-muted-foreground/40 focus-visible:ring-1 focus-visible:ring-indigo-500/30 focus-visible:ring-offset-0"
                 />
-                <Button
+                <button
                   type="submit"
                   disabled={(!newMessage.trim() && selectedFiles.length === 0) || sendingMessage || uploadingFiles}
+                  className={cn(
+                    "p-2.5 rounded-xl transition-all",
+                    (!newMessage.trim() && selectedFiles.length === 0)
+                      ? "text-muted-foreground/30"
+                      : "bg-indigo-500 text-white hover:bg-indigo-600 shadow-sm"
+                  )}
                 >
                   {uploadingFiles ? (
-                    <span className="animate-spin">⏳</span>
+                    <div className="h-[18px] w-[18px] border-2 border-current border-t-transparent rounded-full animate-spin" />
                   ) : (
-                    <SendIcon className="h-4 w-4" />
+                    <SendIcon className="h-[18px] w-[18px]" />
                   )}
-                </Button>
+                </button>
               </form>
             </div>
           </>
         ) : (
           /* No channel selected */
-          <div className="flex-1 flex flex-col items-center justify-center text-muted-foreground">
-            <MessageSquareIcon className="h-16 w-16 mb-4" />
-            <h2 className="text-xl font-semibold text-foreground mb-2">Select a conversation</h2>
-            <p>Choose a chat from the sidebar or start a new conversation with a team member</p>
-            <Button
-              variant="outline"
-              className="mt-4"
+          <div className="flex-1 flex flex-col items-center justify-center text-muted-foreground animate-fade-in-up">
+            <div className="h-20 w-20 rounded-3xl bg-muted/30 flex items-center justify-center mb-6">
+              <MessageSquareIcon className="h-8 w-8 text-muted-foreground/40" />
+            </div>
+            <h2 className="text-lg font-semibold text-foreground mb-1.5 tracking-tight">Select a conversation</h2>
+            <p className="text-sm text-muted-foreground/60 max-w-sm text-center">Choose a chat from the sidebar or start a new conversation with a team member</p>
+            <button
+              className="mt-6 flex items-center gap-2 px-4 py-2 rounded-full border border-border/50 text-sm text-muted-foreground hover:text-foreground hover:border-border hover:bg-muted/30 transition-all"
               onClick={() => {
                 setSearchOpen(true);
                 setTimeout(() => searchInputRef.current?.focus(), 100);
               }}
             >
-              <SearchIcon className="h-4 w-4 mr-2" />
-              Search messages (⌘K)
-            </Button>
+              <SearchIcon className="h-3.5 w-3.5" />
+              Search messages
+              <kbd className="text-[10px] bg-muted px-1.5 py-0.5 rounded-md font-mono ml-1">⌘K</kbd>
+            </button>
           </div>
         )}
       </div>
 
       {/* Search Modal */}
       {searchOpen && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center pt-[15vh]">
+        <div className="fixed inset-0 z-50 flex items-start justify-center pt-[12vh] animate-fade-in">
           {/* Backdrop */}
           <div
-            className="absolute inset-0 bg-background/80 backdrop-blur-sm"
+            className="absolute inset-0 bg-black/40 backdrop-blur-sm"
             onClick={() => {
               setSearchOpen(false);
               setSearchQuery('');
@@ -1077,70 +1165,65 @@ export default function Chat() {
           />
 
           {/* Search Panel */}
-          <div className="relative w-full max-w-2xl mx-4 bg-card border border-border rounded-xl shadow-2xl overflow-hidden">
+          <div className="relative w-full max-w-xl mx-4 bg-card border border-border/50 rounded-2xl shadow-2xl overflow-hidden animate-scale-in">
             {/* Search Input */}
-            <div className="flex items-center gap-3 p-4 border-b border-border">
-              <SearchIcon className="h-5 w-5 text-muted-foreground flex-shrink-0" />
+            <div className="flex items-center gap-3 px-4 py-3 border-b border-border/50">
+              <SearchIcon className="h-4 w-4 text-muted-foreground/50 flex-shrink-0" />
               <Input
                 ref={searchInputRef}
                 type="text"
                 placeholder="Search messages..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="flex-1 border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 text-lg"
+                className="flex-1 border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 text-sm h-8 p-0"
               />
               {searchLoading && (
-                <div className="h-5 w-5 border-2 border-muted-foreground border-t-transparent rounded-full animate-spin" />
+                <div className="h-4 w-4 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin" />
               )}
-              <button
-                onClick={() => {
-                  setSearchOpen(false);
-                  setSearchQuery('');
-                  setSearchResults([]);
-                }}
-                className="p-1 rounded hover:bg-muted text-muted-foreground"
-              >
-                <XIcon className="h-5 w-5" />
-              </button>
+              <kbd className="text-[10px] text-muted-foreground/50 bg-muted px-1.5 py-0.5 rounded font-mono">ESC</kbd>
             </div>
 
             {/* Search Results */}
-            <div className="max-h-[50vh] overflow-y-auto">
+            <div className="max-h-[45vh] overflow-y-auto custom-scrollbar">
               {searchQuery.trim() === '' ? (
-                <div className="p-8 text-center text-muted-foreground">
-                  <SearchIcon className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                  <p>Type to search messages across this workspace</p>
-                  <p className="text-sm mt-2">Press <kbd className="px-2 py-1 bg-muted rounded text-xs">Esc</kbd> to close</p>
+                <div className="p-10 text-center text-muted-foreground">
+                  <div className="h-12 w-12 rounded-2xl bg-muted/50 flex items-center justify-center mx-auto mb-4">
+                    <SearchIcon className="h-5 w-5 text-muted-foreground/40" />
+                  </div>
+                  <p className="text-sm">Search messages across this workspace</p>
                 </div>
               ) : searchResults.length === 0 && !searchLoading ? (
-                <div className="p-8 text-center text-muted-foreground">
-                  <p>No messages found for "{searchQuery}"</p>
+                <div className="p-10 text-center text-muted-foreground">
+                  <p className="text-sm">No results for "<span className="text-foreground font-medium">{searchQuery}</span>"</p>
                 </div>
               ) : (
-                <div className="divide-y divide-border">
-                  {searchResults.map((result) => (
+                <div>
+                  {searchResults.map((result, i) => (
                     <button
                       key={result.id}
                       onClick={() => handleSearchResultClick(result)}
-                      className="w-full p-4 text-left hover:bg-muted/50 transition-colors"
+                      className={cn(
+                        "w-full px-4 py-3 text-left hover:bg-muted/30 transition-colors",
+                        i > 0 && "border-t border-border/30"
+                      )}
                     >
                       <div className="flex items-center gap-2 mb-1">
-                        <Avatar className="h-6 w-6">
-                          <AvatarFallback className="text-xs bg-muted">
+                        <Avatar className="h-5 w-5">
+                          <AvatarFallback className="text-[9px] bg-muted font-medium">
                             {getInitials(result.senderName)}
                           </AvatarFallback>
                         </Avatar>
-                        <span className="font-medium text-sm">{result.senderName}</span>
-                        <span className="text-xs text-muted-foreground">in</span>
-                        <span className="text-sm text-indigo-400">
+                        <span className="font-medium text-[12px]">{result.senderName}</span>
+                        <span className="text-[11px] text-muted-foreground/50">in</span>
+                        <span className="text-[12px] text-indigo-400 font-medium">
                           {result.channelType === 'DM' ? result.channelName : `#${result.channelName}`}
                         </span>
-                        <span className="text-xs text-muted-foreground ml-auto">
+                        <span className="text-[11px] text-muted-foreground/40 ml-auto">
                           {formatTime(result.sentAt)}
                         </span>
                       </div>
                       <p
-                        className="text-sm text-muted-foreground line-clamp-2"
+                        className="text-[12px] text-muted-foreground/70 line-clamp-2 leading-relaxed"
                         dangerouslySetInnerHTML={{ __html: result.highlightedContent }}
                       />
                     </button>
@@ -1151,10 +1234,45 @@ export default function Chat() {
 
             {/* Footer */}
             {searchTotalCount > 0 && (
-              <div className="p-3 border-t border-border bg-muted/30 text-center text-sm text-muted-foreground">
-                Found {searchTotalCount} message{searchTotalCount !== 1 ? 's' : ''}
+              <div className="px-4 py-2.5 border-t border-border/30 text-center text-[11px] text-muted-foreground/50">
+                {searchTotalCount} result{searchTotalCount !== 1 ? 's' : ''}
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Image Zoom Modal */}
+      {zoomedImage && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 animate-fade-in">
+          <div
+            className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+            onClick={() => setZoomedImage(null)}
+          />
+          <div className="relative max-h-[90vh] max-w-[90vw] animate-scale-in">
+            <img
+              src={attachmentApi.getAttachmentUrl(zoomedImage.id)}
+              alt={zoomedImage.fileName}
+              className="max-h-[90vh] max-w-[90vw] rounded-xl shadow-2xl"
+            />
+            <div className="absolute right-3 top-3 flex gap-2">
+              <button
+                onClick={() => setZoomedImage(null)}
+                className="h-8 w-8 rounded-full bg-black/50 hover:bg-black/70 text-white flex items-center justify-center transition-colors backdrop-blur-sm"
+              >
+                <XIcon className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-2">
+              <Button asChild variant="secondary" size="sm" className="rounded-full shadow-lg text-xs">
+                <a
+                  href={attachmentApi.getAttachmentUrl(zoomedImage.id)}
+                  download={zoomedImage.fileName}
+                >
+                  Download
+                </a>
+              </Button>
+            </div>
           </div>
         </div>
       )}

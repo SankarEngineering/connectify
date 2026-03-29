@@ -1,5 +1,6 @@
 package com.sankar.core.service;
 
+import com.sankar.core.dto.ChatDTOs;
 import com.sankar.core.dto.ChatDTOs.*;
 import com.sankar.core.entity.*;
 import com.sankar.core.exception.CommonException;
@@ -19,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.OffsetDateTime;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -417,11 +419,11 @@ public class ChatService {
             return new SearchMessagesResponse(List.of(), 0, request.page(), request.size(), false);
         }
 
-        String query = request.query().trim();
         int page = Math.max(0, request.page());
         int size = Math.min(50, Math.max(1, request.size())); // Limit to 50 results per page
 
         Page<Message> messagePage;
+        String query = buildTsQuery(request.query());
 
         if (request.channelId() != null) {
             // Search within a specific channel
@@ -431,14 +433,14 @@ public class ChatService {
                 throw new CommonException(ErrorCode.ACCESS_DENIED);
             }
             messagePage = messageRepository.searchMessagesInChannel(
-                    request.channelId(), query, PageRequest.of(page, size));
+                    request.channelId(), query,userId, PageRequest.of(page, size));
         } else {
             // Search across all channels in the workspace
             // Verify user is a member of the workspace
             workspaceMemberRepository.findByWorkspaceIdAndUserId(request.workspaceId(), userId)
                     .orElseThrow(() -> new CommonException(ErrorCode.ACCESS_DENIED));
             messagePage = messageRepository.searchMessages(
-                    request.workspaceId(), query, PageRequest.of(page, size));
+                    request.workspaceId(), query,userId, PageRequest.of(page, size));
         }
 
         List<SearchResultItem> results = messagePage.getContent().stream()
@@ -452,6 +454,16 @@ public class ChatService {
                 size,
                 messagePage.hasNext()
         );
+    }
+
+    public String buildTsQuery(String input) {
+        if (input == null || input.trim().isEmpty()) {
+            return "";
+        }
+
+        return Arrays.stream(input.trim().split("\\s+"))
+                .map(word -> word + ":*")   // prefix match
+                .collect(Collectors.joining(" & ")); // AND between words
     }
 
     private SearchResultItem toSearchResultItem(Message message, String query) {
@@ -492,6 +504,39 @@ public class ChatService {
         }
 
         return result;
+    }
+
+    @Transactional
+    public ChannelResponse getOrCreateGroup(Long userId, CreateChannelRequest request) {
+        workspaceMemberRepository.findByWorkspaceIdAndUserId(request.workspaceId(), userId)
+                .orElseThrow(() -> new CommonException(ErrorCode.ACCESS_DENIED));
+        List<WorkspaceMember> presentMembers = workspaceMemberRepository.findByWorkspaceIdAndUserIds(request.workspaceId(), request.memberIds());
+        if (presentMembers.size() != request.memberIds().size()) {
+            throw new CommonException(ErrorCode.USER_NOT_FOUND);
+        }
+        User currentUser = userRepository.findById(userId)
+                .orElseThrow(() -> new CommonException(ErrorCode.USER_NOT_FOUND));
+
+        var workspace = workspaceMemberRepository.findByWorkspaceIdAndUserId(request.workspaceId(), userId)
+                .orElseThrow(() -> new CommonException(ErrorCode.ACCESS_DENIED))
+                .getWorkspace();
+
+        String dmName = request.name();
+
+        Channel dmChannel = Channel.builder()
+                .workspace(workspace)
+                .name(dmName)
+                .type(ChannelType.GROUP)
+                .createdBy(currentUser)
+                .build();
+
+        dmChannel = channelRepository.save(dmChannel);
+        // Add both users as members
+        createChannelMember(dmChannel, currentUser);
+        for (WorkspaceMember member : presentMembers) {
+            createChannelMember(dmChannel, member.getUser());
+        }
+        return toChannelResponse(dmChannel, userId);
     }
 }
 

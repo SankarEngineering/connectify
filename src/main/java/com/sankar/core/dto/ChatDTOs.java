@@ -165,9 +165,15 @@ public class ChatDTOs {
             Long workspaceId,
             Long channelId,  // Optional - if provided, search only in this channel
             String query,
+            SearchType searchType,
             int page,
             int size
     ) {}
+
+    public enum SearchType{
+        MESSAGE,
+        USER
+    }
 
     public record SearchResultItem(
             Long id,

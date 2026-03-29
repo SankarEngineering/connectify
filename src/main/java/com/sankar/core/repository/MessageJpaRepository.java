@@ -36,58 +36,46 @@ public interface MessageJpaRepository extends JpaRepository<Message, Long> {
 
     Optional<Message> findBySenderIdAndIdempotentKey(Long senderId, String idempotentKey);
 
-    /**
-     * Search messages using PostgreSQL full-text search.
-     * Only searches within channels that belong to the specified workspace.
-     *
-     * @param workspaceId The workspace to search within
-     * @param searchQuery The search query (will be converted to tsquery)
-     * @param pageable Pagination parameters
-     * @return Page of messages matching the search query
-     */
     @Query(value = """
-            SELECT m.* FROM messages m
-            JOIN channels c ON m.channel_id = c.id
-            WHERE c.workspace_id = :workspaceId
-            AND m.search_vector @@ plainto_tsquery('english', :searchQuery)
-            ORDER BY ts_rank(m.search_vector, plainto_tsquery('english', :searchQuery)) DESC, m.sent_at DESC
-            """,
+        SELECT m.* FROM messages m
+        JOIN channels c ON m.channel_id = c.id
+        JOIN channel_members cm on cm.channel_id=c.id
+        WHERE c.workspace_id = :workspaceId and
+        cm.user_id = :userId
+        AND m.search_vector @@ to_tsquery('simple', :tsQuery)
+        ORDER BY ts_rank(m.search_vector, to_tsquery('simple', :tsQuery)) DESC, m.sent_at DESC
+        """,
             countQuery = """
-            SELECT COUNT(*) FROM messages m
-            JOIN channels c ON m.channel_id = c.id
-            WHERE c.workspace_id = :workspaceId
-            AND m.search_vector @@ plainto_tsquery('english', :searchQuery)
-            """,
+        SELECT COUNT(*) FROM messages m
+        JOIN channels c ON m.channel_id = c.id
+        WHERE c.workspace_id = :workspaceId
+        AND m.search_vector @@ to_tsquery('simple', :tsQuery)
+        """,
             nativeQuery = true)
     Page<Message> searchMessages(
             @Param("workspaceId") Long workspaceId,
-            @Param("searchQuery") String searchQuery,
+            @Param("tsQuery") String tsQuery,
+            @Param("userId") Long userId,
             Pageable pageable
     );
 
-    /**
-     * Search messages within a specific channel using PostgreSQL full-text search.
-     *
-     * @param channelId The channel to search within
-     * @param searchQuery The search query (will be converted to tsquery)
-     * @param pageable Pagination parameters
-     * @return Page of messages matching the search query
-     */
     @Query(value = """
-            SELECT m.* FROM messages m
-            WHERE m.channel_id = :channelId
-            AND m.search_vector @@ plainto_tsquery('english', :searchQuery)
-            ORDER BY ts_rank(m.search_vector, plainto_tsquery('english', :searchQuery)) DESC, m.sent_at DESC
-            """,
+        SELECT m.* FROM messages m
+        WHERE m.channel_id = :channelId
+        JOIN channel_members cm on cm.channel_id=c.id
+        AND m.search_vector @@ to_tsquery('simple', :tsQuery) and  cm.user_id = :userId
+        ORDER BY ts_rank(m.search_vector, to_tsquery('simple', :tsQuery)) DESC, m.sent_at DESC
+        """,
             countQuery = """
-            SELECT COUNT(*) FROM messages m
-            WHERE m.channel_id = :channelId
-            AND m.search_vector @@ plainto_tsquery('english', :searchQuery)
-            """,
+        SELECT COUNT(*) FROM messages m
+        WHERE m.channel_id = :channelId
+        AND m.search_vector @@ to_tsquery('simple', :tsQuery)
+        """,
             nativeQuery = true)
     Page<Message> searchMessagesInChannel(
             @Param("channelId") Long channelId,
-            @Param("searchQuery") String searchQuery,
+            @Param("tsQuery") String tsQuery,
+            @Param("userId") Long userId,
             Pageable pageable
     );
 }

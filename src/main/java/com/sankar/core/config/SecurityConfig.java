@@ -49,6 +49,9 @@ public class SecurityConfig {
     @Value("${frontend.url}")
     String frontendUrl;
 
+    @Value("${email.password}")
+    String emailPassword;
+
 
 
     @Bean
@@ -151,7 +154,7 @@ public class SecurityConfig {
         mailSender.setHost("smtp.gmail.com");
         mailSender.setPort(587);
         mailSender.setUsername("sankar.work.email@gmail.com");
-        mailSender.setPassword("hsvjvmuvddaesuuo");
+        mailSender.setPassword(emailPassword);
         Properties props = mailSender.getJavaMailProperties();
         props.put("mail.transport.protocol", "smtp");
         props.put("mail.smtp.auth", "true");

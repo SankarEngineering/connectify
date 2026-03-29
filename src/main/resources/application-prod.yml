@@ -10,7 +10,7 @@ spring:
     template-loader-path: classpath:/templates/
     suffix: .ftl
     charset: UTF-8
-    cache: ${FREEMARKER_CACHE:true}
+    cache: ${FREEMARKER_CACHE}
   security:
     oauth2:
       client:
@@ -68,14 +68,14 @@ springdoc:
 frontend:
   url: ${FRONTEND_URL}
 
-storage:
-  type: ${STORAGE_TYPE:POSTGRES}
+email:
+  password: ${EMAIL_PASSWORD}
 
-resend:
-  api-key: ${RESEND_API_KEY}
+storage:
+  type: ${STORAGE_TYPE}
 
 app:
-  name: ${APP_NAME:Messaging App}
+  name: ${APP_NAME}
   email:
-    enabled: ${EMAIL_ENABLED:true}
-    from: ${EMAIL_FROM:noreply@yourdomain.com}
+    enabled: ${EMAIL_ENABLED}
+    from: ${EMAIL_FROM}

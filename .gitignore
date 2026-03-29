@@ -36,3 +36,6 @@ out/
 ### VS Code ###
 .vscode/
 /src/main/resources/static/
+
+### Local Dev Config ###
+src/main/resources/application-dev.yml

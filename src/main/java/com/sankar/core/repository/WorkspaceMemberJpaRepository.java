@@ -19,7 +19,7 @@ public interface WorkspaceMemberJpaRepository extends JpaRepository<WorkspaceMem
     Optional<WorkspaceMember> findByWorkspaceIdAndUserId(Long workspaceId, Long userId);
 
     @Query("SELECT wm FROM WorkspaceMember wm WHERE wm.workspace.id = :workspaceId AND wm.user.id IN :userIds")
-    List<WorkspaceMember> findByWorkspaceIdAndUserIds(Long workspaceId, List<Long> userId);
+    List<WorkspaceMember> findByWorkspaceIdAndUserIds(Long workspaceId, List<Long> userIds);
 
     boolean existsByWorkspaceIdAndUserId(Long workspaceId, Long userId);
 

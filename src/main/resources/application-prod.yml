@@ -1,6 +1,4 @@
 spring:
-  profiles:
-    active: dev
   application:
     name: core
   servlet:
@@ -51,8 +49,33 @@ spring:
       - classpath:db/migration
 
 server:
-  port: ${SERVER_PORT}
-  shutdown: ${SERVER_SHUTDOWN}
+  port: ${SERVER_PORT:8080}
+  shutdown: ${SERVER_SHUTDOWN:graceful}
+  servlet:
+    session:
+      cookie:
+        same-site: lax
+        secure: true
+        http-only: true
+
+# Disable Swagger in production
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
 
 frontend:
   url: ${FRONTEND_URL}
+
+email:
+  password: ${EMAIL_PASSWORD}
+
+storage:
+  type: ${STORAGE_TYPE}
+
+app:
+  name: ${APP_NAME}
+  email:
+    enabled: ${EMAIL_ENABLED}
+    from: ${EMAIL_FROM}

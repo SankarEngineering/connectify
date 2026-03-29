@@ -20,8 +20,12 @@ const ProtectedRoute = () => {
   const { user, loading } = useAuth();
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-slate-100 to-slate-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 flex items-center justify-center text-foreground">
-        <div>Loading...</div>
+      <div className="min-h-screen bg-background flex items-center justify-center text-foreground">
+        <div className="flex flex-col items-center gap-3 animate-fade-in">
+          <div className="h-10 w-10 rounded-xl bg-indigo-500/20 flex items-center justify-center">
+            <div className="h-4 w-4 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin" />
+          </div>
+        </div>
       </div>
     );
   }

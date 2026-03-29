@@ -86,6 +86,18 @@ public class ChatController {
         return ResponseEntity.ok(response);
     }
 
+    @PostMapping("/group")
+    @Operation(summary = "Get or create Group with user")
+    public ResponseEntity<ChannelResponse> getOrCreateGroup(
+            @AuthenticationPrincipal OAuth2User principal,
+            @RequestBody  CreateChannelRequest request,
+            HttpSession session
+    ) {
+        Long userId = getCurrentUser(principal, session).getId();
+        ChannelResponse response = chatService.getOrCreateGroup(userId, request);
+        return ResponseEntity.ok(response);
+    }
+
     @PostMapping("/channels/{channelId}/read")
     @Operation(summary = "Mark channel as read")
     public ResponseEntity<Void> markAsRead(
@@ -109,6 +121,23 @@ public class ChatController {
         Long userId = getCurrentUser(principal, session).getId();
         chatService.markMessagesAsRead(userId, request.channelId(), request.messageIds());
         return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/search")
+    @Operation(summary = "Search messages using full-text search")
+    public ResponseEntity<SearchMessagesResponse> searchMessages(
+            @AuthenticationPrincipal OAuth2User principal,
+            @RequestParam Long workspaceId,
+            @RequestParam(required = false) Long channelId,
+            @RequestParam String query,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            HttpSession session
+    ) {
+        Long userId = getCurrentUser(principal, session).getId();
+        SearchMessagesRequest request = new SearchMessagesRequest(workspaceId, channelId, query,SearchType.MESSAGE, page, size);
+        SearchMessagesResponse response = chatService.searchMessages(userId, request);
+        return ResponseEntity.ok(response);
     }
 
     /**

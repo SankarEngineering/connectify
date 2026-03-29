@@ -35,5 +35,48 @@ public interface MessageJpaRepository extends JpaRepository<Message, Long> {
     List<Message> findUnreadMessagesInChannel(@Param("channelId") Long channelId, @Param("userId") Long userId);
 
     Optional<Message> findBySenderIdAndIdempotentKey(Long senderId, String idempotentKey);
+
+    @Query(value = """
+        SELECT m.* FROM messages m
+        JOIN channels c ON m.channel_id = c.id
+        JOIN channel_members cm on cm.channel_id=c.id
+        WHERE c.workspace_id = :workspaceId and
+        cm.user_id = :userId
+        AND m.search_vector @@ to_tsquery('simple', :tsQuery)
+        ORDER BY ts_rank(m.search_vector, to_tsquery('simple', :tsQuery)) DESC, m.sent_at DESC
+        """,
+            countQuery = """
+        SELECT COUNT(*) FROM messages m
+        JOIN channels c ON m.channel_id = c.id
+        WHERE c.workspace_id = :workspaceId
+        AND m.search_vector @@ to_tsquery('simple', :tsQuery)
+        """,
+            nativeQuery = true)
+    Page<Message> searchMessages(
+            @Param("workspaceId") Long workspaceId,
+            @Param("tsQuery") String tsQuery,
+            @Param("userId") Long userId,
+            Pageable pageable
+    );
+
+    @Query(value = """
+        SELECT m.* FROM messages m
+        WHERE m.channel_id = :channelId
+        JOIN channel_members cm on cm.channel_id=c.id
+        AND m.search_vector @@ to_tsquery('simple', :tsQuery) and  cm.user_id = :userId
+        ORDER BY ts_rank(m.search_vector, to_tsquery('simple', :tsQuery)) DESC, m.sent_at DESC
+        """,
+            countQuery = """
+        SELECT COUNT(*) FROM messages m
+        WHERE m.channel_id = :channelId
+        AND m.search_vector @@ to_tsquery('simple', :tsQuery)
+        """,
+            nativeQuery = true)
+    Page<Message> searchMessagesInChannel(
+            @Param("channelId") Long channelId,
+            @Param("tsQuery") String tsQuery,
+            @Param("userId") Long userId,
+            Pageable pageable
+    );
 }
 

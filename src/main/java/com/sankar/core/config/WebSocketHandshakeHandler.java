@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.server.ServerHttpRequest;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
+import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.WebSocketHandler;
 import org.springframework.web.socket.server.support.DefaultHandshakeHandler;
@@ -29,7 +30,11 @@ public class WebSocketHandshakeHandler extends DefaultHandshakeHandler {
         Principal principal = request.getPrincipal();
         
         if (principal instanceof OAuth2AuthenticationToken oauth2Token) {
-            String email = oauth2Token.getPrincipal().getAttribute("email");
+            OAuth2User principal1 = oauth2Token.getPrincipal();
+            if(principal1 == null) {
+                log.error("Error determining user for WebSocket handshake");
+            }
+            String email = principal1.getAttribute("email");
             if (email != null) {
                 try {
                     User user = userService.findByEmail(email).orElse(null);

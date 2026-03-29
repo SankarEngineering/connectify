@@ -1,15 +1,15 @@
 package com.sankar.core.service;
 
-import com.resend.Resend;
-import com.resend.core.exception.ResendException;
-import com.resend.services.emails.model.CreateEmailOptions;
-import com.resend.services.emails.model.CreateEmailResponse;
+
 import com.sankar.core.entity.EventQueue;
 import com.sankar.core.model.enums.EventQueueStatus;
 import com.sankar.core.model.enums.EventQueueType;
 import com.sankar.core.repository.EventQueueJpaRepository;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.mail.SimpleMailMessage;
+import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,7 +25,6 @@ import java.util.List;
 public class EmailQueueProcessor {
 
     private final EventQueueJpaRepository eventQueueRepository;
-    private final Resend resend;
 
     @Value("${app.email.from:noreply@example.com}")
     private String fromEmail;
@@ -39,22 +38,15 @@ public class EmailQueueProcessor {
     @Value("${app.email.dev-override:}")
     private String devOverrideEmail;
 
+    @Autowired
+    private JavaMailSender javaMailSender;
+
     private static final int BATCH_SIZE = 10;
 
-    public EmailQueueProcessor(
-            EventQueueJpaRepository eventQueueRepository,
-            @Value("${resend.api-key:}") String resendApiKey) {
+    public EmailQueueProcessor(EventQueueJpaRepository eventQueueRepository) {
         this.eventQueueRepository = eventQueueRepository;
-        this.resend = resendApiKey != null && !resendApiKey.isEmpty()
-                ? new Resend(resendApiKey)
-                : null;
-
-        if (this.resend != null) {
-            log.info("Resend email client initialized");
-        } else {
-            log.warn("Resend API key not configured - emails will be logged only");
-        }
     }
+
 
     @Scheduled(fixedDelay = 2000) // Process every 2 seconds
     @Transactional
@@ -80,7 +72,7 @@ public class EmailQueueProcessor {
         String subject = queueItem.getPayloadString("subject");
         String body = queueItem.getPayloadString("body");
 
-        if (!emailEnabled || resend == null) {
+        if (!emailEnabled || javaMailSender == null) {
             // Log the email instead of sending when email is disabled or Resend not configured
             log.info("Email sending disabled. Would send to: {}\nSubject: {}\nBody:\n{}",
                     toEmail, subject, body);
@@ -90,29 +82,15 @@ public class EmailQueueProcessor {
         }
 
         try {
-            // Use dev override email if configured
-            String recipientEmail = (devOverrideEmail != null && !devOverrideEmail.isEmpty())
-                    ? devOverrideEmail
-                    : toEmail;
-
-            if (!recipientEmail.equals(toEmail)) {
-                log.info("Dev mode: Overriding recipient from {} to {}", toEmail, recipientEmail);
-            }
-
-            CreateEmailOptions params = CreateEmailOptions.builder()
-                    .from(appName + " <" + fromEmail + ">")
-                    .to(recipientEmail)
-                    .subject(subject)
-                    .text(body)
-                    .build();
-
-            CreateEmailResponse response = resend.emails().send(params);
-            log.info("Email sent successfully to: {} (queue item {}, resend id: {})",
-                    recipientEmail, queueItem.getId(), response.getId());
-
+            SimpleMailMessage message = new SimpleMailMessage();
+            message.setFrom("noreply@baeldung.com");
+            message.setTo(toEmail);
+            message.setSubject(subject);
+            message.setText(body);
+            javaMailSender.send(message);
             queueItem.markCompleted();
             eventQueueRepository.save(queueItem);
-        } catch (ResendException e) {
+        } catch (Exception e) {
             log.error("Failed to send email to: {} via Resend", toEmail, e);
             throw new RuntimeException("Resend email failed: " + e.getMessage(), e);
         }

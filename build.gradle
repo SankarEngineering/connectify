@@ -51,6 +51,17 @@ dependencies {
 }
 
 
+tasks.register('buildUI', Exec) {
+    group = 'build'
+    description = 'Build the frontend UI'
+    workingDir = project.rootDir
+    commandLine = ["./build-ui.sh"]
+}
+
+bootJar {
+    dependsOn buildUI
+}
+
 tasks.named('test') {
     useJUnitPlatform()
 }

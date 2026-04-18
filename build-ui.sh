@@ -4,14 +4,17 @@ set -e
 PROJECT_ROOT="$(cd "$(dirname "$0")" && pwd)"
 UI_DIR="$PROJECT_ROOT/src/ui/message"
 STATIC_DIR="$PROJECT_ROOT/src/main/resources/static"
-
-# Load nvm and use Node 24
+mkdir -p $STATIC_DIR
+# Load nvm if available (local dev), otherwise use system node
 export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
-nvm use 24
+if [ -s "$NVM_DIR/nvm.sh" ]; then
+    . "$NVM_DIR/nvm.sh"
+    nvm use 24
+fi
 
 echo "📦 Building frontend..."
 cd "$UI_DIR"
+npm install
 npm run build
 
 echo "🗑️  Clearing old static files..."

@@ -1,9 +1,8 @@
-FROM docker.io/eclipse-temurin:17-jdk-alpine AS builder
+FROM node:24-alpine AS builder
 
 WORKDIR /app
 
-RUN apk add --no-cache curl bash git
-RUN curl -fsSL https://nodejs.org/dist/v24.0.0/node-v24.0.0-linux-x64.tar.xz | tar -xJ -C /usr/local --strip-components=1
+RUN apk add --no-cache bash openjdk17-jdk gradle
 
 COPY gradle gradle
 COPY gradlew build.gradle settings.gradle ./

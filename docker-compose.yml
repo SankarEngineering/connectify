@@ -1,0 +1,40 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/connectify
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=postgres
+      - STORAGE_TYPE=LOCAL
+      - STORAGE_LOCAL_BASE_URL=http://localhost:8080/api/attachments
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - connectify-network
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_DB=connectify
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d connectify"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - connectify-network
+
+volumes:
+  postgres_data:
+
+networks:
+  connectify-network:
+    driver: bridge

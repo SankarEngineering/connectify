@@ -3,11 +3,7 @@ FROM docker.io/eclipse-temurin:17-jdk-alpine AS builder
 WORKDIR /app
 
 RUN apk add --no-cache curl bash git
-RUN curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
-ENV NVM_DIR="/root/.nvm"
-RUN . "$NVM_DIR/nvm.sh" && nvm install 24 && nvm alias default 24
-RUN ln -sf "$NVM_DIR/versions/node/$(ls $NVM_DIR/versions/node)/bin/node" /usr/local/bin/node
-RUN ln -sf "$NVM_DIR/versions/node/$(ls $NVM_DIR/versions/node)/bin/npm" /usr/local/bin/npm
+RUN curl -fsSL https://nodejs.org/dist/v24.0.0/node-v24.0.0-linux-x64.tar.xz | tar -xJ -C /usr/local --strip-components=1
 
 COPY gradle gradle
 COPY gradlew build.gradle settings.gradle ./

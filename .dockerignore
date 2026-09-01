@@ -4,6 +4,9 @@ bin/
 *.class
 *.jar
 !build.gradle
+# The image packages the jar produced by ./gradlew bootJar, so it has to be
+# re-included after the build/ and *.jar exclusions above (last match wins).
+!build/libs/*.jar
 
 # Gradle
 .gradle/

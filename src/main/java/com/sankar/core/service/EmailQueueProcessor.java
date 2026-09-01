@@ -2,7 +2,6 @@ package com.sankar.core.service;
 
 
 import com.sankar.core.entity.EventQueue;
-import com.sankar.core.model.enums.EventQueueStatus;
 import com.sankar.core.model.enums.EventQueueType;
 import com.sankar.core.repository.EventQueueJpaRepository;
 import lombok.extern.slf4j.Slf4j;
@@ -14,17 +13,13 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.OffsetDateTime;
-import java.util.List;
 
 /**
  * Processes emails from the event queue asynchronously using Resend.
  */
 @Service
 @Slf4j
-public class EmailQueueProcessor {
-
-    private final EventQueueJpaRepository eventQueueRepository;
+public class EmailQueueProcessor extends AbstractEventQueueProcessor {
 
     @Value("${app.email.from:noreply@example.com}")
     private String fromEmail;
@@ -44,30 +39,17 @@ public class EmailQueueProcessor {
     private static final int BATCH_SIZE = 10;
 
     public EmailQueueProcessor(EventQueueJpaRepository eventQueueRepository) {
-        this.eventQueueRepository = eventQueueRepository;
+        super(eventQueueRepository);
     }
 
 
     @Scheduled(fixedDelay = 2000) // Process every 2 seconds
     @Transactional
     public void processEmailQueue() {
-        List<EventQueue> pendingEmails = eventQueueRepository.findByTypeAndStatus(
-                EventQueueType.EMAIL, EventQueueStatus.PENDING, BATCH_SIZE);
-
-        for (EventQueue queueItem : pendingEmails) {
-            try {
-                processEmail(queueItem);
-            } catch (Exception e) {
-                log.error("Failed to process email queue item {}: {}", queueItem.getId(), e.getMessage());
-                handleFailure(queueItem, e.getMessage());
-            }
-        }
+        processQueue(EventQueueType.EMAIL, BATCH_SIZE, "email", this::processEmail);
     }
 
     private void processEmail(EventQueue queueItem) {
-        queueItem.markProcessing();
-        eventQueueRepository.save(queueItem);
-
         String toEmail = queueItem.getPayloadString("toEmail");
         String subject = queueItem.getPayloadString("subject");
         String body = queueItem.getPayloadString("body");
@@ -76,55 +58,28 @@ public class EmailQueueProcessor {
             // Log the email instead of sending when email is disabled or Resend not configured
             log.info("Email sending disabled. Would send to: {}\nSubject: {}\nBody:\n{}",
                     toEmail, subject, body);
-            queueItem.markCompleted();
-            eventQueueRepository.save(queueItem);
             return;
         }
 
         try {
             SimpleMailMessage message = new SimpleMailMessage();
-            message.setFrom("noreply@baeldung.com");
+            message.setFrom(fromEmail);
             message.setTo(toEmail);
             message.setSubject(subject);
             message.setText(body);
             javaMailSender.send(message);
-            queueItem.markCompleted();
-            eventQueueRepository.save(queueItem);
         } catch (Exception e) {
             log.error("Failed to send email to: {} via Resend", toEmail, e);
             throw new RuntimeException("Resend email failed: " + e.getMessage(), e);
         }
     }
 
-    private void handleFailure(EventQueue queueItem, String errorMessage) {
-        queueItem.markFailed(errorMessage);
-        eventQueueRepository.save(queueItem);
-
-        if (queueItem.canRetry()) {
-            log.info("Email queue item {} will be retried at {}", queueItem.getId(), queueItem.getNextRetryAt());
-        } else {
-            log.error("Email queue item {} has exceeded max retries", queueItem.getId());
-        }
-    }
 
     @Scheduled(fixedDelay = 60000) // Every minute, check for retryable emails
     @Transactional
     public void retryFailedEmails() {
-        int updated = eventQueueRepository.markRetryableAsPending(EventQueueType.EMAIL, OffsetDateTime.now());
-        if (updated > 0) {
-            log.info("Marked {} failed emails for retry", updated);
-        }
+        retryFailedItems(EventQueueType.EMAIL, "emails");
     }
 
-    @Scheduled(cron = "0 0 3 * * ?") // Every day at 3 AM, clean up old completed events
-    @Transactional
-    public void cleanupOldEvents() {
-        // Delete completed events older than 7 days
-        OffsetDateTime cutoff = OffsetDateTime.now().minusDays(7);
-        int deleted = eventQueueRepository.deleteCompletedBefore(cutoff);
-        if (deleted > 0) {
-            log.info("Cleaned up {} old completed event queue items", deleted);
-        }
-    }
+
 }
-

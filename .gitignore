@@ -39,3 +39,7 @@ out/
 
 ### Local Dev Config ###
 src/main/resources/application-dev.yml
+
+# Local environment overrides
+.env
+.DS_Store

@@ -7,7 +7,7 @@ import com.sankar.core.exception.CommonException;
 import com.sankar.core.exception.ErrorCode;
 import com.sankar.core.repository.AttachmentJpaRepository;
 import com.sankar.core.repository.MessageJpaRepository;
-import com.sankar.core.storage.StorageService;
+import com.sankar.core.storage.StorageAdapter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -27,7 +27,7 @@ public class AttachmentService {
 
     private final AttachmentJpaRepository attachmentRepository;
     private final MessageJpaRepository messageRepository;
-    private final StorageService storageService;
+    private final StorageAdapter storageService;
     private final ThumbnailService thumbnailService;
 
     // Allowed MIME types for attachments
@@ -63,7 +63,7 @@ public class AttachmentService {
         validateFile(file);
 
         try (InputStream inputStream = file.getInputStream()) {
-            var result = storageService.store(
+            String store = storageService.store(
                     inputStream,
                     file.getOriginalFilename(),
                     file.getContentType(),
@@ -72,10 +72,10 @@ public class AttachmentService {
 
             // Create attachment without message (will be linked later)
             Attachment attachment = Attachment.builder()
-                    .url(result.url())
+                    .url(storageService.getPublicUrl(store))
                     .fileName(file.getOriginalFilename())
-                    .storageKey(result.storageKey())
-                    .storageType(result.storageType())
+                    .storageKey(store)
+                    .storageType(storageService.getStorageType())
                     .mimeType(file.getContentType())
                     .sizeBytes(file.getSize())
                     .build();
@@ -120,8 +120,8 @@ public class AttachmentService {
                                 "image/jpeg",
                                 -1 // Unknown size
                         );
-                        thumbnailStorageKey = thumbResult.storageKey();
-                        thumbnailUrl = thumbResult.url();
+                        thumbnailStorageKey = thumbResult;
+                        thumbnailUrl = storageService.getPublicUrl(thumbResult);
                         log.info("Generated thumbnail for video: {} -> {}", file.getOriginalFilename(), thumbnailStorageKey);
                     } else {
                         log.warn("Failed to generate thumbnail for video: {}", file.getOriginalFilename());
@@ -133,10 +133,10 @@ public class AttachmentService {
 
             Attachment attachment = Attachment.builder()
                     .message(message)
-                    .url(result.url())
+                    .url(storageService.getPublicUrl(result))
                     .fileName(file.getOriginalFilename())
-                    .storageKey(result.storageKey())
-                    .storageType(result.storageType())
+                    .storageKey(result)
+                    .storageType(storageService.getStorageType())
                     .thumbnailStorageKey(thumbnailStorageKey)
                     .mimeType(file.getContentType())
                     .sizeBytes(file.getSize())
@@ -192,14 +192,14 @@ public class AttachmentService {
     }
 
     public InputStream downloadAttachment(Attachment attachment) {
-        return storageService.retrieve(attachment.getStorageKey(), attachment.getStorageType());
+        return storageService.retrieve(attachment.getStorageKey());
     }
 
     public InputStream downloadThumbnail(Attachment attachment) {
         if (attachment.getThumbnailStorageKey() == null) {
             return null;
         }
-        return storageService.retrieve(attachment.getThumbnailStorageKey(), attachment.getStorageType());
+        return storageService.retrieve(attachment.getThumbnailStorageKey());
     }
 }
 

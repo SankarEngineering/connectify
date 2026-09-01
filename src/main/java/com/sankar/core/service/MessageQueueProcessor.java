@@ -4,56 +4,50 @@ import com.sankar.core.dto.ChatDTOs.*;
 import com.sankar.core.entity.ChannelMember;
 import com.sankar.core.entity.EventQueue;
 import com.sankar.core.entity.Message;
-import com.sankar.core.model.enums.EventQueueStatus;
 import com.sankar.core.model.enums.EventQueueType;
 import com.sankar.core.model.enums.NotificationType;
 import com.sankar.core.repository.ChannelMemberJpaRepository;
 import com.sankar.core.repository.EventQueueJpaRepository;
 import com.sankar.core.repository.MessageJpaRepository;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.OffsetDateTime;
 import java.util.List;
 
 @Service
-@RequiredArgsConstructor
 @Slf4j
-public class MessageQueueProcessor {
-
-    private final EventQueueJpaRepository eventQueueRepository;
+public class MessageQueueProcessor extends AbstractEventQueueProcessor {
     private final MessageJpaRepository messageRepository;
     private final ChannelMemberJpaRepository channelMemberRepository;
     private final NotificationService notificationService;
     private final SimpMessagingTemplate messagingTemplate;
 
     private static final int BATCH_SIZE = 50;
-    private static final int MAX_RETRIES = 3;
+
+    public MessageQueueProcessor(
+            EventQueueJpaRepository eventQueueRepository,
+            MessageJpaRepository messageRepository,
+            ChannelMemberJpaRepository channelMemberRepository,
+            NotificationService notificationService,
+            SimpMessagingTemplate messagingTemplate
+    ) {
+        super(eventQueueRepository);
+        this.messageRepository = messageRepository;
+        this.channelMemberRepository = channelMemberRepository;
+        this.notificationService = notificationService;
+        this.messagingTemplate = messagingTemplate;
+    }
 
     @Scheduled(fixedDelay = 1000) // Process every second
     @Transactional
     public void processMessageQueue() {
-        List<EventQueue> pendingMessages = eventQueueRepository.findByTypeAndStatus(
-                EventQueueType.MESSAGE, EventQueueStatus.PENDING, BATCH_SIZE);
-
-        for (EventQueue queueItem : pendingMessages) {
-            try {
-                processMessage(queueItem);
-            } catch (Exception e) {
-                log.error("Failed to process message queue item {}: {}", queueItem.getId(), e.getMessage());
-                handleFailure(queueItem, e.getMessage());
-            }
-        }
+        processQueue(EventQueueType.MESSAGE, BATCH_SIZE, "message", this::processMessage);
     }
 
     private void processMessage(EventQueue queueItem) {
-        queueItem.markProcessing();
-        eventQueueRepository.save(queueItem);
-
         Long messageId = queueItem.getPayloadLong("messageId");
         Message message = messageRepository.findById(messageId)
                 .orElseThrow(() -> new RuntimeException("Message not found: " + messageId));
@@ -69,10 +63,6 @@ public class MessageQueueProcessor {
 
         // 3. Create notifications for offline users
         createNotificationsForOfflineUsers(message);
-
-        // Mark as completed
-        queueItem.markCompleted();
-        eventQueueRepository.save(queueItem);
 
         log.debug("Processed message queue item {} for message {}", queueItem.getId(), message.getId());
     }
@@ -146,17 +136,6 @@ public class MessageQueueProcessor {
         }
     }
 
-    private void handleFailure(EventQueue queueItem, String errorMessage) {
-        queueItem.markFailed(errorMessage);
-        eventQueueRepository.save(queueItem);
-
-        if (queueItem.canRetry()) {
-            log.info("Message queue item {} will be retried at {}", queueItem.getId(), queueItem.getNextRetryAt());
-        } else {
-            log.error("Message queue item {} has exceeded max retries", queueItem.getId());
-        }
-    }
-
     private String truncateContent(String content, int maxLength) {
         if (content == null) return null;
         if (content.length() <= maxLength) return content;
@@ -166,10 +145,6 @@ public class MessageQueueProcessor {
     @Scheduled(fixedDelay = 60000) // Every minute, retry failed messages
     @Transactional
     public void retryFailedMessages() {
-        int updated = eventQueueRepository.markRetryableAsPending(EventQueueType.MESSAGE, OffsetDateTime.now());
-        if (updated > 0) {
-            log.info("Retrying {} failed messages", updated);
-        }
+        retryFailedItems(EventQueueType.MESSAGE, "messages");
     }
 }
-

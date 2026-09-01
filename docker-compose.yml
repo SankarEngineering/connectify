@@ -1,29 +1,98 @@
 services:
-  app:
-    build: .
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: connectify-web
     ports:
-      - "8080:8080"
+      - "${BACKEND_PORT:-8080}:8080"
     environment:
+      # The dev profile targets localhost; inside compose the services are
+      # reachable by their service names, which is what the docker profile does.
       - SPRING_PROFILES_ACTIVE=docker
+      - SERVER_PORT=8080
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/connectify
       - SPRING_DATASOURCE_USERNAME=postgres
       - SPRING_DATASOURCE_PASSWORD=postgres
-      - STORAGE_TYPE=LOCAL
-      - STORAGE_LOCAL_BASE_URL=http://localhost:8080/api/attachments
+      - RUSTFS_ENDPOINT=http://rustfs:9000
+      - RUSTFS_PUBLIC_ENDPOINT=http://localhost:9000
+      - RUSTFS_ACCESS_KEY=${RUSTFS_ACCESS_KEY:-kNGZnHTHR2gUVK9B3wca}
+      - RUSTFS_SECRET_KEY=${RUSTFS_SECRET_KEY:-6to5Rs1LSiB6pkiCBxiFGxzkeDwgIZsfif6FSSzK}
+      - MAIL_HOST=mailpit
+      - MAIL_PORT=1025
+      - MAIL_SMTP_AUTH=false
+      - MAIL_STARTTLS=false
+      - FRONTEND_URL=http://localhost:${FRONTEND_PORT:-3000}
+    mem_limit: 900m
+    # Declared here as well as in the Dockerfile: podman builds OCI images and
+    # silently drops the image-level HEALTHCHECK.
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:8080/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
     depends_on:
       postgres:
         condition: service_healthy
+      rustfs:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy
+    develop:
+      watch:
+        # The image ships a prebuilt jar, so source changes need a rebuild
+        # rather than a file sync.
+        - action: rebuild
+          path: ./src
+        - action: rebuild
+          path: ./build.gradle
+        - action: rebuild
+          path: ./settings.gradle
     networks:
       - connectify-network
-
+  frontend:
+    build:
+      context: ./frontend/connectify
+      dockerfile: Dockerfile
+    container_name: connectify-frontend
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    mem_limit: 512m
+    develop:
+      watch:
+        - action: sync
+          path: ./frontend/connectify/apps
+          target: /app/apps
+        - action: sync
+          path: ./frontend/connectify/packages
+          target: /app/packages
+        - action: rebuild
+          path: ./frontend/connectify/package.json
+        - action: rebuild
+          path: ./frontend/connectify/bun.lock
+        - action: sync+restart
+          path: ./frontend/connectify/turbo.json
+        - action: rebuild
+          path: ./frontend/connectify/apps/web/package.json
+        - action: rebuild
+          path: ./frontend/connectify/packages/ui/package.json
+        - action: rebuild
+          path: ./frontend/connectify/Dockerfile
+    networks:
+      - connectify-network
   postgres:
     image: postgres:16-alpine
+    container_name: connectify-postgres
     environment:
       - POSTGRES_DB=connectify
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=postgres
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    mem_limit: 256m
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d connectify"]
       interval: 10s
@@ -31,10 +100,48 @@ services:
       retries: 5
     networks:
       - connectify-network
-
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: connectify-mailpit
+    restart: unless-stopped
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - connectify-network
+  rustfs:
+    image: rustfs/rustfs:latest
+    container_name: connectify-rustfs
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - rustfs_data:/data
+    environment:
+      # Without these rustfs falls back to its built-in default credentials,
+      # which would not match the keys the application signs requests with.
+      - RUSTFS_ACCESS_KEY=${RUSTFS_ACCESS_KEY:-kNGZnHTHR2gUVK9B3wca}
+      - RUSTFS_SECRET_KEY=${RUSTFS_SECRET_KEY:-6to5Rs1LSiB6pkiCBxiFGxzkeDwgIZsfif6FSSzK}
+    mem_limit: 256m
+    healthcheck:
+      # "/" answers 403 for unsigned requests; /health is the readiness endpoint.
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9000/health -o /dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - connectify-network
 volumes:
   postgres_data:
-
+  rustfs_data:
 networks:
   connectify-network:
     driver: bridge

@@ -1,5 +1,7 @@
 package com.sankar.core.config;
 
+import com.sankar.core.storage.RustFsStorageAdapter;
+import com.sankar.core.storage.StorageAdapter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -51,6 +53,36 @@ public class SecurityConfig {
 
     @Value("${email.password}")
     String emailPassword;
+
+    @Value("${rustfs.endpoint}")
+    String rustfsEndpoint;
+
+    @Value("${rustfs.public-endpoint:}")
+    String rustfsPublicEndpoint;
+
+    @Value("${rustfs.access-key}")
+    String rustfsAccessKey;
+
+    @Value("${rustfs.secret-key}")
+    String rustfsSecretKey;
+
+    @Value("${rustfs.bucket}")
+    String rustfsBucket;
+
+    @Value("${spring.mail.host}")
+    String mailHost;
+
+    @Value("${spring.mail.port}")
+    int mailPort;
+
+    @Value("${spring.mail.username:}")
+    String mailUsername;
+
+    @Value("${spring.mail.properties.mail.smtp.auth:true}")
+    boolean mailSmtpAuth;
+
+    @Value("${spring.mail.properties.mail.smtp.starttls.enable:true}")
+    boolean mailStartTls;
 
 
 
@@ -151,16 +183,21 @@ public class SecurityConfig {
     @Bean
     public JavaMailSender getJavaMailSender() {
         JavaMailSenderImpl mailSender = new JavaMailSenderImpl();
-        mailSender.setHost("smtp.gmail.com");
-        mailSender.setPort(587);
-        mailSender.setUsername("sankar.work.email@gmail.com");
+        mailSender.setHost(mailHost);
+        mailSender.setPort(mailPort);
+        mailSender.setUsername(mailUsername);
         mailSender.setPassword(emailPassword);
         Properties props = mailSender.getJavaMailProperties();
         props.put("mail.transport.protocol", "smtp");
-        props.put("mail.smtp.auth", "true");
-        props.put("mail.smtp.starttls.enable", "true");
+        props.put("mail.smtp.auth", String.valueOf(mailSmtpAuth));
+        props.put("mail.smtp.starttls.enable", String.valueOf(mailStartTls));
         props.put("mail.debug", "true");
         return mailSender;
+    }
+
+    @Bean
+    public StorageAdapter storageAdapter() {
+        return new RustFsStorageAdapter(rustfsEndpoint, rustfsPublicEndpoint, rustfsAccessKey, rustfsSecretKey, rustfsBucket);
     }
 
 }

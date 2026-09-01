@@ -21,7 +21,7 @@ gradle-app.setting
 
 # Node modules (will be reinstalled in Docker)
 node_modules/
-src/ui/chat/node_modules/
+frontend/chat/node_modules/
 
 # Git
 .git/
@@ -53,11 +53,11 @@ Thumbs.db
 !README.md
 
 # Android build artifacts
-src/ui/chat/android/.gradle/
-src/ui/chat/android/app/build/
-src/ui/chat/android/build/
+frontend/chat/android/.gradle/
+frontend/chat/android/app/build/
+frontend/chat/android/build/
 
 # Expo
-src/ui/chat/.expo/
-src/ui/chat/dist/
+frontend/chat/.expo/
+frontend/chat/dist/
 

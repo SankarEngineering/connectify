@@ -1,32 +1,40 @@
-FROM node:24-alpine AS builder
+# ---------- Build stage ----------
+# Compiles the Spring Boot fat jar so the runtime image never needs Gradle.
+# The official Gradle image is used instead of the wrapper because *.gradle.org
+# is not always reachable from inside the build container; Maven Central is.
+FROM docker.io/library/gradle:9.2.1-jdk17 AS builder
 
-WORKDIR /app
+WORKDIR /build
 
-RUN apk add --no-cache bash openjdk17-jdk gradle
+# Keep the build JVM bounded so it fits alongside the other services in a small VM.
+ENV GRADLE_OPTS="-Dorg.gradle.jvmargs=-Xmx640m -Dorg.gradle.daemon=false"
 
-COPY gradle gradle
-COPY gradlew build.gradle settings.gradle ./
+# Warm the dependency cache before the sources are copied so source-only
+# edits do not force a full re-download.
+COPY build.gradle settings.gradle ./
+RUN gradle --no-daemon dependencies --configuration runtimeClasspath > /dev/null 2>&1 || true
+
 COPY src src
-COPY build-ui.sh .
+RUN gradle --no-daemon clean bootJar -x test \
+    && cp build/libs/*.jar /build/app.jar
 
-RUN chmod +x gradlew build-ui.sh
-RUN ./gradlew bootJar --no-daemon
-
-FROM docker.io/eclipse-temurin:17-jre-alpine
+# ---------- Runtime stage ----------
+FROM docker.io/amazoncorretto:17-alpine-jdk
 
 WORKDIR /app
 
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 
-COPY --from=builder /app/build/libs/*.jar app.jar
-
-RUN chown -R appuser:appgroup /app
+COPY --from=builder --chown=appuser:appgroup /build/app.jar /app/app.jar
 
 USER appuser
 
 EXPOSE 8080
 
-HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+# Heap is sized from the container limit rather than the host's total RAM.
+ENV JAVA_OPTS="-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -XX:MaxMetaspaceSize=192m"
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=90s --retries=3 \
     CMD wget --no-verbose --tries=1 --spider http://localhost:8080/actuator/health || exit 1
 
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar /app/app.jar"]

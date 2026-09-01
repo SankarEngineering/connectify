@@ -34,7 +34,13 @@ EXPOSE 8080
 # Heap is sized from the container limit rather than the host's total RAM.
 ENV JAVA_OPTS="-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -XX:MaxMetaspaceSize=192m"
 
+# Set JAVA_DEBUG_OPTS (see .env.example) to attach a remote debugger on 5005.
+# Empty by default so normal runs carry no debug agent.
+ENV JAVA_DEBUG_OPTS=""
+
+EXPOSE 5005
+
 HEALTHCHECK --interval=30s --timeout=10s --start-period=90s --retries=3 \
     CMD wget --no-verbose --tries=1 --spider http://localhost:8080/actuator/health || exit 1
 
-ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar /app/app.jar"]
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS $JAVA_DEBUG_OPTS -jar /app/app.jar"]

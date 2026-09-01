@@ -6,6 +6,8 @@ services:
     container_name: connectify-web
     ports:
       - "${BACKEND_PORT:-8080}:8080"
+      # JDWP. Only listens when JAVA_DEBUG_OPTS is set; see .env.example.
+      - "${DEBUG_PORT:-5005}:5005"
     environment:
       # The dev profile targets localhost; inside compose the services are
       # reachable by their service names, which is what the docker profile does.
@@ -23,6 +25,7 @@ services:
       - MAIL_SMTP_AUTH=false
       - MAIL_STARTTLS=false
       - FRONTEND_URL=http://localhost:${FRONTEND_PORT:-3000}
+      - JAVA_DEBUG_OPTS=${JAVA_DEBUG_OPTS:-}
     mem_limit: 900m
     # Declared here as well as in the Dockerfile: podman builds OCI images and
     # silently drops the image-level HEALTHCHECK.

@@ -15,7 +15,10 @@ import org.springframework.stereotype.Component;
  */
 @Aspect
 @Component
-@Order(Ordered.HIGHEST_PRECEDENCE)
+// Must sit *after* Spring AOP's ExposeInvocationInterceptor (HIGHEST_PRECEDENCE + 1); an aspect at
+// HIGHEST_PRECEDENCE runs before it and every advised controller call fails with
+// "No MethodInvocation found". Still early enough to precede method-security and the controller body.
+@Order(Ordered.HIGHEST_PRECEDENCE + 10)
 @Slf4j
 public class RlsControllerGuardAspect {
 

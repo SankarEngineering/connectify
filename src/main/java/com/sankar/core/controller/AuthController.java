@@ -1,6 +1,8 @@
 package com.sankar.core.controller;
 
 import com.sankar.core.entity.User;
+import com.sankar.core.exception.CommonException;
+import com.sankar.core.exception.ErrorCode;
 import com.sankar.core.service.AuthService;
 import com.sankar.core.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -13,7 +15,9 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -86,7 +90,7 @@ public class AuthController {
     @Operation(summary = "Register a new user with email and password")
     public ResponseEntity<AuthResponse> signup(@Valid @RequestBody SignupRequest request) {
         User user = authService.signup(request.email(), request.password(), request.displayName());
-        return ResponseEntity.ok(AuthResponse.from(user));
+        return ResponseEntity.status(HttpStatus.CREATED).body(AuthResponse.from(user));
     }
 
     @PostMapping("/login")
@@ -95,20 +99,43 @@ public class AuthController {
             @Valid @RequestBody LoginRequest request,
             HttpServletRequest httpRequest) {
         User user = authService.login(request.email(), request.password());
-        
-        // Create session for the user
-        HttpSession session = httpRequest.getSession(true);
-        session.setAttribute("userId", user.getId());
-        session.setAttribute("userEmail", user.getEmail());
-        
+        establishSession(httpRequest, user);
         return ResponseEntity.ok(AuthResponse.from(user));
     }
 
     @PostMapping("/verify-email")
     @Operation(summary = "Verify email with 6-digit code")
-    public ResponseEntity<AuthResponse> verifyEmail(@Valid @RequestBody VerifyEmailRequest request) {
+    public ResponseEntity<AuthResponse> verifyEmail(
+            @Valid @RequestBody VerifyEmailRequest request,
+            HttpServletRequest httpRequest) {
         User user = authService.verifyEmail(request.email(), request.code());
+        // Verification proves ownership of the email, so sign the user in right away
+        establishSession(httpRequest, user);
         return ResponseEntity.ok(AuthResponse.from(user));
+    }
+
+    @GetMapping("/me")
+    @Operation(summary = "Get the currently signed-in user, or 401 if there is no session")
+    public ResponseEntity<AuthResponse> me(HttpServletRequest httpRequest) {
+        HttpSession session = httpRequest.getSession(false);
+        Long userId = session != null ? (Long) session.getAttribute("userId") : null;
+        if (userId == null) {
+            throw new CommonException(ErrorCode.NOT_AUTHENTICATED);
+        }
+        User user = userService.findById(userId)
+                .orElseThrow(() -> new CommonException(ErrorCode.NOT_AUTHENTICATED));
+        return ResponseEntity.ok(AuthResponse.from(user));
+    }
+
+    @PostMapping("/logout")
+    @Operation(summary = "Invalidate the current session")
+    public ResponseEntity<Void> logout(HttpServletRequest httpRequest) {
+        HttpSession session = httpRequest.getSession(false);
+        if (session != null) {
+            session.invalidate();
+        }
+        SecurityContextHolder.clearContext();
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/resend-verification")
@@ -132,5 +159,18 @@ public class AuthController {
         User user = authService.resetPassword(request.email(), request.code(), request.newPassword());
         return ResponseEntity.ok(AuthResponse.from(user));
     }
-}
 
+    /**
+     * Rotate the session id (fixation protection) and bind the user to it.
+     * SessionAuthenticationFilter turns these attributes into an Authentication on later requests.
+     */
+    private void establishSession(HttpServletRequest httpRequest, User user) {
+        HttpSession existing = httpRequest.getSession(false);
+        if (existing != null) {
+            httpRequest.changeSessionId();
+        }
+        HttpSession session = httpRequest.getSession(true);
+        session.setAttribute("userId", user.getId());
+        session.setAttribute("userEmail", user.getEmail());
+    }
+}

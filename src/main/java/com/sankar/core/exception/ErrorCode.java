@@ -60,6 +60,7 @@ public enum ErrorCode {
     INVALID_RESET_CODE("16105", "Invalid or expired password reset code", HttpStatus.BAD_REQUEST),
     WEAK_PASSWORD("16106", "Password must be at least 8 characters long", HttpStatus.BAD_REQUEST),
     USE_OAUTH_LOGIN("16107", "This account uses social login. Please sign in with your social provider.", HttpStatus.BAD_REQUEST),
+    NOT_AUTHENTICATED("16108", "You are not signed in", HttpStatus.UNAUTHORIZED),
 
     // Channel errors
     CHANNEL_NOT_FOUND("17000", "Channel not found", HttpStatus.NOT_FOUND),

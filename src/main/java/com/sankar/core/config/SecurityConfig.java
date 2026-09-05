@@ -4,6 +4,7 @@ import com.sankar.core.storage.RustFsStorageAdapter;
 import com.sankar.core.storage.StorageAdapter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
@@ -135,6 +136,29 @@ public class SecurityConfig {
                 .addFilterAfter(rlsContextFilter, SessionAuthenticationFilter.class);
 
         return http.build();
+    }
+
+    /**
+     * SessionAuthenticationFilter and RlsContextFilter are {@code @Component}s, so Spring Boot would
+     * also register them as plain servlet filters that run *before* the Spring Security chain. That
+     * outer run marks the request as already filtered (OncePerRequestFilter), and the security chain
+     * then resets the SecurityContext, so the in-chain copy never sets the Authentication and every
+     * session-authenticated request to a protected endpoint fails with 401. Disabling the automatic
+     * registration keeps them exclusively inside the chain, in the order declared above.
+     */
+    @Bean
+    public FilterRegistrationBean<SessionAuthenticationFilter> sessionAuthenticationFilterRegistration(
+            SessionAuthenticationFilter filter) {
+        FilterRegistrationBean<SessionAuthenticationFilter> registration = new FilterRegistrationBean<>(filter);
+        registration.setEnabled(false);
+        return registration;
+    }
+
+    @Bean
+    public FilterRegistrationBean<RlsContextFilter> rlsContextFilterRegistration(RlsContextFilter filter) {
+        FilterRegistrationBean<RlsContextFilter> registration = new FilterRegistrationBean<>(filter);
+        registration.setEnabled(false);
+        return registration;
     }
 
     @Bean

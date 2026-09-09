@@ -1,35 +1,37 @@
 package com.sankar.core.config;
 
 /**
- * Thread-local context holder for Row Level Security (RLS).
- * Stores the current user ID that should be used for RLS policies.
+ * Thread-local context for PostgreSQL Row Level Security.
+ * HTTP requests set the user id; scheduled workers set {@link #runAsSystem()}.
  */
-public class RlsContext {
-    
-    private static final ThreadLocal<Long> currentUserId = new ThreadLocal<>();
-    
-    /**
-     * Set the current user ID for RLS policies.
-     * @param userId The user ID to set
-     */
+public final class RlsContext {
+
+    private static final ThreadLocal<Long> CURRENT_USER_ID = new ThreadLocal<>();
+    private static final ThreadLocal<Boolean> SYSTEM = new ThreadLocal<>();
+
+    private RlsContext() {}
+
     public static void setCurrentUserId(Long userId) {
-        currentUserId.set(userId);
+        CURRENT_USER_ID.set(userId);
     }
-    
-    /**
-     * Get the current user ID for RLS policies.
-     * @return The current user ID, or null if not set
-     */
+
     public static Long getCurrentUserId() {
-        return currentUserId.get();
+        return CURRENT_USER_ID.get();
     }
-    
+
     /**
-     * Clear the current user ID.
-     * Should be called after request processing is complete.
+     * Queue processors and other trusted jobs. Policies allow {@code app.system=true}.
      */
+    public static void runAsSystem() {
+        SYSTEM.set(Boolean.TRUE);
+    }
+
+    public static boolean isSystem() {
+        return Boolean.TRUE.equals(SYSTEM.get());
+    }
+
     public static void clear() {
-        currentUserId.remove();
+        CURRENT_USER_ID.remove();
+        SYSTEM.remove();
     }
 }
-

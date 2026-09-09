@@ -22,6 +22,22 @@ public interface ChannelJpaRepository extends JpaRepository<Channel, Long> {
     @Query("SELECT c FROM Channel c JOIN c.members m WHERE m.user.id = :userId AND c.workspace.id = :workspaceId")
     List<Channel> findChannelsByMemberIdAndWorkspaceId(@Param("userId") Long userId, @Param("workspaceId") Long workspaceId);
 
+    /**
+     * Named channels a workspace member may see: every public channel in the org,
+     * plus private channels (including groups) they belong to. DMs are excluded.
+     */
+    @Query("""
+            SELECT c FROM Channel c
+            WHERE c.workspace.id = :workspaceId
+              AND c.type <> com.sankar.core.model.enums.ChannelType.DM
+              AND (c.isPrivate = false
+                   OR EXISTS (SELECT m FROM ChannelMember m WHERE m.channel = c AND m.user.id = :userId))
+            ORDER BY c.name ASC
+            """)
+    List<Channel> findVisibleNamedChannels(
+            @Param("workspaceId") Long workspaceId,
+            @Param("userId") Long userId);
+
     boolean existsByWorkspaceIdAndName(Long workspaceId, String name);
 
     @Query("SELECT c FROM Channel c JOIN c.members m WHERE m.user.id = :userId AND c.workspace.id = :workspaceId ORDER BY c.lastMessageAt DESC NULLS LAST")

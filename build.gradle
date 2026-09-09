@@ -43,8 +43,12 @@ dependencies {
 
     implementation 'org.springframework.boot:spring-boot-starter-security'
     implementation 'org.springframework.boot:spring-boot-starter-mail'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
     testImplementation 'org.springframework.security:spring-security-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+    testImplementation 'org.testcontainers:junit-jupiter:1.21.3'
+    testImplementation 'org.testcontainers:postgresql:1.21.3'
 
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.0'
     implementation 'org.springframework.boot:spring-boot-starter-security-oauth2-client'
@@ -57,3 +61,8 @@ dependencies {
 tasks.named('test') {
     useJUnitPlatform()
 }
+
+// JVM tests/JAR must not require GraalVM AOT (native plugin wires it into the
+// default lifecycle and it fails without Docker / on repeated CGLIB generation).
+tasks.named('processAot').configure { enabled = false }
+tasks.named('processTestAot').configure { enabled = false }

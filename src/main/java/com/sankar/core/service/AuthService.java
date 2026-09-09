@@ -6,6 +6,7 @@ import com.sankar.core.exception.CommonException;
 import com.sankar.core.exception.ErrorCode;
 import com.sankar.core.repository.AuthTokenJpaRepository;
 import com.sankar.core.repository.UserJpaRepository;
+import com.sankar.core.security.AuthRateLimiter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
+import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.Optional;
 
@@ -29,6 +31,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
     private final UserService userService;
+    private final AuthRateLimiter authRateLimiter;
 
     private static final int VERIFICATION_CODE_LENGTH = 6;
     private static final int TOKEN_EXPIRY_MINUTES = 15;
@@ -38,7 +41,8 @@ public class AuthService {
      */
     @Transactional
     public User signup(String email, String password, String displayName) {
-        // Check if email already exists
+        throttle("signup:" + email.toLowerCase(), 5);
+
         if (userRepository.existsByEmail(email)) {
             throw new CommonException(ErrorCode.EMAIL_ALREADY_EXISTS);
         }
@@ -74,6 +78,7 @@ public class AuthService {
      */
     @Transactional
     public User verifyEmail(String email, String code) {
+        throttle("verify:" + email.toLowerCase(), 10);
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new CommonException(ErrorCode.USER_NOT_EXIST));
 
@@ -106,6 +111,7 @@ public class AuthService {
      */
     @Transactional
     public void resendVerificationCode(String email) {
+        throttle("resend:" + email.toLowerCase(), 5);
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new CommonException(ErrorCode.USER_NOT_EXIST));
 
@@ -129,6 +135,7 @@ public class AuthService {
      */
     @Transactional(readOnly = true)
     public User login(String email, String password) {
+        throttle("login:" + email.toLowerCase(), 10);
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new CommonException(ErrorCode.INVALID_CREDENTIALS));
 
@@ -156,6 +163,7 @@ public class AuthService {
      */
     @Transactional
     public void forgotPassword(String email) {
+        throttle("forgot:" + email.toLowerCase(), 5);
         Optional<User> userOpt = userRepository.findByEmail(email);
         
         if (userOpt.isEmpty()) {
@@ -188,6 +196,7 @@ public class AuthService {
      */
     @Transactional
     public User resetPassword(String email, String code, String newPassword) {
+        throttle("reset:" + email.toLowerCase(), 10);
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new CommonException(ErrorCode.USER_NOT_EXIST));
 
@@ -238,6 +247,12 @@ public class AuthService {
                 .expiresAt(OffsetDateTime.now().plusMinutes(TOKEN_EXPIRY_MINUTES))
                 .build();
         authTokenRepository.save(token);
+    }
+
+    private void throttle(String key, int maxAttempts) {
+        if (!authRateLimiter.tryAcquire(key, maxAttempts, Duration.ofMinutes(15))) {
+            throw new CommonException(ErrorCode.RATE_LIMITED);
+        }
     }
 
     /**

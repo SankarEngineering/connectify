@@ -4,18 +4,14 @@ import com.sankar.core.dto.WorkspaceDTOs.*;
 import com.sankar.core.entity.User;
 import com.sankar.core.entity.Workspace;
 import com.sankar.core.entity.WorkspaceMember;
-import com.sankar.core.exception.CommonException;
-import com.sankar.core.exception.ErrorCode;
-import com.sankar.core.service.UserService;
+import com.sankar.core.service.CurrentUserService;
 import com.sankar.core.service.WorkspaceService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,29 +19,25 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/workspaces")
 @RequiredArgsConstructor
-@Tag(name = "Workspace", description = "Workspace management endpoints")
+@Tag(name = "Workspace", description = "Workspace (organization) management endpoints")
 public class WorkspaceController {
 
     private final WorkspaceService workspaceService;
-    private final UserService userService;
+    private final CurrentUserService currentUserService;
 
     @PostMapping
     @Operation(summary = "Create a new workspace")
     public ResponseEntity<WorkspaceResponse> createWorkspace(
-            @RequestBody CreateWorkspaceRequest request,
-            @AuthenticationPrincipal OAuth2User principal,
-            HttpSession session) {
-        User currentUser = getCurrentUser(principal, session);
+            @Valid @RequestBody CreateWorkspaceRequest request) {
+        User currentUser = currentUserService.requireVerifiedUser();
         Workspace workspace = workspaceService.createWorkspace(request.name(), currentUser);
         return ResponseEntity.status(HttpStatus.CREATED).body(WorkspaceResponse.from(workspace));
     }
 
     @GetMapping
     @Operation(summary = "Get all workspaces for current user")
-    public ResponseEntity<WorkspaceListResponse> getMyWorkspaces(
-            @AuthenticationPrincipal OAuth2User principal,
-            HttpSession session) {
-        User currentUser = getCurrentUser(principal, session);
+    public ResponseEntity<WorkspaceListResponse> getMyWorkspaces() {
+        User currentUser = currentUserService.requireVerifiedUser();
         List<Workspace> workspaces = workspaceService.getWorkspacesForUser(currentUser.getId());
         List<WorkspaceResponse> responses = workspaces.stream()
                 .map(WorkspaceResponse::from)
@@ -55,13 +47,8 @@ public class WorkspaceController {
 
     @GetMapping("/{workspaceId}")
     @Operation(summary = "Get workspace by ID")
-    public ResponseEntity<WorkspaceDetailResponse> getWorkspace(
-            @PathVariable Long workspaceId,
-            @AuthenticationPrincipal OAuth2User principal,
-            HttpSession session) {
-        User currentUser = getCurrentUser(principal, session);
-
-        // Verify user is a member
+    public ResponseEntity<WorkspaceDetailResponse> getWorkspace(@PathVariable Long workspaceId) {
+        User currentUser = currentUserService.requireVerifiedUser();
         workspaceService.getMembership(workspaceId, currentUser.getId());
 
         Workspace workspace = workspaceService.getWorkspaceById(workspaceId);
@@ -81,33 +68,24 @@ public class WorkspaceController {
     @Operation(summary = "Update workspace")
     public ResponseEntity<WorkspaceResponse> updateWorkspace(
             @PathVariable Long workspaceId,
-            @RequestBody UpdateWorkspaceRequest request,
-            @AuthenticationPrincipal OAuth2User principal,
-            HttpSession session) {
-        User currentUser = getCurrentUser(principal, session);
+            @Valid @RequestBody UpdateWorkspaceRequest request) {
+        User currentUser = currentUserService.requireVerifiedUser();
         Workspace workspace = workspaceService.updateWorkspace(workspaceId, request.name(), currentUser);
         return ResponseEntity.ok(WorkspaceResponse.from(workspace));
     }
 
     @DeleteMapping("/{workspaceId}")
     @Operation(summary = "Delete workspace")
-    public ResponseEntity<Void> deleteWorkspace(
-            @PathVariable Long workspaceId,
-            @AuthenticationPrincipal OAuth2User principal,
-            HttpSession session) {
-        User currentUser = getCurrentUser(principal, session);
+    public ResponseEntity<Void> deleteWorkspace(@PathVariable Long workspaceId) {
+        User currentUser = currentUserService.requireVerifiedUser();
         workspaceService.deleteWorkspace(workspaceId, currentUser);
         return ResponseEntity.noContent().build();
     }
 
-    // Member management endpoints
     @GetMapping("/{workspaceId}/members")
     @Operation(summary = "Get workspace members")
-    public ResponseEntity<List<WorkspaceMemberResponse>> getMembers(
-            @PathVariable Long workspaceId,
-            @AuthenticationPrincipal OAuth2User principal,
-            HttpSession session) {
-        User currentUser = getCurrentUser(principal, session);
+    public ResponseEntity<List<WorkspaceMemberResponse>> getMembers(@PathVariable Long workspaceId) {
+        User currentUser = currentUserService.requireVerifiedUser();
         workspaceService.getMembership(workspaceId, currentUser.getId());
 
         List<WorkspaceMember> members = workspaceService.getWorkspaceMembers(workspaceId);
@@ -121,10 +99,8 @@ public class WorkspaceController {
     @Operation(summary = "Add member to workspace")
     public ResponseEntity<WorkspaceMemberResponse> addMember(
             @PathVariable Long workspaceId,
-            @RequestBody AddMemberRequest request,
-            @AuthenticationPrincipal OAuth2User principal,
-            HttpSession session) {
-        User currentUser = getCurrentUser(principal, session);
+            @Valid @RequestBody AddMemberRequest request) {
+        User currentUser = currentUserService.requireVerifiedUser();
         WorkspaceMember member = workspaceService.addMember(
                 workspaceId, request.userId(), request.role(), currentUser);
         return ResponseEntity.status(HttpStatus.CREATED).body(WorkspaceMemberResponse.from(member));
@@ -135,10 +111,8 @@ public class WorkspaceController {
     public ResponseEntity<WorkspaceMemberResponse> updateMemberRole(
             @PathVariable Long workspaceId,
             @PathVariable Long userId,
-            @RequestBody UpdateMemberRoleRequest request,
-            @AuthenticationPrincipal OAuth2User principal,
-            HttpSession session) {
-        User currentUser = getCurrentUser(principal, session);
+            @RequestBody UpdateMemberRoleRequest request) {
+        User currentUser = currentUserService.requireVerifiedUser();
         WorkspaceMember member = workspaceService.updateMemberRole(
                 workspaceId, userId, request.role(), currentUser);
         return ResponseEntity.ok(WorkspaceMemberResponse.from(member));
@@ -148,33 +122,9 @@ public class WorkspaceController {
     @Operation(summary = "Remove member from workspace")
     public ResponseEntity<Void> removeMember(
             @PathVariable Long workspaceId,
-            @PathVariable Long userId,
-            @AuthenticationPrincipal OAuth2User principal,
-            HttpSession session) {
-        User currentUser = getCurrentUser(principal, session);
+            @PathVariable Long userId) {
+        User currentUser = currentUserService.requireVerifiedUser();
         workspaceService.removeMember(workspaceId, userId, currentUser);
         return ResponseEntity.noContent().build();
     }
-
-    /**
-     * Get current user from either OAuth2 principal or session (for email/password auth).
-     */
-    private User getCurrentUser(OAuth2User principal, HttpSession session) {
-        // First try OAuth2 authentication
-        if (principal != null) {
-            String oauthId = principal.getName();
-            return userService.findByOauthId(oauthId)
-                    .orElseThrow(() -> new CommonException(ErrorCode.USER_NOT_EXIST));
-        }
-
-        // Then try session-based authentication (email/password)
-        Long userId = (Long) session.getAttribute("userId");
-        if (userId != null) {
-            return userService.findById(userId)
-                    .orElseThrow(() -> new CommonException(ErrorCode.USER_NOT_EXIST));
-        }
-
-        throw new CommonException(ErrorCode.USER_NOT_EXIST);
-    }
 }
-

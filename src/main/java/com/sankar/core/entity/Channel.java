@@ -38,6 +38,14 @@ public class Channel {
     @Column(nullable = false)
     private ChannelType type;
 
+    /**
+     * Private channels are visible only to members. Public channels are listed
+     * to every workspace member; posting still requires channel membership.
+     */
+    @Column(name = "is_private", nullable = false)
+    @Builder.Default
+    private boolean isPrivate = false;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;

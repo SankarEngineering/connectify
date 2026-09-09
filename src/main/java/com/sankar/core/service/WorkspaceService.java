@@ -23,6 +23,7 @@ public class WorkspaceService {
     private final WorkspaceJpaRepository workspaceRepository;
     private final WorkspaceMemberJpaRepository memberRepository;
     private final UserJpaRepository userRepository;
+    private final ChannelService channelService;
 
     @Transactional
     public Workspace createWorkspace(String name, User creator) {
@@ -41,6 +42,8 @@ public class WorkspaceService {
                 .build();
 
         memberRepository.save(ownerMember);
+
+        channelService.createDefaultGeneralChannel(workspace, creator);
 
         return workspace;
     }

@@ -2,9 +2,11 @@ package com.sankar.core.config;
 
 import com.sankar.core.service.PresenceService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.context.event.EventListener;
+import org.springframework.messaging.simp.config.ChannelRegistration;
 import org.springframework.messaging.simp.config.MessageBrokerRegistry;
 import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
 import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBroker;
@@ -24,14 +26,23 @@ public class WebSocketMessageBrokerConfig implements WebSocketMessageBrokerConfi
 
     private final PresenceService presenceService;
     private final WebSocketHandshakeHandler webSocketHandshakeHandler;
+    private final WebSocketAuthHandshakeInterceptor webSocketAuthHandshakeInterceptor;
+    private final StompChannelSecurityInterceptor stompChannelSecurityInterceptor;
+    private final String frontendUrl;
 
-    public WebSocketMessageBrokerConfig(@Lazy PresenceService presenceService,
-                                         WebSocketHandshakeHandler webSocketHandshakeHandler) {
+    public WebSocketMessageBrokerConfig(
+            @Lazy PresenceService presenceService,
+            WebSocketHandshakeHandler webSocketHandshakeHandler,
+            WebSocketAuthHandshakeInterceptor webSocketAuthHandshakeInterceptor,
+            StompChannelSecurityInterceptor stompChannelSecurityInterceptor,
+            @Value("${frontend.url}") String frontendUrl) {
         this.presenceService = presenceService;
         this.webSocketHandshakeHandler = webSocketHandshakeHandler;
+        this.webSocketAuthHandshakeInterceptor = webSocketAuthHandshakeInterceptor;
+        this.stompChannelSecurityInterceptor = stompChannelSecurityInterceptor;
+        this.frontendUrl = frontendUrl;
     }
 
-    // Track connected sessions to user IDs
     private final Map<String, Long> sessionUserMap = new ConcurrentHashMap<>();
 
     @Override
@@ -43,14 +54,22 @@ public class WebSocketMessageBrokerConfig implements WebSocketMessageBrokerConfi
 
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
+        String origin = frontendUrl == null ? "" : frontendUrl.trim();
         registry.addEndpoint("/ws/chat")
-                .setAllowedOriginPatterns("*")
+                .setAllowedOrigins(origin)
                 .setHandshakeHandler(webSocketHandshakeHandler)
+                .addInterceptors(webSocketAuthHandshakeInterceptor)
                 .withSockJS();
         registry.addEndpoint("/ws")
-                .setAllowedOriginPatterns("*")
+                .setAllowedOrigins(origin)
                 .setHandshakeHandler(webSocketHandshakeHandler)
+                .addInterceptors(webSocketAuthHandshakeInterceptor)
                 .withSockJS();
+    }
+
+    @Override
+    public void configureClientInboundChannel(ChannelRegistration registration) {
+        registration.interceptors(stompChannelSecurityInterceptor);
     }
 
     @EventListener
@@ -76,7 +95,6 @@ public class WebSocketMessageBrokerConfig implements WebSocketMessageBrokerConfi
 
         Long userId = sessionUserMap.remove(sessionId);
         if (userId != null) {
-            // Check if user has other active sessions
             boolean hasOtherSessions = sessionUserMap.containsValue(userId);
             if (!hasOtherSessions) {
                 presenceService.setUserOffline(userId);
@@ -86,11 +104,9 @@ public class WebSocketMessageBrokerConfig implements WebSocketMessageBrokerConfi
     }
 
     private Long extractUserId(Principal principal) {
-        // First check if it's our custom UserIdPrincipal
         if (principal instanceof WebSocketHandshakeHandler.UserIdPrincipal userIdPrincipal) {
             return userIdPrincipal.getUserId();
         }
-        // Fallback to parsing from principal name (which should be the user ID)
         if (principal != null) {
             try {
                 return Long.parseLong(principal.getName());
@@ -101,4 +117,3 @@ public class WebSocketMessageBrokerConfig implements WebSocketMessageBrokerConfi
         return null;
     }
 }
-

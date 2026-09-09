@@ -56,11 +56,7 @@ public class ChatService {
         Channel channel = channelRepository.findById(request.channelId())
                 .orElseThrow(() -> new CommonException(ErrorCode.CHANNEL_NOT_FOUND));
 
-        // Verify user is a member of the channel
-        boolean isMember = channelMemberRepository.existsByChannelIdAndUserId(channel.getId(), userId);
-        if (!isMember) {
-            throw new CommonException(ErrorCode.ACCESS_DENIED);
-        }
+        ensureCanPost(channel, sender);
 
         Message replyTo = null;
         if (request.replyToId() != null) {
@@ -97,16 +93,19 @@ public class ChatService {
         return toMessageResponse(message);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public MessageListResponse getMessages(Long userId, Long channelId, int page, int size) {
-        // Verify user is a member of the channel
-        boolean isMember = channelMemberRepository.existsByChannelIdAndUserId(channelId, userId);
-        if (!isMember) {
-            throw new CommonException(ErrorCode.ACCESS_DENIED);
-        }
+        Channel channel = channelRepository.findById(channelId)
+                .orElseThrow(() -> new CommonException(ErrorCode.CHANNEL_NOT_FOUND));
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new CommonException(ErrorCode.USER_NOT_FOUND));
+        ensureCanPost(channel, user);
+
+        int safePage = Math.max(0, page);
+        int safeSize = Math.min(100, Math.max(1, size));
 
         Page<Message> messagePage = messageRepository.findByChannelIdOrderBySentAtDesc(
-                channelId, PageRequest.of(page, size));
+                channelId, PageRequest.of(safePage, safeSize));
 
         List<MessageResponse> messages = messagePage.getContent().stream()
                 .map(this::toMessageResponse)
@@ -163,6 +162,7 @@ public class ChatService {
                 .workspace(workspace)
                 .name(dmName)
                 .type(ChannelType.DM)
+                .isPrivate(true)
                 .createdBy(currentUser)
                 .build();
 
@@ -396,6 +396,7 @@ public class ChatService {
                 channel.getWorkspace().getId(),
                 displayName,
                 channel.getType(),
+                channel.isPrivate(),
                 channel.getCreatedAt(),
                 channel.getLastMessageAt(),
                 lastMessageContent,
@@ -403,6 +404,23 @@ public class ChatService {
                 unreadCount,
                 memberInfos
         );
+    }
+
+    /**
+     * Private/DM/group: must already be a member. Public named channels: any
+     * workspace member may post, and is auto-joined so RLS message policies apply.
+     */
+    private void ensureCanPost(Channel channel, User user) {
+        Long userId = user.getId();
+        if (channelMemberRepository.existsByChannelIdAndUserId(channel.getId(), userId)) {
+            return;
+        }
+        if (channel.isPrivate() || channel.getType() == ChannelType.DM || channel.getType() == ChannelType.GROUP) {
+            throw new CommonException(ErrorCode.NOT_CHANNEL_MEMBER);
+        }
+        workspaceMemberRepository.findByWorkspaceIdAndUserId(channel.getWorkspace().getId(), userId)
+                .orElseThrow(() -> new CommonException(ErrorCode.USER_NOT_MEMBER));
+        createChannelMember(channel, user);
     }
 
     /**
@@ -527,6 +545,7 @@ public class ChatService {
                 .workspace(workspace)
                 .name(dmName)
                 .type(ChannelType.GROUP)
+                .isPrivate(true)
                 .createdBy(currentUser)
                 .build();
 

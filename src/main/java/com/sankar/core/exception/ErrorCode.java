@@ -60,10 +60,14 @@ public enum ErrorCode {
     INVALID_RESET_CODE("16105", "Invalid or expired password reset code", HttpStatus.BAD_REQUEST),
     WEAK_PASSWORD("16106", "Password must be at least 8 characters long", HttpStatus.BAD_REQUEST),
     USE_OAUTH_LOGIN("16107", "This account uses social login. Please sign in with your social provider.", HttpStatus.BAD_REQUEST),
+    NOT_AUTHENTICATED("16108", "You are not signed in", HttpStatus.UNAUTHORIZED),
+    RATE_LIMITED("16109", "Too many attempts. Please wait and try again", HttpStatus.TOO_MANY_REQUESTS),
 
     // Channel errors
     CHANNEL_NOT_FOUND("17000", "Channel not found", HttpStatus.NOT_FOUND),
     CHANNEL_ALREADY_EXISTS("17001", "A channel with this name already exists", HttpStatus.CONFLICT),
+    NOT_CHANNEL_MEMBER("17002", "You are not a member of this channel", HttpStatus.FORBIDDEN),
+    CANNOT_LEAVE_CHANNEL("17003", "The last remaining member cannot leave this channel", HttpStatus.BAD_REQUEST),
 
     // Message errors
     MESSAGE_NOT_FOUND("18000", "Message not found", HttpStatus.NOT_FOUND),

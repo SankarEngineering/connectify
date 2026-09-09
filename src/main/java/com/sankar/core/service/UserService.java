@@ -40,10 +40,12 @@ public class UserService {
 
         // Username is always null on creation - user must set it themselves
         User newUser = User.builder()
-                .displayName(displayName)
+                .displayName(displayName != null && !displayName.isBlank() ? displayName : "User")
                 .email(email)
                 .username(null)
                 .oauthId(oauthId)
+                .authProvider("OAUTH")
+                .emailVerified(true)
                 .build();
 
         User savedUser = userJpaRepository.save(newUser);

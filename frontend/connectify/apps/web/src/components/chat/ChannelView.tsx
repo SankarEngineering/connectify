@@ -136,8 +136,9 @@ function ChannelPane() {
 
   const display = channel ?? fromList
   const title = display?.name ?? "Channel"
-  const prefix = display && isWorkspaceChannel(display) ? "#" : ""
-  const ChannelIcon = display?.isPrivate ? Lock : Hash
+  const named = display ? isWorkspaceChannel(display) : false
+  const prefix = named ? "#" : ""
+  const ChannelIcon = named ? (display?.isPrivate ? Lock : Hash) : Users
 
   return (
     <section className="flex min-w-0 flex-1 flex-col" aria-label={title}>

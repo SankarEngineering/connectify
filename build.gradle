@@ -60,6 +60,8 @@ dependencies {
 
 tasks.named('test') {
     useJUnitPlatform()
+    // Ryuk bind-mounts the Docker API socket; Podman on macOS cannot mount that path.
+    environment 'TESTCONTAINERS_RYUK_DISABLED', 'true'
 }
 
 // JVM tests/JAR must not require GraalVM AOT (native plugin wires it into the

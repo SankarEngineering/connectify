@@ -33,6 +33,8 @@ spring:
       hibernate:
         format_sql: false
         dialect: org.hibernate.dialect.PostgreSQLDialect
+        connection:
+          handling_mode: DELAYED_ACQUISITION_AND_HOLD
 
   flyway:
     enabled: true

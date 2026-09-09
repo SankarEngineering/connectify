@@ -2,6 +2,7 @@ import { Hash, Plus } from "lucide-react"
 import { useState } from "react"
 
 import { CreateChannelDialog } from "@/components/chat/CreateChannelDialog.tsx"
+import { CreateGroupDialog } from "@/components/chat/CreateGroupDialog.tsx"
 import { StartDmDialog } from "@/components/chat/StartDmDialog.tsx"
 import { ChannelNav } from "@/components/shell/ChannelNav.tsx"
 import { UserFooter } from "@/components/shell/UserFooter.tsx"
@@ -20,6 +21,7 @@ export function Sidebar({ className, onNavigate }: SidebarProps) {
   const [query, setQuery] = useState("")
   const [createOpen, setCreateOpen] = useState(false)
   const [dmOpen, setDmOpen] = useState(false)
+  const [groupOpen, setGroupOpen] = useState(false)
 
   return (
     <aside
@@ -57,6 +59,7 @@ export function Sidebar({ className, onNavigate }: SidebarProps) {
           onQueryChange={setQuery}
           onCreateChannel={() => setCreateOpen(true)}
           onStartDm={() => setDmOpen(true)}
+          onCreateGroup={() => setGroupOpen(true)}
           onNavigate={onNavigate}
         />
       ) : null}
@@ -77,6 +80,7 @@ export function Sidebar({ className, onNavigate }: SidebarProps) {
 
       <UserFooter />
       <CreateChannelDialog open={createOpen} onClose={() => setCreateOpen(false)} />
+      <CreateGroupDialog open={groupOpen} onClose={() => setGroupOpen(false)} />
       <StartDmDialog open={dmOpen} onClose={() => setDmOpen(false)} />
     </aside>
   )

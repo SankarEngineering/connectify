@@ -1,5 +1,7 @@
 # Connectify design docs
 
+**Browser viewer:** [index.html](./index.html) — from this folder run `python3 -m http.server 8000` (or `npx --yes serve -p 8000`) and open http://localhost:8000/. Markdown in this folder stays the source of truth.
+
 Internal collaboration product (Slack-like). These documents describe the **current codebase** and remaining gaps. Labels:
 
 | Label | Meaning |

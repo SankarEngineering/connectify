@@ -7,6 +7,7 @@ import com.sankar.core.entity.User;
 import com.sankar.core.entity.Workspace;
 import com.sankar.core.exception.CommonException;
 import com.sankar.core.exception.ErrorCode;
+import com.sankar.core.model.enums.ChannelType;
 import com.sankar.core.repository.ChannelJpaRepository;
 import com.sankar.core.repository.ChannelMemberJpaRepository;
 import com.sankar.core.repository.MessageJpaRepository;
@@ -73,6 +74,35 @@ class ChannelServiceTest {
         assertThat(response.id()).isEqualTo(100L);
         assertThat(response.isPrivate()).isFalse();
         assertThat(response.workspaceId()).isEqualTo(10L);
+    }
+
+    @Test
+    void listChannelsReturnsPublicAndMemberPrivateRooms() {
+        when(workspaceMemberRepository.existsByWorkspaceIdAndUserId(10L, 1L)).thenReturn(true);
+        Channel general = Channel.builder()
+                .workspace(workspace)
+                .name("general")
+                .type(ChannelType.CHANNEL)
+                .isPrivate(false)
+                .createdBy(owner)
+                .build();
+        general.setId(100L);
+        Channel announce = Channel.builder()
+                .workspace(workspace)
+                .name("announce")
+                .type(ChannelType.ANNOUNCEMENT)
+                .isPrivate(false)
+                .createdBy(owner)
+                .build();
+        announce.setId(101L);
+        when(channelRepository.findVisibleNamedChannels(10L, 1L)).thenReturn(List.of(general, announce));
+        when(channelMemberRepository.findByChannelId(any())).thenReturn(List.of());
+        when(messageRepository.findByChannelIdOrderBySentAtDesc(any(), any(Pageable.class)))
+                .thenReturn(Page.empty());
+
+        List<ChannelResponse> channels = channelService.listChannels(10L, owner);
+
+        assertThat(channels).extracting(ChannelResponse::name).containsExactly("general", "announce");
     }
 
     @Test

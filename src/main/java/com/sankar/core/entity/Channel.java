@@ -35,7 +35,7 @@ public class Channel {
 
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "channel_type")
     private ChannelType type;
 
     /**

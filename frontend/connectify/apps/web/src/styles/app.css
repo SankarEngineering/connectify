@@ -3,6 +3,7 @@
 /*
  * Product tokens for the Slack-like shell. The sidebar stays navy in both
  * themes (classic messenger chrome); the transcript pane follows --background.
+ * Accent is indigo throughout — auth tabs, unread badges, focus rings, CTAs.
  */
 @theme inline {
   --color-shell: #070d17;
@@ -11,12 +12,15 @@
   --color-shell-panel: #0e1624;
   --color-shell-hover: #162033;
   --color-shell-active: #1c2c44;
-  --color-shell-border: rgb(51 65 85 / 0.65);
+  --color-shell-border: rgb(71 85 105 / 0.55);
   --color-shell-accent: #4f46e5;
   --color-shell-accent-hover: #4338ca;
+  --color-shell-accent-soft: #818cf8;
   --color-shell-fg: #f8fafc;
   --color-shell-muted: #94a3b8;
-  --color-shell-subtle: #64748b;
+  --color-shell-subtle: #7c8ea3;
+  --color-shell-danger: #f87171;
+  --color-shell-success: #34d399;
 }
 
 @layer base {
@@ -26,8 +30,13 @@
     height: 100%;
   }
 
+  html {
+    font-family: var(--font-sans);
+  }
+
   body {
     overflow: hidden;
+    letter-spacing: -0.011em;
   }
 
   dialog::backdrop {

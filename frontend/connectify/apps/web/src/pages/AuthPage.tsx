@@ -1,7 +1,7 @@
-import { MessageSquare } from "lucide-react"
-import { useState } from "react"
 import { Link, useNavigate } from "react-router"
+import { useState } from "react"
 
+import { BrandLockup } from "@/components/brand/BrandMark.tsx"
 import { LoginForm } from "@/components/auth/LoginForm.tsx"
 import { SignupForm } from "@/components/auth/SignupForm.tsx"
 import { VerifyEmailForm } from "@/components/auth/VerifyEmailForm.tsx"
@@ -24,9 +24,9 @@ const COPY: Record<AuthMode, { title: string; subtitle: string }> = {
 }
 
 const TAB_BASE =
-  "flex flex-1 items-center justify-center px-6 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-indigo-500 sm:px-10"
-const TAB_ACTIVE = `${TAB_BASE} border-b border-[#00A3FF] bg-shell-panel text-shell-fg`
-const TAB_INACTIVE = `${TAB_BASE} bg-shell-elevated text-shell-muted hover:text-shell-fg`
+  "flex flex-1 items-center justify-center px-5 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-shell-accent sm:px-8"
+const TAB_ACTIVE = `${TAB_BASE} border-b-2 border-shell-accent bg-shell-panel text-shell-fg`
+const TAB_INACTIVE = `${TAB_BASE} border-b-2 border-transparent bg-shell-elevated text-shell-muted hover:text-shell-fg`
 
 /**
  * Combined sign-in / sign-up screen. The active tab is driven by the route
@@ -49,26 +49,22 @@ export function AuthPage({ mode }: AuthPageProps) {
 
   return (
     <div className="flex h-full w-full overflow-y-auto bg-shell text-shell-fg">
-      {/* Brand panel */}
       <aside className="relative hidden w-1/2 min-h-full flex-col justify-between overflow-hidden bg-gradient-to-br from-indigo-950 via-shell-panel to-shell p-12 lg:flex">
         <div
           aria-hidden
-          className="pointer-events-none absolute -top-32 -left-32 size-[28rem] rounded-full bg-indigo-600/20 blur-3xl"
+          className="pointer-events-none absolute -top-32 -left-32 size-[28rem] rounded-full bg-shell-accent/20 blur-3xl"
         />
         <div
           aria-hidden
           className="pointer-events-none absolute -right-24 -bottom-24 size-[22rem] rounded-full bg-sky-500/10 blur-3xl"
         />
 
-        <Link to="/" className="relative flex items-center gap-3 text-lg font-semibold">
-          <span className="flex size-9 items-center justify-center rounded-lg bg-indigo-600">
-            <MessageSquare className="size-5" aria-hidden />
-          </span>
-          Connectify
+        <Link to="/" className="relative">
+          <BrandLockup size="lg" />
         </Link>
 
         <div className="relative max-w-md">
-          <h2 className="text-3xl leading-tight font-bold">
+          <h2 className="font-heading text-3xl leading-tight font-bold tracking-tight">
             Your organization&apos;s workspace.
           </h2>
           <p className="mt-4 text-sm leading-relaxed text-shell-muted">
@@ -82,19 +78,15 @@ export function AuthPage({ mode }: AuthPageProps) {
         </p>
       </aside>
 
-      {/* Form column */}
       <main className="flex min-h-full w-full items-center justify-center px-6 py-10 lg:w-1/2">
         <div className="flex w-full max-w-md flex-col gap-4">
-          <Link to="/" className="mb-2 flex items-center gap-2 text-base font-semibold lg:hidden">
-            <span className="flex size-8 items-center justify-center rounded-lg bg-indigo-600">
-              <MessageSquare className="size-4" aria-hidden />
-            </span>
-            Connectify
+          <Link to="/" className="mb-1 lg:hidden">
+            <BrandLockup size="md" />
           </Link>
 
-          <div className="flex flex-col pb-2">
-            <h1 className="text-left text-2xl font-bold">{copy.title}</h1>
-            <p className="text-left text-sm font-light text-shell-muted">{copy.subtitle}</p>
+          <div className="flex flex-col pb-1">
+            <h1 className="font-heading text-left text-2xl font-bold tracking-tight">{copy.title}</h1>
+            <p className="text-left text-sm text-shell-muted">{copy.subtitle}</p>
           </div>
 
           {pendingVerificationEmail ? (
@@ -104,7 +96,7 @@ export function AuthPage({ mode }: AuthPageProps) {
             />
           ) : (
             <>
-              <div role="tablist" aria-label="Sign in or sign up" className="flex overflow-hidden rounded-sm">
+              <div role="tablist" aria-label="Sign in or sign up" className="flex overflow-hidden rounded-md">
                 <button
                   type="button"
                   role="tab"
@@ -131,18 +123,18 @@ export function AuthPage({ mode }: AuthPageProps) {
                 <SignupForm onSignedUp={setPendingVerificationEmail} />
               )}
 
-              <p className="mt-2 text-center text-xs text-shell-subtle sm:text-sm">
+              <p className="mt-1 text-center text-xs text-shell-subtle sm:text-sm">
                 {isLogin ? (
                   <>
                     New to Connectify?{" "}
-                    <Link to="/signup" className="text-indigo-400 hover:text-indigo-300">
+                    <Link to="/signup" className="text-shell-accent-soft hover:text-shell-fg">
                       Create an account
                     </Link>
                   </>
                 ) : (
                   <>
                     Already have an account?{" "}
-                    <Link to="/login" className="text-indigo-400 hover:text-indigo-300">
+                    <Link to="/login" className="text-shell-accent-soft hover:text-shell-fg">
                       Sign in
                     </Link>
                   </>

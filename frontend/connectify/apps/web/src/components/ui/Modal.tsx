@@ -34,7 +34,7 @@ export function Modal({ open, title, description, onClose, children }: ModalProp
       onClick={(event) => {
         if (event.target === ref.current) onClose()
       }}
-      className="m-auto w-[min(100%,24rem)] rounded-xl border border-border bg-background p-0 text-foreground shadow-2xl"
+      className="m-auto w-[min(100%,24rem)] rounded-lg border border-border bg-background p-0 text-foreground shadow-2xl"
     >
       {open ? (
         <>

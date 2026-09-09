@@ -1,3 +1,4 @@
+import { Hash } from "lucide-react"
 import { useEffect, useMemo, useRef } from "react"
 
 import { Avatar } from "@/components/ui/Avatar.tsx"
@@ -69,6 +70,7 @@ export function MessageList({
   if (messages.length === 0) {
     return (
       <EmptyState
+        icon={Hash}
         title={`This is the start of ${emptyChannelName}`}
         description="Send a message to get the conversation going."
       />

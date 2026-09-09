@@ -60,13 +60,14 @@ export function ChannelNav({
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="px-3 py-2">
         <label className="relative block">
+          <span className="sr-only">Find a conversation</span>
           <Search className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-shell-subtle" aria-hidden />
           <input
             type="search"
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
             placeholder="Find a conversation"
-            className="h-8 w-full rounded-md border border-shell-border bg-shell-panel pr-2 pl-7 text-xs text-shell-fg outline-none placeholder:text-shell-subtle focus-visible:border-shell-accent"
+            className="h-8 w-full rounded-md border border-shell-border bg-shell-panel pr-2 pl-7 text-xs text-shell-fg outline-none placeholder:text-shell-subtle focus-visible:border-shell-accent focus-visible:ring-3 focus-visible:ring-shell-accent/30"
           />
         </label>
       </div>

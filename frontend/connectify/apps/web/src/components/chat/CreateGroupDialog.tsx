@@ -1,7 +1,15 @@
+import { Users } from "lucide-react"
 import { useMemo, useState, type FormEvent } from "react"
 import { useNavigate } from "react-router"
 
 import { Avatar } from "@/components/ui/Avatar.tsx"
+import {
+  checkboxClassName,
+  FormActions,
+  GhostButton,
+  PrimaryButton,
+  TextField,
+} from "@/components/ui/FormControls.tsx"
 import { Modal } from "@/components/ui/Modal.tsx"
 import { EmptyState } from "@/components/ui/StatusViews.tsx"
 import { useAuth } from "@/context/AuthProvider.tsx"
@@ -87,25 +95,21 @@ export function CreateGroupDialog({ open, onClose }: CreateGroupDialogProps) {
         <EmptyState
           title="No one to add"
           description="Invite teammates to this workspace first."
+          icon={Users}
           className="py-8"
         />
       ) : (
         <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-          <div>
-            <label htmlFor="group-name" className="text-sm font-medium">
-              Name
-            </label>
-            <input
-              id="group-name"
-              name="name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. project leads"
-              autoComplete="off"
-              maxLength={80}
-              className="mt-1.5 h-9 w-full rounded-md border border-input bg-transparent px-2.5 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40"
-            />
-          </div>
+          <TextField
+            id="group-name"
+            name="name"
+            label="Name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="e.g. project leads"
+            autoComplete="off"
+            maxLength={80}
+          />
           <fieldset>
             <legend className="text-sm font-medium">Members</legend>
             <ul className="mt-1.5 max-h-48 overflow-y-auto" aria-label="Workspace members">
@@ -118,7 +122,7 @@ export function CreateGroupDialog({ open, onClose }: CreateGroupDialogProps) {
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleMember(member.userId)}
-                        className="size-4 accent-indigo-600"
+                        className={checkboxClassName}
                       />
                       <Avatar name={member.userDisplayName} seed={member.userId} size="sm" />
                       <span className="min-w-0 flex-1 truncate">{member.userDisplayName}</span>
@@ -133,25 +137,19 @@ export function CreateGroupDialog({ open, onClose }: CreateGroupDialogProps) {
               {error}
             </p>
           ) : null}
-          <div className="flex justify-end gap-2 pt-1">
-            <button
-              type="button"
+          <FormActions>
+            <GhostButton
               onClick={() => {
                 reset()
                 onClose()
               }}
-              className="h-8 rounded-md px-3 text-sm text-muted-foreground hover:bg-muted"
             >
               Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="h-8 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
-            >
+            </GhostButton>
+            <PrimaryButton disabled={submitting}>
               {submitting ? "Creating…" : "Create group"}
-            </button>
-          </div>
+            </PrimaryButton>
+          </FormActions>
         </form>
       )}
     </Modal>

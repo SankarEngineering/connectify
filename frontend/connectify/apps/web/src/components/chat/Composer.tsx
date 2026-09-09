@@ -47,12 +47,12 @@ export function Composer({ channelName, disabled, sending, error, onSend }: Comp
   return (
     <form
       onSubmit={handleSubmit}
-      className="border-t border-border bg-background px-4 py-3"
+      className="border-t border-border bg-background px-4 py-2.5"
     >
       <label htmlFor="message-composer" className="sr-only">
         Message {channelName}
       </label>
-      <div className="flex items-end gap-2 rounded-lg border border-input bg-background px-3 py-2 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/30">
+      <div className="flex items-end gap-2 rounded-md border border-input bg-background px-3 py-1.5 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/30">
         <textarea
           id="message-composer"
           ref={textareaRef}

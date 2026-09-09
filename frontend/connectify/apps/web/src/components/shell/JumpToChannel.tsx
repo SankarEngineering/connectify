@@ -2,6 +2,7 @@ import { Hash } from "lucide-react"
 import { useMemo, useState, type KeyboardEvent } from "react"
 import { useNavigate } from "react-router"
 
+import { fieldInputClassName } from "@/components/ui/FormControls.tsx"
 import { Modal } from "@/components/ui/Modal.tsx"
 import { useWorkspace } from "@/context/WorkspaceProvider.tsx"
 import { isWorkspaceChannel } from "@/lib/chat-api.ts"
@@ -61,7 +62,7 @@ export function JumpToChannel({ open, onClose }: JumpToChannelProps) {
         placeholder="Find a channel or DM"
         aria-label="Jump to channel"
         autoFocus
-        className="h-9 w-full rounded-md border border-input bg-transparent px-2.5 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40"
+        className={fieldInputClassName}
       />
       <ul role="listbox" aria-label="Results" className="mt-2 max-h-72 overflow-y-auto">
         {filtered.length === 0 ? (

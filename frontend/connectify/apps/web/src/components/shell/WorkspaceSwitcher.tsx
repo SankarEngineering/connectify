@@ -2,6 +2,12 @@ import { Check, ChevronsUpDown, Plus } from "lucide-react"
 import { useEffect, useId, useRef, useState, type FormEvent } from "react"
 import { useNavigate } from "react-router"
 
+import {
+  FormActions,
+  GhostButton,
+  PrimaryButton,
+  TextField,
+} from "@/components/ui/FormControls.tsx"
 import { Modal } from "@/components/ui/Modal.tsx"
 import { useWorkspace } from "@/context/WorkspaceProvider.tsx"
 import { errorMessage } from "@/lib/api.ts"
@@ -151,40 +157,19 @@ function CreateWorkspaceDialog({
       description="A workspace is your team’s home for channels and messages."
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-        <div>
-          <label htmlFor="workspace-name" className="text-sm font-medium">
-            Workspace name
-          </label>
-          <input
-            id="workspace-name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Acme Engineering"
-            maxLength={100}
-            className="mt-1.5 h-9 w-full rounded-md border border-input bg-transparent px-2.5 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40"
-          />
-        </div>
-        {error ? (
-          <p role="alert" className="text-xs text-destructive">
-            {error}
-          </p>
-        ) : null}
-        <div className="flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="h-8 rounded-md px-3 text-sm text-muted-foreground hover:bg-muted"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            disabled={submitting}
-            className="h-8 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground disabled:opacity-60"
-          >
-            {submitting ? "Creating…" : "Create"}
-          </button>
-        </div>
+        <TextField
+          id="workspace-name"
+          label="Workspace name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="Acme Engineering"
+          maxLength={100}
+          error={error}
+        />
+        <FormActions>
+          <GhostButton onClick={onClose}>Cancel</GhostButton>
+          <PrimaryButton disabled={submitting}>{submitting ? "Creating…" : "Create"}</PrimaryButton>
+        </FormActions>
       </form>
     </Modal>
   )

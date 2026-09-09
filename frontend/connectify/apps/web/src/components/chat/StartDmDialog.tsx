@@ -1,12 +1,14 @@
+import { Users } from "lucide-react"
 import { useMemo, useState } from "react"
 import { useNavigate } from "react-router"
 
 import { Avatar } from "@/components/ui/Avatar.tsx"
+import { fieldInputClassName } from "@/components/ui/FormControls.tsx"
 import { Modal } from "@/components/ui/Modal.tsx"
+import { EmptyState } from "@/components/ui/StatusViews.tsx"
 import { useAuth } from "@/context/AuthProvider.tsx"
 import { useWorkspace } from "@/context/WorkspaceProvider.tsx"
 import { errorMessage } from "@/lib/api.ts"
-import { EmptyState } from "@/components/ui/StatusViews.tsx"
 
 interface StartDmDialogProps {
   open: boolean
@@ -63,7 +65,7 @@ export function StartDmDialog({ open, onClose }: StartDmDialogProps) {
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Search members"
         aria-label="Search members"
-        className="h-9 w-full rounded-md border border-input bg-transparent px-2.5 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40"
+        className={fieldInputClassName}
       />
       {error ? (
         <p role="alert" className="mt-2 text-xs text-destructive">
@@ -75,6 +77,7 @@ export function StartDmDialog({ open, onClose }: StartDmDialogProps) {
           <EmptyState
             title="No one to message"
             description="Invite teammates to this workspace first."
+            icon={Users}
             className="py-8"
           />
         ) : (

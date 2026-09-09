@@ -1,6 +1,13 @@
 import { useState, type FormEvent } from "react"
 import { useNavigate } from "react-router"
 
+import {
+  checkboxClassName,
+  FormActions,
+  GhostButton,
+  PrimaryButton,
+  TextField,
+} from "@/components/ui/FormControls.tsx"
 import { Modal } from "@/components/ui/Modal.tsx"
 import { useWorkspace } from "@/context/WorkspaceProvider.tsx"
 import { ApiError, ErrorCodes, errorMessage } from "@/lib/api.ts"
@@ -61,52 +68,31 @@ export function CreateChannelDialog({ open, onClose }: CreateChannelDialogProps)
       description="Public channels are visible to everyone in the workspace. Private channels are invite-only."
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-        <div>
-          <label htmlFor="channel-name" className="text-sm font-medium">
-            Name
-          </label>
-          <input
-            id="channel-name"
-            name="name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. product-updates"
-            autoComplete="off"
-            maxLength={80}
-            className="mt-1.5 h-9 w-full rounded-md border border-input bg-transparent px-2.5 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40"
-          />
-        </div>
+        <TextField
+          id="channel-name"
+          name="name"
+          label="Name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="e.g. product-updates"
+          autoComplete="off"
+          maxLength={80}
+          error={error}
+        />
         <label className="flex items-center gap-2 text-sm">
           <input
             type="checkbox"
             name="isPrivate"
             checked={isPrivate}
             onChange={(e) => setIsPrivate(e.target.checked)}
-            className="size-4 accent-indigo-600"
+            className={checkboxClassName}
           />
           Make private
         </label>
-        {error ? (
-          <p role="alert" className="text-xs text-destructive">
-            {error}
-          </p>
-        ) : null}
-        <div className="flex justify-end gap-2 pt-1">
-          <button
-            type="button"
-            onClick={onClose}
-            className="h-8 rounded-md px-3 text-sm text-muted-foreground hover:bg-muted"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            disabled={submitting}
-            className="h-8 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
-          >
-            {submitting ? "Creating…" : "Create"}
-          </button>
-        </div>
+        <FormActions>
+          <GhostButton onClick={onClose}>Cancel</GhostButton>
+          <PrimaryButton disabled={submitting}>{submitting ? "Creating…" : "Create"}</PrimaryButton>
+        </FormActions>
       </form>
     </Modal>
   )

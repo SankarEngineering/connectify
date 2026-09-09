@@ -4,6 +4,7 @@ import { useState } from "react"
 import { CreateChannelDialog } from "@/components/chat/CreateChannelDialog.tsx"
 import { CreateGroupDialog } from "@/components/chat/CreateGroupDialog.tsx"
 import { StartDmDialog } from "@/components/chat/StartDmDialog.tsx"
+import { BrandLockup } from "@/components/brand/BrandMark.tsx"
 import { ChannelNav } from "@/components/shell/ChannelNav.tsx"
 import { UserFooter } from "@/components/shell/UserFooter.tsx"
 import { WorkspaceSwitcher } from "@/components/shell/WorkspaceSwitcher.tsx"
@@ -30,7 +31,8 @@ export function Sidebar({ className, onNavigate }: SidebarProps) {
         className
       )}
     >
-      <div className="border-b border-shell-border px-2 py-2">
+      <div className="border-b border-shell-border px-3 py-2">
+        <BrandLockup size="sm" className="mb-1.5 text-shell-fg" />
         <WorkspaceSwitcher />
       </div>
 

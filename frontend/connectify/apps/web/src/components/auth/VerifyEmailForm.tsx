@@ -113,7 +113,7 @@ export function VerifyEmailForm({ email, onBack }: VerifyEmailFormProps) {
           type="button"
           onClick={handleResend}
           disabled={resending}
-          className="text-indigo-400 hover:text-indigo-300 disabled:opacity-60"
+          className="text-shell-accent-soft hover:text-shell-fg disabled:opacity-60"
         >
           {resending ? "Sending…" : "Resend code"}
         </button>

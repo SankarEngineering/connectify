@@ -13,7 +13,19 @@ Internal collaboration product (Slack-like). These documents describe the **curr
 
 The tenant entity is a **workspace** (`workspaces` table). Product language “organization” maps to workspace. Do not introduce a separate Organization table.
 
-HTTP shapes: **[api-contract.md](./api-contract.md)**. SPA: **[frontend.md](./frontend.md)**.
+HTTP shapes: **[api-contract.md](./api-contract.md)**. SPA: **[frontend.md](./frontend.md)**. Example UI: **[screenshots](./screenshots/)** in the [root README](../README.md#screenshots).
+
+## Screenshots
+
+Captured from the local SPA and this HTML viewer. Full captions: [root README](../README.md#screenshots).
+
+![App shell with #general](./screenshots/shell-general.png)
+
+![Docs ERD](./screenshots/docs-erd.png)
+
+- [Login](./screenshots/login.png) · [Signup](./screenshots/signup.png) · [Verify email](./screenshots/verify-email.png)
+- [Workspace gate](./screenshots/workspace-gate.png) · [Create channel](./screenshots/create-channel.png) · [Members](./screenshots/members.png)
+- [DM](./screenshots/dm.png) · [Group](./screenshots/group.png) · [Docs — Architecture](./screenshots/docs-architecture.png)
 
 ## Index
 

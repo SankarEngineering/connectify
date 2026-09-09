@@ -15,6 +15,8 @@ The Slack-like three-pane UI is **Implemented**. It talks to the REST contract i
 
 Logout is the sidebar footer (`POST /api/auth/logout`). Channel create and start-DM are dialogs on the shell. Named rooms come from `GET /api/workspaces/{id}/channels` (directory 500 from Hibernate vs `channel_type` is **fixed**). `GET /api/chat/workspaces/{id}/recent` supplies DMs only. Forgot-password and social buttons remain **disabled placeholders**.
 
+Example captures of these screens: [root README](../README.md#screenshots) and [docs README](./README.md#screenshots).
+
 ## Development
 
 From `frontend/connectify`:

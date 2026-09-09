@@ -16,13 +16,10 @@ Ship shape for the MVP: **environment + frontend `dist` + backend JAR**. Compose
 - JDK 17
 - Docker (for Postgres at minimum)
 - bun 1.4+ (frontend)
-- A local `application-dev.yml` if you use the default `dev` profile (`application.yml` sets `spring.profiles.active: dev`). That file is **gitignored**. A working local copy uses:
-  - `server.port: 10000`
-  - `jdbc:postgresql://localhost:5432/connectify` user/password `postgres`
-  - `frontend.url: http://localhost:3000`
-  - `app.email.enabled: false` unless Mailpit should send
 
-Without a profile that defines `spring.datasource.*` and `frontend.url`, the API will not start (`SecurityConfig` requires `frontend.url`).
+`application.yml` defaults: API port **10000**, `FRONTEND_URL=http://localhost:3000`, Hibernate user **`connectify_app` / `connectify_app`**, Flyway user **`postgres` / `postgres`**. Flyway creates `connectify_app` on first migrate. **Do not** point `SPRING_DATASOURCE_USERNAME` at `postgres` or FORCE RLS is a no-op.
+
+Optional gitignored `application-dev.yml` can still override those defaults.
 
 ---
 

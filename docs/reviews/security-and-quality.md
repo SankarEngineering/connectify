@@ -1,6 +1,6 @@
 # Security and quality review
 
-**Still open (hardening in flight):** `/ws/**` `permitAll`, RLS owner bypass (no `FORCE`), attachment IDOR. The three-pane SPA is **Implemented** and polls REST instead of STOMP; see [architecture.md](../architecture.md#open-risk-security-hardening-unfinished).
+**Hardening shipped:** `/ws/**` authenticated + STOMP channel ACL; FORCE RLS + `connectify_app`; attachment membership + RLS. **Still open:** `postgres` as pool user bypasses FORCE RLS; no cross-tenant Hibernate IT; per-JVM rate limits; 6-digit codes; rotate Flyway `connectify_app` password; CSRF off by design; JAR/`dist` CI gap. See [architecture.md](../architecture.md#open-risk-residual).
 
 Review of a **past git snapshot** (auth work + backend/frontend). Other agents own overlapping docs; this file is the security/quality action list.
 

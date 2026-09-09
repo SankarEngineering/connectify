@@ -3,6 +3,9 @@ package com.sankar.core.dto;
 import com.sankar.core.model.enums.ChannelType;
 import com.sankar.core.model.enums.MessageStatus;
 import com.sankar.core.model.enums.NotificationType;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -11,8 +14,8 @@ public class ChatDTOs {
 
     // Message DTOs
     public record SendMessageRequest(
-            Long channelId,
-            String content,
+            @NotNull Long channelId,
+            @NotBlank @Size(max = 8000) String content,
             Long replyToId,
             String idempotentKey,
             List<Long> attachmentIds
@@ -75,6 +78,7 @@ public class ChatDTOs {
             Long workspaceId,
             String name,
             ChannelType type,
+            boolean isPrivate,
             OffsetDateTime createdAt,
             OffsetDateTime lastMessageAt,
             String lastMessageContent,

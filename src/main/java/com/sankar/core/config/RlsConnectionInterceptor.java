@@ -1,46 +1,53 @@
 package com.sankar.core.config;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.hibernate.Session;
+import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Aspect that sets the PostgreSQL session variable for RLS before transactional methods.
- * This ensures that the RLS context is set within the same transaction/connection.
+ * Re-applies RLS GUCs on Hibernate's JDBC connection when a service method
+ * already holds one. Primary enforcement is {@link RlsAwareDataSource} on
+ * checkout (same pooled connection Hibernate uses). This aspect cannot sit
+ * inside {@code TransactionInterceptor} (both are lowest-precedence), so it
+ * is a best-effort refresh, not SET LOCAL by itself.
  */
 @Aspect
 @Component
-@Order(0) // Run before other aspects
+@Order(Ordered.LOWEST_PRECEDENCE - 10)
 @Slf4j
 public class RlsConnectionInterceptor {
 
-    @Autowired
-    private JdbcTemplate jdbcTemplate;
+    @PersistenceContext
+    private EntityManager entityManager;
 
-    /**
-     * Intercept all @Transactional methods in service classes and set RLS context.
-     */
     @Around("@annotation(transactional) && execution(* com.sankar.core.service..*(..))")
     public Object setRlsContext(ProceedingJoinPoint joinPoint, Transactional transactional) throws Throwable {
-        Long userId = RlsContext.getCurrentUserId();
-        
-        if (userId != null) {
-            try {
-                // SET LOCAL only affects the current transaction
-                jdbcTemplate.execute("SET LOCAL app.current_user_id = '" + userId + "'");
-                log.debug("Set RLS context for user ID: {} in method: {}", userId, joinPoint.getSignature().getName());
-            } catch (Exception e) {
-                log.warn("Failed to set RLS context: {}", e.getMessage());
-            }
-        }
-        
+        applyOnHibernateConnection();
         return joinPoint.proceed();
     }
-}
 
+    /**
+     * Re-apply GUCs on Hibernate's JDBC connection. Safe no-op when this aspect
+     * sits outside {@code TransactionInterceptor} and no connection is open yet;
+     * {@link RlsAwareDataSource} then applies them on checkout.
+     */
+    private void applyOnHibernateConnection() {
+        if (RlsContext.getCurrentUserId() == null && !RlsContext.isSystem()) {
+            return;
+        }
+        try {
+            Session session = entityManager.unwrap(Session.class);
+            session.doWork(RlsSession::apply);
+        } catch (Exception e) {
+            log.debug("RLS GUC not applied yet (connection may still be lazy): {}", e.getMessage());
+        }
+    }
+}

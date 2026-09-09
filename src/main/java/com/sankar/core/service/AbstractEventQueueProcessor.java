@@ -1,5 +1,6 @@
 package com.sankar.core.service;
 
+import com.sankar.core.config.RlsContext;
 import com.sankar.core.entity.EventQueue;
 import com.sankar.core.model.enums.EventQueueStatus;
 import com.sankar.core.model.enums.EventQueueType;
@@ -21,22 +22,27 @@ public abstract class AbstractEventQueueProcessor {
     }
 
     protected void processQueue(EventQueueType eventType, int batchSize, String queueName, QueueItemHandler handler) {
-        List<EventQueue> pendingItems = eventQueueRepository.findByTypeAndStatus(
-                eventType, EventQueueStatus.PENDING, batchSize);
+        RlsContext.runAsSystem();
+        try {
+            List<EventQueue> pendingItems = eventQueueRepository.findByTypeAndStatus(
+                    eventType, EventQueueStatus.PENDING, batchSize);
 
-        for (EventQueue queueItem : pendingItems) {
-            try {
-                queueItem.markProcessing();
-                eventQueueRepository.save(queueItem);
+            for (EventQueue queueItem : pendingItems) {
+                try {
+                    queueItem.markProcessing();
+                    eventQueueRepository.save(queueItem);
 
-                handler.handle(queueItem);
+                    handler.handle(queueItem);
 
-                queueItem.markCompleted();
-                eventQueueRepository.save(queueItem);
-            } catch (Exception e) {
-                log.error("Failed to process {} queue item {}: {}", queueName, queueItem.getId(), e.getMessage());
-                handleFailure(queueItem, queueName, e.getMessage());
+                    queueItem.markCompleted();
+                    eventQueueRepository.save(queueItem);
+                } catch (Exception e) {
+                    log.error("Failed to process {} queue item {}: {}", queueName, queueItem.getId(), e.getMessage());
+                    handleFailure(queueItem, queueName, e.getMessage());
+                }
             }
+        } finally {
+            RlsContext.clear();
         }
     }
 
@@ -67,11 +73,15 @@ public abstract class AbstractEventQueueProcessor {
     @Scheduled(cron = "0 0 3 * * ?") // Every day at 3 AM, clean up old completed events
     @Transactional
     public void cleanupOldEvents() {
-        // Delete completed events older than 7 days
-        OffsetDateTime cutoff = OffsetDateTime.now().minusDays(7);
-        int deleted = eventQueueRepository.deleteCompletedBefore(cutoff);
-        if (deleted > 0) {
-            log.info("Cleaned up {} old completed event queue items", deleted);
+        RlsContext.runAsSystem();
+        try {
+            OffsetDateTime cutoff = OffsetDateTime.now().minusDays(7);
+            int deleted = eventQueueRepository.deleteCompletedBefore(cutoff);
+            if (deleted > 0) {
+                log.info("Cleaned up {} old completed event queue items", deleted);
+            }
+        } finally {
+            RlsContext.clear();
         }
     }
 }

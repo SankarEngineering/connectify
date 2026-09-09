@@ -18,7 +18,7 @@ spring:
           github:
             client-id: ${CLIENT_ID}
             client-secret: ${CLIENT_SECRET}
-            scope: read:user
+            scope: read:user,user:email
             redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
         provider:
           github:
@@ -47,6 +47,9 @@ spring:
     baseline-on-migrate: true
     locations:
       - classpath:db/migration
+    url: ${SPRING_DATASOURCE_URL}
+    user: ${FLYWAY_USER}
+    password: ${FLYWAY_PASSWORD}
 
 server:
   port: ${SERVER_PORT:8080}

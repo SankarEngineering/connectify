@@ -3,6 +3,9 @@ package com.sankar.core.dto;
 import com.sankar.core.entity.Workspace;
 import com.sankar.core.entity.WorkspaceMember;
 import com.sankar.core.model.enums.WorkspaceRole;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 import java.util.List;
 
@@ -10,15 +13,15 @@ public class WorkspaceDTOs {
 
     // Request DTOs
     public record CreateWorkspaceRequest(
-            String name
+            @NotBlank @Size(min = 1, max = 100) String name
     ) {}
 
     public record UpdateWorkspaceRequest(
-            String name
+            @NotBlank @Size(min = 1, max = 100) String name
     ) {}
 
     public record AddMemberRequest(
-            Long userId,
+            @NotNull Long userId,
             WorkspaceRole role
     ) {}
 

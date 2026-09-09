@@ -1,0 +1,36 @@
+@import "@workspace/ui/globals.css";
+
+/*
+ * Product tokens for the Slack-like shell. The sidebar stays navy in both
+ * themes (classic messenger chrome); the transcript pane follows --background.
+ */
+@theme inline {
+  --color-shell: #070d17;
+  --color-shell-sidebar: #0b1220;
+  --color-shell-elevated: #101a2b;
+  --color-shell-panel: #0e1624;
+  --color-shell-hover: #162033;
+  --color-shell-active: #1c2c44;
+  --color-shell-border: rgb(51 65 85 / 0.65);
+  --color-shell-accent: #4f46e5;
+  --color-shell-accent-hover: #4338ca;
+  --color-shell-fg: #f8fafc;
+  --color-shell-muted: #94a3b8;
+  --color-shell-subtle: #64748b;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    overflow: hidden;
+  }
+
+  dialog::backdrop {
+    background: rgb(2 6 23 / 0.72);
+  }
+}

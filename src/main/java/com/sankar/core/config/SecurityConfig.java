@@ -4,6 +4,7 @@ import com.sankar.core.storage.RustFsStorageAdapter;
 import com.sankar.core.storage.StorageAdapter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
@@ -21,12 +22,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Properties;
 
@@ -39,13 +38,16 @@ public class SecurityConfig {
     private final CustomOAuth2UserService customOAuth2UserService;
     private final SessionAuthenticationFilter sessionAuthenticationFilter;
     private final RlsContextFilter rlsContextFilter;
+    private final OAuth2LoginSuccessHandler oauth2LoginSuccessHandler;
 
     public SecurityConfig(CustomOAuth2UserService customOAuth2UserService,
                           SessionAuthenticationFilter sessionAuthenticationFilter,
-                          RlsContextFilter rlsContextFilter) {
+                          RlsContextFilter rlsContextFilter,
+                          OAuth2LoginSuccessHandler oauth2LoginSuccessHandler) {
         this.customOAuth2UserService = customOAuth2UserService;
         this.sessionAuthenticationFilter = sessionAuthenticationFilter;
         this.rlsContextFilter = rlsContextFilter;
+        this.oauth2LoginSuccessHandler = oauth2LoginSuccessHandler;
     }
 
     @Value("${frontend.url}")
@@ -89,6 +91,9 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
+                // SPA is same-origin via the Vite/static proxy. Session cookie is HttpOnly +
+                // SameSite=Lax. CSRF is disabled because the browser never sends the cookie
+                // cross-site; do not switch the cookie to SameSite=None.
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .authorizeHttpRequests(auth -> auth
@@ -97,7 +102,7 @@ public class SecurityConfig {
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/swagger-ui/index.html").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/v3/api-docs").permitAll()
                         .requestMatchers("/swagger-resources/**", "/webjars/**").permitAll()
-                        .requestMatchers("/ws/**", "/ws/chat/**").permitAll()
+                        .requestMatchers("/ws/**", "/ws/chat/**").authenticated()
                         // Auth endpoints - allow unauthenticated access
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers(
@@ -113,7 +118,7 @@ public class SecurityConfig {
                 .oauth2Login(oauth2 ->
                         oauth2.userInfoEndpoint(userInfo ->
                                         userInfo.userService(customOAuth2UserService))
-                                .defaultSuccessUrl(frontendUrl, true)
+                                .successHandler(oauth2LoginSuccessHandler)
                 )
                 .exceptionHandling(exception -> exception
                         .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
@@ -137,6 +142,29 @@ public class SecurityConfig {
         return http.build();
     }
 
+    /**
+     * SessionAuthenticationFilter and RlsContextFilter are {@code @Component}s, so Spring Boot would
+     * also register them as plain servlet filters that run *before* the Spring Security chain. That
+     * outer run marks the request as already filtered (OncePerRequestFilter), and the security chain
+     * then resets the SecurityContext, so the in-chain copy never sets the Authentication and every
+     * session-authenticated request to a protected endpoint fails with 401. Disabling the automatic
+     * registration keeps them exclusively inside the chain, in the order declared above.
+     */
+    @Bean
+    public FilterRegistrationBean<SessionAuthenticationFilter> sessionAuthenticationFilterRegistration(
+            SessionAuthenticationFilter filter) {
+        FilterRegistrationBean<SessionAuthenticationFilter> registration = new FilterRegistrationBean<>(filter);
+        registration.setEnabled(false);
+        return registration;
+    }
+
+    @Bean
+    public FilterRegistrationBean<RlsContextFilter> rlsContextFilterRegistration(RlsContextFilter filter) {
+        FilterRegistrationBean<RlsContextFilter> registration = new FilterRegistrationBean<>(filter);
+        registration.setEnabled(false);
+        return registration;
+    }
+
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -150,24 +178,10 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-
-        // Clean up the frontend URL - remove any whitespace
         String cleanFrontendUrl = frontendUrl != null ? frontendUrl.trim() : "";
-
-        // Build the list of allowed origins
-        List<String> allowedOrigins = Arrays.asList(
-                cleanFrontendUrl,
-                "http://localhost:3000",
-                "http://localhost:5173",
-                "http://localhost:8080",
-                "https://bicolor-velva-singly.ngrok-free.dev"
-        );
-
-        log.info("CORS Configuration - Allowed Origins: {}", allowedOrigins);
-        log.info("Frontend URL from config: '{}' (length: {})", cleanFrontendUrl, cleanFrontendUrl.length());
-
-        configuration.setAllowedOrigins(allowedOrigins);
-        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
+        configuration.setAllowedOrigins(List.of(cleanFrontendUrl));
+        log.info("CORS allowed origin (FRONTEND_URL): {}", cleanFrontendUrl);
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setExposedHeaders(List.of("Authorization", "Set-Cookie"));
         configuration.setAllowCredentials(true);

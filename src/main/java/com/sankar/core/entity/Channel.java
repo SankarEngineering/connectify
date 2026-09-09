@@ -35,8 +35,16 @@ public class Channel {
 
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "channel_type")
     private ChannelType type;
+
+    /**
+     * Private channels are visible only to members. Public channels are listed
+     * to every workspace member; posting still requires channel membership.
+     */
+    @Column(name = "is_private", nullable = false)
+    @Builder.Default
+    private boolean isPrivate = false;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)

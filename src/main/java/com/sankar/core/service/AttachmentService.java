@@ -29,6 +29,7 @@ public class AttachmentService {
     private final MessageJpaRepository messageRepository;
     private final StorageAdapter storageService;
     private final ThumbnailService thumbnailService;
+    private final ChannelRealtimeAccessService channelRealtimeAccessService;
 
     // Allowed MIME types for attachments
     private static final Set<String> ALLOWED_MIME_TYPES = Set.of(
@@ -49,10 +50,10 @@ public class AttachmentService {
     private static final long MAX_FILE_SIZE = 50 * 1024 * 1024;
 
     @Transactional
-    public UploadAttachmentResponse uploadAttachment(Long messageId, MultipartFile file) {
+    public UploadAttachmentResponse uploadAttachment(Long messageId, MultipartFile file, Long userId) {
         Message message = messageRepository.findById(messageId)
                 .orElseThrow(() -> new CommonException(ErrorCode.MESSAGE_NOT_FOUND));
-
+        requireChannelAccess(message.getChannel().getId(), userId);
         return uploadAndSaveAttachment(message, file);
     }
 
@@ -180,10 +181,18 @@ public class AttachmentService {
         log.debug("File validation passed: {} ({}, {} bytes)", file.getOriginalFilename(), contentType, file.getSize());
     }
 
+    private void requireChannelAccess(Long channelId, Long userId) {
+        if (!channelRealtimeAccessService.canAccessRealtime(userId, channelId)) {
+            throw new CommonException(ErrorCode.ACCESS_DENIED);
+        }
+    }
+
     @Transactional(readOnly = true)
-    public Attachment getAttachment(Long attachmentId) {
-        return attachmentRepository.findById(attachmentId)
+    public Attachment getAttachment(Long attachmentId, Long userId) {
+        Attachment attachment = attachmentRepository.findById(attachmentId)
                 .orElseThrow(() -> new CommonException(ErrorCode.NOT_FOUND));
+        requireChannelAccess(attachment.getMessage().getChannel().getId(), userId);
+        return attachment;
     }
 
     @Transactional(readOnly = true)

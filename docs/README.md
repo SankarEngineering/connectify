@@ -27,6 +27,7 @@ HTTP shapes: **[api-contract.md](./api-contract.md)**. SPA: **[frontend.md](./fr
 | [sequence-messaging.md](./sequence-messaging.md) | Load channels, send message, list messages (authz + RLS) |
 | [erd.md](./erd.md) | PostgreSQL entity-relationship diagram |
 | [deployment.md](./deployment.md) | Local and production: env, Vite `dist`, Gradle JAR |
+| [local-run.md](./local-run.md) | Clone/run scripts: `setup-local`, `run-local`, `watch-build-host` |
 | [release.md](./release.md) | Branch, when to commit, annotated SemVer tags |
 | [env.md](./env.md) | Environment variable catalog (names aligned with the repo) |
 | [principles.md](./principles.md) | Engineering principles |

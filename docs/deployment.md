@@ -21,6 +21,14 @@ Ship shape for the MVP: **environment + frontend `dist` + backend JAR**. Compose
 
 Optional gitignored `application-dev.yml` can still override those defaults.
 
+**Scripts:** after clone, [local-run.md](./local-run.md):
+
+```bash
+./scripts/setup-local.sh
+./scripts/run-local.sh          # interactive laptop
+./scripts/watch-build-host.sh   # other laptop: pull + rebuild + restart
+```
+
 ---
 
 ## Local development

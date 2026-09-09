@@ -42,4 +42,5 @@ src/main/resources/application-dev.yml
 
 # Local environment overrides
 .env
+.run/
 .DS_Store

@@ -38,6 +38,8 @@ HTTP shapes: **[api-contract.md](./api-contract.md)**. SPA: **[frontend.md](./fr
 | Data | PostgreSQL 16, Flyway under `src/main/resources/db/migration` |
 | Session | Servlet `HttpSession` + `JSESSIONID` cookie (not JWT) |
 | Isolation | PostgreSQL FORCE RLS + role `connectify_app` + `RlsAwareDataSource` GUCs |
+| Mail (optional) | SMTP via Spring Mail; local Mailpit on compose |
+| Objects (optional) | RustFS (S3-compatible) for attachments |
 
 ## What is true now vs remaining work
 

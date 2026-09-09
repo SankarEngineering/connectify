@@ -16,14 +16,16 @@ REST request/response shapes: **[api-contract.md](./api-contract.md)**. SPA rout
 | --- | --- |
 | Email/password signup, verify (6-digit), login, logout, `/api/auth/me` | `AuthController`, `AuthService`, SPA `AuthPage` |
 | Servlet session (`userId`, `userEmail`) + `JSESSIONID` | `AuthController.establishSession`, `SessionAuthenticationFilter` |
-| GitHub OAuth login (API only) | `SecurityConfig.oauth2Login`, `CustomOAuth2UserService` |
-| Workspaces, members, email invites, invite links | `/api/workspaces`, `/api/invites`, `/api/invite-links`. Create seeds public `#general` (`ChannelService.createDefaultGeneralChannel`) |
-| Named public/private channels, directory, join, auto-join | `ChannelController`, `ChannelService`. `channels.is_private`. Public: visible to all workspace members; open/join/send/list auto-adds `channel_members` so RLS can allow message rows |
-| DMs, groups, messages, search, read receipts | `ChatController`, `ChatService` (`POST /api/chat/messages`, `GET .../messages`) |
-| STOMP broker, typing, presence, async message fan-out | `/ws`, `/ws/chat`, `MessageQueueProcessor` — **Open risk** (see below) |
-| PostgreSQL schema (Flyway) + RLS policies | `db/migration`, `Rls*` classes — **Open risk** (not FORCE) |
+| GitHub OAuth | `SecurityConfig.oauth2Login`, `CustomOAuth2UserService`. `GET /api/auth/me` treats OAuth as signed-in; `requireVerifiedUser` treats OAuth as verified |
+| Workspaces, members, email invites, invite links | `/api/workspaces`, `/api/invites`, `/api/invite-links`. Create seeds public `#general` |
+| Named public/private channels, directory, join, auto-join | `ChannelController`, `ChannelService`. `channels.is_private` |
+| DMs, groups, messages, search, read receipts | `ChatController`, `ChatService` |
+| STOMP broker + membership ACL | `/ws`, `/ws/chat` **authenticated**. SockJS origin = `FRONTEND_URL`. `StompChannelSecurityInterceptor` on CONNECT/SUBSCRIBE/SEND. Handshake principal is numeric user id (session or OAuth) |
+| PostgreSQL FORCE RLS + app role | Flyway `V20260909140000`: `FORCE ROW LEVEL SECURITY`; role `connectify_app` (`NOSUPERUSER`, `NOBYPASSRLS`). Runtime pool: `SPRING_DATASOURCE_USERNAME=connectify_app`. GUCs on checkout: `RlsAwareDataSource` / `RlsSession` |
+| Attachments | `AttachmentService` requires channel access; `attachments` RLS via parent `messages.channel_id` |
+| Auth throttling + validation | `AuthRateLimitFilter` / `AuthRateLimiter` (in-memory, `16109`); `spring-boot-starter-validation` |
 | Optional SMTP (Mailpit in Compose) and RustFS object storage | `docker-compose.yml`, `EmailQueueProcessor` |
-| SPA: auth + workspace gate + three-pane chat | `/login`, `/signup`, `/`, `/w/:workspaceId/c/:channelId`. `WorkspaceGate`, `AppShell` (sidebar, transcript, composer, members), create channel, DMs, logout. Polls REST (~6s); no STOMP. Build: `bun run build` → `frontend/connectify/apps/web/dist`. See [frontend.md](./frontend.md) |
+| SPA: auth + workspace gate + three-pane chat | `/login`, `/signup`, `/`, `/w/:workspaceId/c/:channelId`. Polls REST (~6s); STOMP is available but unused by the SPA. See [frontend.md](./frontend.md) |
 
 Org/channel/message HTTP APIs require a **verified** session (`CurrentUserService.requireVerifiedUser()`).
 
@@ -37,19 +39,22 @@ Org/channel/message HTTP APIs require a **verified** session (`CurrentUserServic
 | Remember-me | Checkbox is local UI state; session timeout is unchanged |
 | SPA fallback for `/login` when served from the JAR | Security permits `/`, `/index.html`, `/assets/**`; client routes (`/login`, `/w/...`) still need a resource handler |
 
-### Open risk (security hardening unfinished)
+### Open risk (residual)
 
-These stay labeled risk until the security track lands. They are **not** “unimplemented product APIs.”
+Hardening for WS auth, FORCE RLS, and attachment membership **shipped**. These remain:
 
 | Finding | Reality today |
 | --- | --- |
-| WebSocket | `/ws/**` is `permitAll`. No STOMP `SUBSCRIBE`/`SEND` membership interceptor. `MessageQueueProcessor` publishes to `/topic/channel.{id}`. Handshake specializes OAuth2, not email sessions |
-| RLS bypass | Policies are `ENABLE` not `FORCE`. Compose uses table-owner `postgres`, which bypasses RLS. Java membership checks are the reliable control. Processors also run as owner |
-| Attachment IDOR | `AttachmentController` only proves *a* session exists, then loads by `messageId` / `attachmentId`. `attachments` has no RLS. Any authenticated user can upload to or download any message’s files |
+| Superuser / owner login | Connecting as `postgres` still bypasses FORCE RLS. The **Hibernate pool must** use `connectify_app` (`SPRING_DATASOURCE_USERNAME`). Flyway should keep `FLYWAY_USER=postgres` for migrations |
+| Tests | No cross-tenant Hibernate integration test that user A cannot `findById` user B’s message |
+| Auth codes | In-memory rate limiter is per-JVM (does not share across replicas). Codes remain 6 digits |
+| Role secret | `connectify_app` password is created in Flyway (`V20260909140000`) — rotate outside local/dev |
+| CSRF | Still **off by design**; cookie is `HttpOnly` + `SameSite=Lax`. Do not set `SameSite=None` |
+| Packaging | JAR copy of frontend `dist` / CI still pointing at deleted `src/ui/message` |
 
 ### Beyond MVP (API exists, not first UI)
 
-Attachments (blocked for product use by IDOR above), thumbnails, full-text search, notifications table, presence, message idempotency keys, file chunks in Postgres.
+Attachments (membership + RLS **Implemented**; no first-class SPA uploader), thumbnails, full-text search, notifications table, presence, message idempotency keys, file chunks in Postgres.
 
 ---
 
@@ -116,7 +121,7 @@ flowchart TB
 - Dev: `bun run dev` (or `bun run --filter=web dev`) → Vite on **3000**, proxy to API via `VITE_BACKEND_URL` (default `http://localhost:10000`).
 - Build: `bun run build` → `apps/web/dist`. Cross-origin API prefix: `VITE_API_URL` (empty = same-origin `/api`).
 - Routes **Implemented**: `/login`, `/signup`, `/` (workspace gate), `/w/:workspaceId/c/:channelId` (three-pane shell). Clients: `auth-api.ts`, `workspace-api.ts`, `chat-api.ts`.
-- Realtime: HTTP poll, not STOMP (**Open risk** on `/ws/**`).
+- Realtime: HTTP poll in the SPA; STOMP is **Implemented** on the API (`/ws/**` authenticated, channel ACL) but unused by the UI.
 
 ### API (`./gradlew`)
 
@@ -138,7 +143,7 @@ flowchart TB
 
 ### Object storage (optional)
 
-- Compose `rustfs`. Attachments are **Beyond MVP** for the first UI and **Open risk** (IDOR) until download/upload checks channel membership.
+- Compose `rustfs`. Attachments have membership checks + RLS (**Implemented**); the first UI does not upload files.
 
 ---
 
@@ -164,12 +169,13 @@ flowchart TB
 | Component | Role |
 | --- | --- |
 | `SessionAuthenticationFilter` | If `HttpSession.userId` + `userEmail` exist, set `UsernamePasswordAuthenticationToken` (principal = `Long` userId, `ROLE_USER`) |
-| `RlsContextFilter` | Copy user id into `RlsContext` ThreadLocal; skip `/api/auth/**`, swagger, actuator, `/ws` |
+| `RlsAwareDataSource` | Wraps the pool; on checkout sets `app.current_user_id` / `app.system` via `RlsSession` on the **same** connection Hibernate uses |
+| `RlsContextFilter` | Copy user id into `RlsContext` ThreadLocal; skip `/api/auth/**`, swagger, actuator, `/ws` (STOMP interceptor sets RLS for messaging) |
 | `RlsControllerGuardAspect` | All `com.sankar.core.controller.*` except `AuthController` require `RlsContext` |
-| `RlsConnectionInterceptor` | Around `@Transactional` **service** methods: `SET LOCAL app.current_user_id` |
-| Both filters | `@Component` auto-registration is **disabled** so they run only inside the Security filter chain (otherwise `OncePerRequestFilter` skips the in-chain copy and every session request 401s) |
+| `RlsConnectionInterceptor` | Belt-and-suspenders `SET LOCAL` on `@Transactional` service methods |
+| Both servlet filters | Auto-registration **disabled** so they run only inside the Security filter chain |
 
-`CookieCsrfTokenRepository` is imported in `SecurityConfig` but CSRF is **disabled**. Session cookie + `SameSite=Lax` is the current CSRF stance.
+CSRF is **off by design**. Session cookie: `HttpOnly`, `SameSite=Lax`. Do not set `SameSite=None`. Auth POSTs are rate-limited in-process (`16109`).
 
 ---
 
@@ -178,10 +184,10 @@ flowchart TB
 1. `POST /api/auth/signup` — create `users` (`auth_provider=EMAIL`, `email_verified=false`), `auth_tokens` EMAIL_VERIFICATION, queue mail. **No session.**
 2. `POST /api/auth/verify-email` — mark verified, `establishSession` (session fixation: `changeSessionId`).
 3. `POST /api/auth/login` — BCrypt match; reject unverified (`16102`) and OAuth-only accounts (`16107`); then `establishSession`.
-4. Later requests — cookie → session attributes → SecurityContext → RLS.
+4. Later requests — cookie → session attributes → SecurityContext → RLS. `GET /api/auth/me` also accepts GitHub OAuth (`OAuth2User`) and treats that user as signed-in.
 5. `POST /api/auth/logout` — invalidate session, clear SecurityContext. Spring also exposes `/logout`.
 
-GitHub: `/oauth2/authorization/github` → `defaultSuccessUrl(frontendUrl)`.
+GitHub: `/oauth2/authorization/github` → `defaultSuccessUrl(frontendUrl)`. OAuth users are treated as verified for org/channel/message APIs.
 
 ---
 
@@ -194,13 +200,13 @@ Named channels have `is_private`:
 - **Public** (`false`, including `#general`): listed for every workspace member. Opening (`GET /api/channels/{id}`), `POST .../join`, or first send/list **auto-joins** so `channel_members` exists before message RLS.
 - **Private** (`true`; DMs/groups are stored private): only existing `channel_members` may list, open, or post.
 
-Message RLS still requires channel membership and `sender_id = current_app_user_id()` on insert — that is why public auto-join exists.
+Message RLS requires channel membership and `sender_id = current_app_user_id()` on insert — that is why public auto-join exists. Attachment RLS follows the parent message’s channel.
 
-Tables **with** RLS: `workspace_members`, `channels`, `channel_members`, `messages`, `notifications`, `invite_links`.
+**FORCE RLS is Implemented** on `workspace_members`, `channels`, `channel_members`, `messages`, `notifications`, `invite_links`, `attachments`. Queue processors set `app.system=true` for the system-bypass policies.
 
-Tables **without** RLS: `users`, `workspaces`, `invites`, `attachments`, `auth_tokens`, queues, `file_*`. Isolation there is service-layer only. **Open risk:** attachment IDOR; owner-role RLS bypass (see Implemented vs MVP target).
+Runtime JDBC user **must** be `connectify_app`. Superuser `postgres` still bypasses FORCE RLS (**Open risk** if `SPRING_DATASOURCE_USERNAME` is wrong). Flyway uses `FLYWAY_USER` (default `postgres`) to migrate.
 
-`RlsConnectionInterceptor` only wraps `com.sankar.core.service` methods annotated `@Transactional`. Service methods **without** that annotation do not set `SET LOCAL` (e.g. `WorkspaceService.getWorkspacesForUser`).
+Tables **without** RLS: `users`, `workspaces`, `invites`, `auth_tokens`, queues, `file_*`. Isolation there is service-layer only.
 
 ---
 

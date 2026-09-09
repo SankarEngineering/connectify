@@ -1,22 +1,18 @@
 # Messaging sequences
 
-HTTP shapes: [api-contract.md](./api-contract.md). Workspace/channel/message REST and the three-pane SPA (`/w/:workspaceId/c/:channelId`) are **Implemented**. The SPA polls HTTP; it does not open STOMP.
+HTTP shapes: [api-contract.md](./api-contract.md). Workspace/channel/message REST and the three-pane SPA (`/w/:workspaceId/c/:channelId`) are **Implemented**. The SPA polls HTTP; STOMP is authenticated and membership-gated on the API.
 
-All chat HTTP APIs require a **verified** session (`CurrentUserService.requireVerifiedUser()`), Security authentication, and `RlsContext` (`RlsControllerGuardAspect`). `ChatService` / `ChannelService` methods used here are `@Transactional`, so `RlsConnectionInterceptor` runs `SET LOCAL app.current_user_id` before JPA.
+All chat HTTP APIs require a **verified** session (`CurrentUserService.requireVerifiedUser()`), Security authentication, and `RlsContext` (`RlsControllerGuardAspect`). Hibernate connections get `app.current_user_id` from `RlsAwareDataSource` on checkout.
 
 Defense in depth (HTTP):
 
 1. Java: workspace membership; private/DM/GROUP require `channel_members`; public named channels auto-join workspace members (`ensureCanPost` / `getChannel`)
-2. RLS on `channels`, `channel_members`, `messages`
+2. FORCE RLS on `channels`, `channel_members`, `messages`, `attachments` when the pool user is `connectify_app`
 
 Message **select** RLS: `channel_id IN (SELECT channel_id FROM channel_members WHERE user_id = current_app_user_id())`.  
 Message **insert** RLS: same, **and** `sender_id = current_app_user_id()`. Public auto-join exists so those policies can succeed.
 
-**Open risk (hardening unfinished):**
-
-- STOMP `/ws/**` is `permitAll`. Handshake specializes OAuth2. Topics `/topic/channel.{id}` are not membership-gated.
-- RLS is not `FORCE`; Compose `postgres` owner bypasses policies. Processors also run as owner.
-- Attachment upload/download is IDOR (`attachments` has no RLS; controller does not check channel membership).
+**Open risk (residual):** connecting as `postgres` bypasses FORCE RLS — `SPRING_DATASOURCE_USERNAME` must be `connectify_app`. No cross-tenant Hibernate IT. Processors set `app.system=true` for queue work.
 
 ---
 
@@ -108,9 +104,9 @@ sequenceDiagram
     Svc->>Q: INSERT MESSAGE payload messageId
     Svc-->>SPA: 200 MessageResponse
     Proc->>Q: poll PENDING MESSAGE
-    Proc->>DB: load message (processor as DB owner; RLS bypass Open risk)
+    Proc->>DB: load message (app.system=true bypass policies)
     Proc->>WS: NEW_MESSAGE
-    Note over WS: Open risk: /ws/** permitAll, no subscribe ACL
+    Note over WS: Subscribe ACL: channel membership
     Proc->>DB: increment unread except sender
     Proc->>DB: notifications for offline members
   end
@@ -142,10 +138,10 @@ sequenceDiagram
   else member after auto-join
     Svc->>DB: SELECT messages WHERE channel_id ORDER BY sent_at DESC
     Note over DB: messages_select_policy uses channel_members
-    Note over DB: Open risk: postgres owner bypasses RLS
+    Note over DB: FORCE RLS applies if pool user is connectify_app
     DB-->>Svc: page
     Svc-->>SPA: 200 { messages, hasMore }
   end
 ```
 
-Java checks (plus auto-join) are the reliable control until FORCE RLS and a non-owner runtime role land.
+Java membership checks plus FORCE RLS (when the pool is `connectify_app`) both apply. Logging in as `postgres` still bypasses RLS.

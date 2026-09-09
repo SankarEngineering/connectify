@@ -2,31 +2,33 @@
 
 Canonical names used by Spring (`application*.yml`), Compose, Vite, and CI. Do not invent aliases in scripts.
 
-Local secrets stay in gitignored files: `.env` (Compose/RustFS) and `src/main/resources/application-dev.yml` (default `dev` profile). This file is documentation only; `.env.example` is owned by other workstreams and currently lists only RustFS keys.
+Local secrets stay in gitignored files: `.env` (Compose/RustFS) and optional `src/main/resources/application-dev.yml`. `application.yml` now carries local defaults so `bootRun` can start without a gitignored profile.
 
 ## Profiles
 
-`application.yml` sets `spring.profiles.active: dev`.
+`application.yml` sets `spring.profiles.active: ${SPRING_PROFILES_ACTIVE:dev}`.
 
 | Profile | File | Typical use |
 | --- | --- | --- |
-| `dev` | `application-dev.yml` (gitignored; not in the tree for new clones) | `./gradlew bootRun` on a laptop |
+| `dev` (default) | `application.yml` defaults; optional gitignored `application-dev.yml` | `./gradlew bootRun` on a laptop |
 | `docker` | `application-docker.yml` | API in a container talking to Compose Postgres |
-| `prod` | `application-prod.yml` | Packaged JAR; all secrets from the environment |
+| `prod` | `application-prod.yml` | Packaged JAR; secrets from the environment |
 
-`application.yml` itself only has mail, RustFS, and actuator defaults. Datasource, `frontend.url`, and OAuth live on a profile file. **Without `application-dev.yml` or another profile that defines them, `bootRun` will not start.**
+**The Hibernate pool must use `connectify_app`.** Connecting as `postgres` bypasses FORCE RLS. Flyway should keep using `FLYWAY_USER=postgres` to apply migrations.
 
 ## Backend (Spring)
 
 | Variable | Used by | Default / notes |
 | --- | --- | --- |
 | `SPRING_PROFILES_ACTIVE` | Boot | `dev` from `application.yml`; compose example uses `docker` |
-| `SERVER_PORT` | `prod`, `docker` | `8080`. Local gitignored `dev` profile uses **10000** (Vite proxy default). |
+| `SERVER_PORT` | all | Default **10000** in `application.yml`; `prod`/`docker` **8080** |
 | `SERVER_SHUTDOWN` | `prod` | `graceful` |
-| `SPRING_DATASOURCE_URL` | `prod`, `docker` | `jdbc:postgresql://…`. Docker default `jdbc:postgresql://postgres:5432/connectify`. Local `dev` hard-codes `localhost:5432/connectify`. |
-| `SPRING_DATASOURCE_USERNAME` | `prod`, `docker` | `postgres` on docker |
-| `SPRING_DATASOURCE_PASSWORD` | `prod`, `docker` | `postgres` on docker — **not for production** |
-| `FRONTEND_URL` | CORS + OAuth success + logout redirect (`frontend.url`) | Local: `http://localhost:3000`. **Required** on `prod`. |
+| `SPRING_DATASOURCE_URL` | app + Flyway URL | Default `jdbc:postgresql://localhost:5432/connectify`. Docker: `jdbc:postgresql://postgres:5432/connectify` |
+| `SPRING_DATASOURCE_USERNAME` | Hibernate pool | Default **`connectify_app`**. Do **not** set this to `postgres` in running apps |
+| `SPRING_DATASOURCE_PASSWORD` | Hibernate pool | Default `connectify_app` (created in Flyway; **rotate** outside local/dev) |
+| `FLYWAY_USER` | Flyway migrate | Default `postgres` (table owner) |
+| `FLYWAY_PASSWORD` | Flyway migrate | Default `postgres` locally |
+| `FRONTEND_URL` | CORS + OAuth success + logout + SockJS allowed origin | Local: `http://localhost:3000`. **Required** on `prod` |
 | `CLIENT_ID` | GitHub OAuth | Placeholder on `dev`/`docker`; **required** on `prod` |
 | `CLIENT_SECRET` | GitHub OAuth | Same |
 | `EMAIL_PASSWORD` | `email.password` → JavaMail password | Empty locally |
@@ -46,7 +48,7 @@ Local secrets stay in gitignored files: `.env` (Compose/RustFS) and `src/main/re
 | `RUSTFS_SECRET_KEY` | App + `rustfs` container | Must match Compose |
 | `RUSTFS_BUCKET` | `application.yml` | `springboot` |
 
-Compose Postgres is **not** parameterized: DB `connectify`, user `postgres`, password `postgres`, port `5432`.
+Compose Postgres superuser is **not** parameterized: DB `connectify`, user `postgres`, password `postgres`, port `5432`. That user is for Flyway/admin, not the app pool.
 
 ## Frontend (Vite)
 
@@ -63,6 +65,6 @@ Production `dist` (`bun run build` → `apps/web/dist`): leave `VITE_API_URL` em
 
 ## CI (`.github/workflows/build.yml`)
 
-Secrets expected: `FRONTEND_URL`, `CLIENT_ID`, `CLIENT_SECRET`, `SPRING_DATASOURCE_*`, `FREEMARKER_CACHE`, `EMAIL_FROM`, `EMAIL_ENABLED`.
+Secrets expected: `FRONTEND_URL`, `CLIENT_ID`, `CLIENT_SECRET`, `SPRING_DATASOURCE_*`, `FLYWAY_USER`, `FLYWAY_PASSWORD`, `FREEMARKER_CACHE`, `EMAIL_FROM`, `EMAIL_ENABLED`.
 
 **Contradiction:** that workflow still builds `src/ui/message` with npm. The SPA lives in `frontend/connectify` and builds with **bun**. Treat the workflow path as stale until it is updated.

@@ -9,23 +9,19 @@ A **workspace** is the tenancy boundary. A user may belong to many workspaces. D
 Enforced in layers (defense in depth):
 
 1. **API authz** — services check `workspace_members` / `channel_members` and throw `ACCESS_DENIED` (`ErrorCode.19000`).
-2. **PostgreSQL RLS** — policies on `workspace_members`, `channels`, `channel_members`, `messages`, `notifications`, `invite_links` use `current_app_user_id()` from `SET LOCAL app.current_user_id`.
+2. **PostgreSQL RLS** — `FORCE` policies on `workspace_members`, `channels`, `channel_members`, `messages`, `notifications`, `invite_links`, `attachments` use `current_app_user_id()` from connection GUCs (`RlsAwareDataSource`). Runtime role: `connectify_app` (`NOBYPASSRLS`).
 3. **Request guard** — `RlsControllerGuardAspect` rejects non-auth controllers when `RlsContext` is empty.
 
 Do not query another workspace “just because the ID is known.” Do not add a second tenancy model named Organization.
 
 Public named channels (`is_private = false`, including `#general`) are visible to every workspace member; the API auto-joins `channel_members` on open/send/list so message RLS can apply. Private channels and DMs stay membership-only.
 
-**Open risk:** RLS is `ENABLE` without `FORCE`. The table-owning role (compose uses `postgres`) bypasses RLS. Until a non-owner runtime role and `FORCE ROW LEVEL SECURITY` land, Java authz is the real control. Same owner bypass applies to scheduled processors.
-
-**Open risk:** `/ws/**` is `permitAll`; STOMP topics are not membership-gated.
-
-**Open risk:** attachment upload/download is IDOR (`attachments` has no RLS).
+**Open risk:** logging the Hibernate pool in as `postgres` bypasses FORCE RLS. Always set `SPRING_DATASOURCE_USERNAME=connectify_app`. Rotate the Flyway-created `connectify_app` password outside local/dev. No cross-tenant Hibernate IT yet.
 
 ## 2. Least privilege
 
-- Public HTTP surface is only `/api/auth/**`, health, (dev) OpenAPI, and static SPA assets. Everything else requires an authenticated session. **Open risk:** `/ws/**` is also `permitAll`.
-- Channel **messages** require a `channel_members` row (`messages_*` RLS). Public channels get that row via auto-join; they do not skip RLS.
+- Public HTTP surface is `/api/auth/**` (rate-limited POSTs), health, (dev) OpenAPI, and static SPA assets. `/ws/**` and the rest require an authenticated session. CSRF is **off by design** (`SameSite=Lax`).
+- Channel **messages** and **attachments** require a `channel_members` row (RLS). Public channels get that row via auto-join; they do not skip RLS.
 - Invite-link admin APIs require `OWNER` or `ADMIN`.
 - Email/password users cannot log in until `email_verified = true`.
 - Passwords are BCrypt. Verification codes are 6 digits, 15 minutes, single-use (`auth_tokens`).
@@ -53,7 +49,7 @@ HTTP / STOMP
 The SPA is a client of `/api/**`. Canonical shapes: **[api-contract.md](./api-contract.md)** (JSON plus `credentials: "include"`).
 
 - Error body: `{ timestamp, status, code, message }` from `GlobalExceptionHandler`.
-- Auth codes used by the web app: `16100`–`16108` (see `ErrorCode` and `frontend/connectify/apps/web/src/lib/api.ts`).
+- Auth codes used by the web app: `16100`–`16108`, plus `16109` (rate limited).
 - OpenAPI (`springdoc`) is for developers on `dev`/`docker`; disabled on `prod`.
 - The UI must not invent resources the API does not expose. Workspace, channel, and message REST plus the three-pane SPA are **Implemented**. Forgot-password and social login remain SPA placeholders.
 

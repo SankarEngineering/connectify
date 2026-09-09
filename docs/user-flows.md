@@ -111,7 +111,7 @@ flowchart TB
 
 SPA `Composer` → `POST /api/chat/messages` with `idempotentKey`. Transcript polls `GET .../messages` (~6s). Public-channel workspace members are auto-joined on first send/list (`ChatService.ensureCanPost`) so message RLS can insert/select. Private/DM/GROUP still require existing membership (`17002`).
 
-STOMP `/app/chat.send` exists on the API but the SPA does not subscribe. **Open risk:** `/ws/**` is `permitAll` (see [architecture.md](./architecture.md#open-risk-security-hardening-unfinished)).
+STOMP `/app/chat.send` is **Implemented** on the API (`/ws/**` authenticated, subscribe/send ACL). The SPA does not subscribe; it polls HTTP.
 
 ```mermaid
 flowchart TB

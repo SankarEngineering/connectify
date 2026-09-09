@@ -223,7 +223,9 @@ erDiagram
 
 | Table | RLS |
 | --- | --- |
-| `workspace_members`, `channels`, `channel_members`, `messages`, `notifications`, `invite_links` | Enabled (**Open risk:** not FORCE; owner role bypasses) |
-| `users`, `workspaces`, `auth_tokens`, `invites`, `attachments`, queues, files | None — service layer only. **Open risk:** attachment IDOR |
+| `workspace_members`, `channels`, `channel_members`, `messages`, `notifications`, `invite_links`, `attachments` | ENABLE + **FORCE**. Policies use `current_app_user_id()`. System workers set `app.system=true` |
+| `users`, `workspaces`, `auth_tokens`, `invites`, queues, files | None — service layer only |
 
-See [architecture.md](./architecture.md#tenancy-and-rls). Public channels still need a `channel_members` row before message RLS allows insert/select; the API auto-joins workspace members on open/send/list.
+**Open risk:** the `postgres` superuser still bypasses FORCE RLS. The app pool must use `connectify_app`.
+
+See [architecture.md](./architecture.md#tenancy-and-rls). Public channels still need a `channel_members` row before message RLS allows insert/select; the API auto-joins workspace members on open/send/list. Attachments inherit channel membership via `message_id`.

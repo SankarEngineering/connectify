@@ -156,7 +156,7 @@ If the SPA is **not** in the JAR, `FRONTEND_URL` must be the SPA origin and CORS
 | Mail | Off or Mailpit | Real SMTP, `EMAIL_ENABLED=true` |
 | OAuth | Placeholder client id | Real `CLIENT_ID` / `CLIENT_SECRET` |
 | Swagger | on | off |
-| RLS DB role | `postgres` (bypasses RLS) — **Open risk** | Non-owner + FORCE RLS (hardening unfinished) |
+| RLS DB role | App: `connectify_app` (FORCE RLS). Flyway: `postgres`. **Open risk** if the pool is `postgres` | Same: never point `SPRING_DATASOURCE_USERNAME` at a superuser |
 
 Do not point `prod` at Compose default credentials. Do not commit `application-dev.yml` or `.env`.
 

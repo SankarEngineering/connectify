@@ -2,7 +2,7 @@
 
 The web app lives in `frontend/connectify` (Bun workspaces, Turbo, Vite + React 19). Package manager: **bun** (`packageManager: bun@1.4.0`).
 
-The Slack-like three-pane UI is **Implemented**. It talks to the REST contract in [api-contract.md](./api-contract.md) over a session cookie (`credentials: "include"`). It does **not** use STOMP; the transcript polls HTTP (~6s). That is intentional until WebSocket hardening finishes (**Open risk:** `/ws/**` `permitAll`).
+The Slack-like three-pane UI is **Implemented**. It talks to the REST contract in [api-contract.md](./api-contract.md) over a session cookie (`credentials: "include"`). It does **not** use STOMP; the transcript polls HTTP (~6s). The API WebSocket path is authenticated and membership-gated; wiring the SPA to it is a product follow-up, not a security hole.
 
 ## Routes
 

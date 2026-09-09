@@ -96,16 +96,20 @@ public class ChatDTOs {
     ) {}
 
     public record CreateDMRequest(
-            Long workspaceId,
-            Long otherUserId
+            @NotNull Long workspaceId,
+            @NotNull Long otherUserId
     ) {}
 
     public record CreateChannelRequest(
-            Long workspaceId,
-            String name,
+            @NotNull Long workspaceId,
+            @NotBlank @Size(max = 100) String name,
             ChannelType type,
             List<Long> memberIds
-    ) {}
+    ) {
+        public CreateChannelRequest {
+            memberIds = memberIds == null ? List.of() : memberIds;
+        }
+    }
 
     public record RecentChatsResponse(
             List<ChannelResponse> channels

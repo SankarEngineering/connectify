@@ -22,8 +22,10 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.OffsetDateTime;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -132,6 +134,9 @@ public class ChatService {
 
     @Transactional
     public ChannelResponse getOrCreateDM(Long userId, CreateDMRequest request) {
+        if (userId.equals(request.otherUserId())) {
+            throw new CommonException(ErrorCode.VALIDATION_ERROR);
+        }
         // Verify both users are members of the workspace
         workspaceMemberRepository.findByWorkspaceIdAndUserId(request.workspaceId(), userId)
                 .orElseThrow(() -> new CommonException(ErrorCode.ACCESS_DENIED));
@@ -526,36 +531,49 @@ public class ChatService {
 
     @Transactional
     public ChannelResponse getOrCreateGroup(Long userId, CreateChannelRequest request) {
-        workspaceMemberRepository.findByWorkspaceIdAndUserId(request.workspaceId(), userId)
+        var membership = workspaceMemberRepository.findByWorkspaceIdAndUserId(request.workspaceId(), userId)
                 .orElseThrow(() -> new CommonException(ErrorCode.ACCESS_DENIED));
-        List<WorkspaceMember> presentMembers = workspaceMemberRepository.findByWorkspaceIdAndUserIds(request.workspaceId(), request.memberIds());
-        if (presentMembers.size() != request.memberIds().size()) {
+
+        Set<Long> otherIds = new LinkedHashSet<>();
+        for (Long memberId : request.memberIds()) {
+            if (memberId != null && !memberId.equals(userId)) {
+                otherIds.add(memberId);
+            }
+        }
+        if (otherIds.isEmpty()) {
+            throw new CommonException(ErrorCode.VALIDATION_ERROR);
+        }
+
+        String name = request.name() == null ? "" : request.name().trim();
+        if (name.isEmpty() || name.length() > 100) {
+            throw new CommonException(ErrorCode.VALIDATION_ERROR);
+        }
+        if (channelRepository.existsByWorkspaceIdAndName(request.workspaceId(), name)) {
+            throw new CommonException(ErrorCode.CHANNEL_ALREADY_EXISTS);
+        }
+
+        List<WorkspaceMember> presentMembers = workspaceMemberRepository.findByWorkspaceIdAndUserIds(
+                request.workspaceId(), List.copyOf(otherIds));
+        if (presentMembers.size() != otherIds.size()) {
             throw new CommonException(ErrorCode.USER_NOT_FOUND);
         }
         User currentUser = userRepository.findById(userId)
                 .orElseThrow(() -> new CommonException(ErrorCode.USER_NOT_FOUND));
 
-        var workspace = workspaceMemberRepository.findByWorkspaceIdAndUserId(request.workspaceId(), userId)
-                .orElseThrow(() -> new CommonException(ErrorCode.ACCESS_DENIED))
-                .getWorkspace();
-
-        String dmName = request.name();
-
-        Channel dmChannel = Channel.builder()
-                .workspace(workspace)
-                .name(dmName)
+        Channel group = Channel.builder()
+                .workspace(membership.getWorkspace())
+                .name(name)
                 .type(ChannelType.GROUP)
                 .isPrivate(true)
                 .createdBy(currentUser)
                 .build();
 
-        dmChannel = channelRepository.save(dmChannel);
-        // Add both users as members
-        createChannelMember(dmChannel, currentUser);
+        group = channelRepository.save(group);
+        createChannelMember(group, currentUser);
         for (WorkspaceMember member : presentMembers) {
-            createChannelMember(dmChannel, member.getUser());
+            createChannelMember(group, member.getUser());
         }
-        return toChannelResponse(dmChannel, userId);
+        return toChannelResponse(group, userId);
     }
 }
 

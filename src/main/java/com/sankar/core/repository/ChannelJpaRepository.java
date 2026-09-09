@@ -24,9 +24,10 @@ public interface ChannelJpaRepository extends JpaRepository<Channel, Long> {
 
     /**
      * Named channels a workspace member may see: every public channel in the org,
-     * plus private channels (including groups) they belong to. DMs are excluded.
+     * plus private {@code CHANNEL}/{@code ANNOUNCEMENT} rooms they belong to.
+     * DMs and ad-hoc GROUPs are excluded (use {@code /api/chat/dm} and {@code /api/chat/group}).
      * <p>
-     * {@code :dm} must be a bind parameter. Hibernate 7 renders JPQL enum
+     * Enum filters must be bind parameters. Hibernate 7 renders JPQL enum
      * literals as {@code 'DM'::ChannelType}, which PostgreSQL folds to type
      * {@code channeltype} — that type does not exist ({@code channel_type} does).
      * Bound {@code Types.OTHER} values are inferred from the column.
@@ -35,6 +36,7 @@ public interface ChannelJpaRepository extends JpaRepository<Channel, Long> {
             SELECT c FROM Channel c
             WHERE c.workspace.id = :workspaceId
               AND c.type <> :dm
+              AND c.type <> :groupType
               AND (c.isPrivate = false
                    OR EXISTS (SELECT m FROM ChannelMember m WHERE m.channel = c AND m.user.id = :userId))
             ORDER BY c.name ASC
@@ -42,10 +44,11 @@ public interface ChannelJpaRepository extends JpaRepository<Channel, Long> {
     List<Channel> findVisibleNamedChannels(
             @Param("workspaceId") Long workspaceId,
             @Param("userId") Long userId,
-            @Param("dm") ChannelType dm);
+            @Param("dm") ChannelType dm,
+            @Param("groupType") ChannelType groupType);
 
     default List<Channel> findVisibleNamedChannels(Long workspaceId, Long userId) {
-        return findVisibleNamedChannels(workspaceId, userId, ChannelType.DM);
+        return findVisibleNamedChannels(workspaceId, userId, ChannelType.DM, ChannelType.GROUP);
     }
 
     boolean existsByWorkspaceIdAndName(Long workspaceId, String name);
@@ -60,11 +63,20 @@ public interface ChannelJpaRepository extends JpaRepository<Channel, Long> {
             @Param("workspaceId") Long workspaceId
     );
 
-    @Query("SELECT c FROM Channel c JOIN c.members m1 JOIN c.members m2 WHERE c.type = 'DM' AND c.workspace.id = :workspaceId AND m1.user.id = :userId1 AND m2.user.id = :userId2")
+    @Query("""
+            SELECT c FROM Channel c JOIN c.members m1 JOIN c.members m2
+            WHERE c.type = :type AND c.workspace.id = :workspaceId
+              AND m1.user.id = :userId1 AND m2.user.id = :userId2
+            """)
     Optional<Channel> findDMChannelBetweenUsers(
             @Param("workspaceId") Long workspaceId,
             @Param("userId1") Long userId1,
-            @Param("userId2") Long userId2
+            @Param("userId2") Long userId2,
+            @Param("type") ChannelType type
     );
+
+    default Optional<Channel> findDMChannelBetweenUsers(Long workspaceId, Long userId1, Long userId2) {
+        return findDMChannelBetweenUsers(workspaceId, userId1, userId2, ChannelType.DM);
+    }
 }
 

@@ -14,6 +14,7 @@ import { ApiError, errorMessage } from "@/lib/api.ts"
 import {
   chatApi,
   isDirectMessage,
+  isGroupConversation,
   isWorkspaceChannel,
   pickDefaultChannel,
   type Channel,
@@ -38,6 +39,7 @@ interface WorkspaceContextValue {
   createChannel: (name: string, options?: { isPrivate?: boolean }) => Promise<Channel>
   createWorkspace: (name: string) => Promise<Workspace>
   openDm: (otherUserId: number) => Promise<Channel>
+  createGroup: (name: string, memberIds: number[]) => Promise<Channel>
   switchWorkspace: (workspaceId: number) => void
 }
 
@@ -84,12 +86,15 @@ export function WorkspaceProvider({ workspaceId, children }: ProviderProps) {
         .then(([list, detail, named, recents]) => {
           const fromContract = named?.channels ?? []
           const fromRecent = recents.channels
-          const rooms =
-            fromContract.length > 0
-              ? fromContract
-              : fromRecent.filter((channel) => isWorkspaceChannel(channel))
-          const dms = fromRecent.filter((channel) => isDirectMessage(channel))
-          const merged = mergeChannels(rooms, dms)
+          // Named directory may 500; fall back to recent CHANNEL rooms only.
+          // GROUPs always come from recent/DM-style APIs, never as #channels.
+          const rooms = (
+            fromContract.length > 0 ? fromContract : fromRecent
+          ).filter((channel) => isWorkspaceChannel(channel))
+          const conversations = fromRecent.filter(
+            (channel) => isDirectMessage(channel) || isGroupConversation(channel)
+          )
+          const merged = mergeChannels(rooms, conversations)
           applyPayload(list.workspaces, detail.workspace, detail.members, merged)
           const last = sessionPrefs.getLastChannelId(workspaceId)
           if (last && !merged.some((channel) => channel.id === last)) {
@@ -143,18 +148,31 @@ export function WorkspaceProvider({ workspaceId, children }: ProviderProps) {
     return created
   }, [])
 
+  const upsertChannel = useCallback((channel: Channel) => {
+    setChannels((current) => {
+      if (current.some((item) => item.id === channel.id)) {
+        return current.map((item) => (item.id === channel.id ? channel : item))
+      }
+      return [...current, channel]
+    })
+  }, [])
+
   const openDm = useCallback(
     async (otherUserId: number) => {
       const channel = await chatApi.createDm(workspaceId, otherUserId)
-      setChannels((current) => {
-        if (current.some((item) => item.id === channel.id)) {
-          return current.map((item) => (item.id === channel.id ? channel : item))
-        }
-        return [...current, channel]
-      })
+      upsertChannel(channel)
       return channel
     },
-    [workspaceId]
+    [upsertChannel, workspaceId]
+  )
+
+  const createGroup = useCallback(
+    async (name: string, memberIds: number[]) => {
+      const channel = await chatApi.createGroup(workspaceId, name, memberIds)
+      upsertChannel(channel)
+      return channel
+    },
+    [upsertChannel, workspaceId]
   )
 
   const switchWorkspace = useCallback(
@@ -177,6 +195,7 @@ export function WorkspaceProvider({ workspaceId, children }: ProviderProps) {
       createChannel,
       createWorkspace,
       openDm,
+      createGroup,
       switchWorkspace,
     }),
     [
@@ -190,6 +209,7 @@ export function WorkspaceProvider({ workspaceId, children }: ProviderProps) {
       createChannel,
       createWorkspace,
       openDm,
+      createGroup,
       switchWorkspace,
     ]
   )

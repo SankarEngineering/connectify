@@ -1,8 +1,13 @@
-import { Hash, Lock, Plus, Search } from "lucide-react"
+import { Hash, Lock, Plus, Search, Users } from "lucide-react"
 import { NavLink, useParams } from "react-router"
 
 import { Avatar } from "@/components/ui/Avatar.tsx"
-import { isDirectMessage, isWorkspaceChannel, type Channel } from "@/lib/chat-api.ts"
+import {
+  isDirectMessage,
+  isGroupConversation,
+  isWorkspaceChannel,
+  type Channel,
+} from "@/lib/chat-api.ts"
 import { cn } from "@workspace/ui/lib/utils"
 
 interface ChannelNavProps {
@@ -12,6 +17,7 @@ interface ChannelNavProps {
   onQueryChange: (value: string) => void
   onCreateChannel: () => void
   onStartDm: () => void
+  onCreateGroup: () => void
   onNavigate?: () => void
 }
 
@@ -22,6 +28,7 @@ export function ChannelNav({
   onQueryChange,
   onCreateChannel,
   onStartDm,
+  onCreateGroup,
   onNavigate,
 }: ChannelNavProps) {
   const { channelId } = useParams()
@@ -36,11 +43,15 @@ export function ChannelNav({
       if (b.name === "general") return 1
       return a.name.localeCompare(b.name)
     })
+  const groups = channels.filter((channel) => isGroupConversation(channel))
   const dms = channels.filter((channel) => isDirectMessage(channel))
 
   const visibleRooms = q
     ? rooms.filter((channel) => channel.name.toLowerCase().includes(q))
     : rooms
+  const visibleGroups = q
+    ? groups.filter((channel) => channel.name.toLowerCase().includes(q))
+    : groups
   const visibleDms = q
     ? dms.filter((channel) => channel.name.toLowerCase().includes(q))
     : dms
@@ -54,7 +65,7 @@ export function ChannelNav({
             type="search"
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
-            placeholder="Find a channel"
+            placeholder="Find a conversation"
             className="h-8 w-full rounded-md border border-shell-border bg-shell-panel pr-2 pl-7 text-xs text-shell-fg outline-none placeholder:text-shell-subtle focus-visible:border-shell-accent"
           />
         </label>
@@ -81,6 +92,26 @@ export function ChannelNav({
           </ul>
         )}
 
+        <SectionHeader label="Groups" onAdd={onCreateGroup} addLabel="New group" />
+        {visibleGroups.length === 0 ? (
+          <p className="px-2 py-1 text-xs text-shell-subtle">
+            {q ? "No matching groups." : "Start a group with teammates."}
+          </p>
+        ) : (
+          <ul className="flex flex-col gap-px">
+            {visibleGroups.map((channel) => (
+              <li key={channel.id}>
+                <ChannelLink
+                  workspaceId={workspaceId}
+                  channel={channel}
+                  selected={selected === channel.id}
+                  onNavigate={onNavigate}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+
         <SectionHeader label="Direct messages" onAdd={onStartDm} addLabel="New direct message" />
         {visibleDms.length === 0 ? (
           <p className="px-2 py-1 text-xs text-shell-subtle">
@@ -94,7 +125,6 @@ export function ChannelNav({
                   workspaceId={workspaceId}
                   channel={channel}
                   selected={selected === channel.id}
-                  dm
                   onNavigate={onNavigate}
                 />
               </li>
@@ -137,15 +167,15 @@ function ChannelLink({
   workspaceId,
   channel,
   selected,
-  dm = false,
   onNavigate,
 }: {
   workspaceId: number
   channel: Channel
   selected: boolean
-  dm?: boolean
   onNavigate?: () => void
 }) {
+  const dm = isDirectMessage(channel)
+  const group = isGroupConversation(channel)
   const Icon = channel.isPrivate ? Lock : Hash
   const other = dm
     ? channel.members.find((member) => member.displayName === channel.name) ??
@@ -169,6 +199,8 @@ function ChannelLink({
           size="sm"
           className="scale-90"
         />
+      ) : group ? (
+        <Users className="size-3.5 shrink-0 opacity-70" aria-hidden />
       ) : (
         <Icon className="size-3.5 shrink-0 opacity-70" aria-hidden />
       )}

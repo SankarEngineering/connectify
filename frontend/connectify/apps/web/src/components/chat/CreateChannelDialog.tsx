@@ -18,9 +18,14 @@ export function CreateChannelDialog({ open, onClose }: CreateChannelDialogProps)
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
-  async function handleSubmit(event: FormEvent) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const trimmed = name.trim().replace(/^#/, "")
+    const form = event.currentTarget
+    const named = form.querySelector<HTMLInputElement>("#channel-name")
+    const privateBox = form.querySelector<HTMLInputElement>('input[name="isPrivate"]')
+    const rawName = named?.value || name
+    const privateFromForm = Boolean(privateBox?.checked)
+    const trimmed = rawName.trim().replace(/^#/, "")
     if (!trimmed) {
       setError("Give the channel a name.")
       return
@@ -32,7 +37,7 @@ export function CreateChannelDialog({ open, onClose }: CreateChannelDialogProps)
     setSubmitting(true)
     setError(null)
     try {
-      const channel = await createChannel(trimmed, { isPrivate })
+      const channel = await createChannel(trimmed, { isPrivate: isPrivate || privateFromForm })
       setName("")
       setIsPrivate(false)
       onClose()
@@ -62,6 +67,7 @@ export function CreateChannelDialog({ open, onClose }: CreateChannelDialogProps)
           </label>
           <input
             id="channel-name"
+            name="name"
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g. product-updates"
@@ -73,6 +79,7 @@ export function CreateChannelDialog({ open, onClose }: CreateChannelDialogProps)
         <label className="flex items-center gap-2 text-sm">
           <input
             type="checkbox"
+            name="isPrivate"
             checked={isPrivate}
             onChange={(e) => setIsPrivate(e.target.checked)}
             className="size-4 accent-indigo-600"

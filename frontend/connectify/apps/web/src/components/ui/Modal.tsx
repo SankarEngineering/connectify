@@ -27,6 +27,7 @@ export function Modal({ open, title, description, onClose, children }: ModalProp
   return (
     <dialog
       ref={ref}
+      inert={!open}
       aria-labelledby={titleId}
       aria-describedby={description ? descId : undefined}
       onClose={onClose}
@@ -35,27 +36,31 @@ export function Modal({ open, title, description, onClose, children }: ModalProp
       }}
       className="m-auto w-[min(100%,24rem)] rounded-xl border border-border bg-background p-0 text-foreground shadow-2xl"
     >
-      <div className="flex items-start justify-between gap-3 border-b border-border px-4 py-3">
-        <div>
-          <h2 id={titleId} className="text-sm font-semibold">
-            {title}
-          </h2>
-          {description ? (
-            <p id={descId} className="mt-0.5 text-xs text-muted-foreground">
-              {description}
-            </p>
-          ) : null}
-        </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close"
-          className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-        >
-          <X className="size-4" aria-hidden />
-        </button>
-      </div>
-      <div className="px-4 py-4">{children}</div>
+      {open ? (
+        <>
+          <div className="flex items-start justify-between gap-3 border-b border-border px-4 py-3">
+            <div>
+              <h2 id={titleId} className="text-sm font-semibold">
+                {title}
+              </h2>
+              {description ? (
+                <p id={descId} className="mt-0.5 text-xs text-muted-foreground">
+                  {description}
+                </p>
+              ) : null}
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close"
+              className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              <X className="size-4" aria-hidden />
+            </button>
+          </div>
+          <div className="px-4 py-4">{children}</div>
+        </>
+      ) : null}
     </dialog>
   )
 }

@@ -151,10 +151,7 @@ function ChannelPane() {
           <Menu className="size-4" aria-hidden />
         </button>
         <ChannelIcon className="size-4 text-muted-foreground" aria-hidden />
-        <h1 className="min-w-0 flex-1 truncate text-sm font-semibold">
-          {prefix}
-          {title}
-        </h1>
+        <h1 className="min-w-0 flex-1 truncate text-sm font-semibold">{title}</h1>
         {workspace ? (
           <p className="hidden text-xs text-muted-foreground sm:block">{workspace.name}</p>
         ) : null}

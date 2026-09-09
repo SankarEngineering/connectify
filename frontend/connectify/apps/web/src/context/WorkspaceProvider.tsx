@@ -14,6 +14,7 @@ import { ApiError, errorMessage } from "@/lib/api.ts"
 import {
   chatApi,
   isDirectMessage,
+  isWorkspaceChannel,
   pickDefaultChannel,
   type Channel,
 } from "@/lib/chat-api.ts"
@@ -77,12 +78,18 @@ export function WorkspaceProvider({ workspaceId, children }: ProviderProps) {
       Promise.all([
         workspaceApi.list(signal),
         workspaceApi.get(workspaceId, signal),
-        chatApi.listWorkspaceChannels(workspaceId, signal),
+        chatApi.listWorkspaceChannels(workspaceId, signal).catch(() => null),
         chatApi.listRecent(workspaceId, signal).catch(() => ({ channels: [] as Channel[] })),
       ])
         .then(([list, detail, named, recents]) => {
-          const dms = recents.channels.filter((channel) => isDirectMessage(channel))
-          const merged = mergeChannels(named.channels, dms)
+          const fromContract = named?.channels ?? []
+          const fromRecent = recents.channels
+          const rooms =
+            fromContract.length > 0
+              ? fromContract
+              : fromRecent.filter((channel) => isWorkspaceChannel(channel))
+          const dms = fromRecent.filter((channel) => isDirectMessage(channel))
+          const merged = mergeChannels(rooms, dms)
           applyPayload(list.workspaces, detail.workspace, detail.members, merged)
           const last = sessionPrefs.getLastChannelId(workspaceId)
           if (last && !merged.some((channel) => channel.id === last)) {

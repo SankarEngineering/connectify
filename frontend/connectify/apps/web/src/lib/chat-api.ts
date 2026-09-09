@@ -73,8 +73,15 @@ export function isWorkspaceChannel(channel: Pick<Channel, "type"> | ChannelType)
   return type === "CHANNEL" || type === "ANNOUNCEMENT"
 }
 
-export function isDirectMessage(channel: Pick<Channel, "type">): boolean {
-  return channel.type === "DM"
+export function isDirectMessage(channel: Pick<Channel, "type"> | ChannelType): boolean {
+  const type = typeof channel === "string" ? channel : channel.type
+  return type === "DM"
+}
+
+/** Ad-hoc GROUP conversations from `/api/chat/group`, not named `#channel` rooms. */
+export function isGroupConversation(channel: Pick<Channel, "type"> | ChannelType): boolean {
+  const type = typeof channel === "string" ? channel : channel.type
+  return type === "GROUP"
 }
 
 /** Prefer #general, then any named channel, then whatever is left. */
@@ -119,6 +126,12 @@ export const chatApi = {
     apiRequest<Channel>("/api/chat/dm", {
       method: "POST",
       body: { workspaceId, otherUserId },
+    }),
+
+  createGroup: (workspaceId: number, name: string, memberIds: number[]) =>
+    apiRequest<Channel>("/api/chat/group", {
+      method: "POST",
+      body: { workspaceId, name, type: "GROUP", memberIds },
     }),
 
   listMessages: (

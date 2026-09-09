@@ -55,14 +55,14 @@ public class ChatController {
 
     @PostMapping("/dm")
     @Operation(summary = "Get or create a DM channel with another user")
-    public ResponseEntity<ChannelResponse> getOrCreateDM(@RequestBody CreateDMRequest request) {
+    public ResponseEntity<ChannelResponse> getOrCreateDM(@Valid @RequestBody CreateDMRequest request) {
         User user = currentUserService.requireVerifiedUser();
         return ResponseEntity.ok(chatService.getOrCreateDM(user.getId(), request));
     }
 
     @PostMapping("/group")
-    @Operation(summary = "Get or create Group with user")
-    public ResponseEntity<ChannelResponse> getOrCreateGroup(@RequestBody CreateChannelRequest request) {
+    @Operation(summary = "Create a GROUP conversation (not a named CHANNEL)")
+    public ResponseEntity<ChannelResponse> getOrCreateGroup(@Valid @RequestBody CreateChannelRequest request) {
         User user = currentUserService.requireVerifiedUser();
         return ResponseEntity.ok(chatService.getOrCreateGroup(user.getId(), request));
     }

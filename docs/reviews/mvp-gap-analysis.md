@@ -1,6 +1,6 @@
 # MVP gap analysis — Slack-like org collaboration
 
-**Superseded for SPA UI and for WS/RLS/attachment hardening:** three-pane SPA is **Implemented**; `/ws/**` is authenticated with STOMP ACLs; FORCE RLS + `connectify_app`; attachments check channel membership. See [architecture.md](../architecture.md). Residual risks: `postgres` pool bypass, no cross-tenant Hibernate IT, per-JVM rate limits, 6-digit codes, Flyway-embedded `connectify_app` password, CSRF off by design, JAR/`dist` packaging, forgot-password/social UI.
+**Superseded for SPA UI and for WS/RLS/attachment hardening:** three-pane SPA is **Implemented**; `/ws/**` is authenticated with STOMP ACLs; FORCE RLS + `connectify_app`; attachments check channel membership. Channel directory `GET /api/workspaces/{id}/channels` is **Implemented** (Hibernate/`channel_type` 500 fixed); `GET .../recent` is DMs only, not a list-500 workaround. See [architecture.md](../architecture.md). Residual risks: `postgres` pool bypass, no cross-tenant Hibernate IT, per-JVM rate limits, 6-digit codes, Flyway-embedded `connectify_app` password, CSRF off by design, JAR/`dist` packaging, forgot-password/social UI.
 
 Target: a **releasable** internal collaboration MVP (one product, multi-workspace): sign in, create/join a workspace, see channels, send and read messages in real time, invite teammates.
 

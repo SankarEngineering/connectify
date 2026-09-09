@@ -135,7 +135,7 @@ Also: `PUT /api/workspaces/{id}`, `DELETE /api/workspaces/{id}`, `POST /api/work
 
 ### `GET /api/workspaces/{workspaceId}/channels` → `{ "channels": [ ChannelResponse ] }`
 
-Returns public channels in the org plus private channels the caller belongs to. DMs are omitted (use `/api/chat/dm`).
+Returns public channels in the org plus private channels the caller belongs to. DMs are omitted (use `/api/chat/dm`). Hibernate maps `ChannelType` to Postgres `channel_type` (the previous 500 on this GET is **fixed**).
 
 ### `GET /api/channels/{channelId}`
 

@@ -18,7 +18,7 @@ Message **insert** RLS: same, **and** `sender_id = current_app_user_id()`. Publi
 
 ## Load channels
 
-The SPA sidebar calls `GET /api/chat/workspaces/{workspaceId}/recent` (`chatApi.listChannels`). Named-channel directory `GET /api/workspaces/{id}/channels` exists on the API but is not what the shell uses today.
+The SPA sidebar loads named rooms from `GET /api/workspaces/{workspaceId}/channels` (`chatApi.listWorkspaceChannels`). That directory used to 500 (Hibernate `ChannelType` vs Postgres `channel_type`); **fixed** in `3622638`. `GET /api/chat/workspaces/{id}/recent` is only for the DM list, not a required fallback for named channels.
 
 ```mermaid
 sequenceDiagram
@@ -28,33 +28,34 @@ sequenceDiagram
   participant Sec as Security + Session filter
   participant RLSF as RlsContextFilter
   participant Guard as RlsControllerGuardAspect
-  participant Chat as ChatController
-  participant Svc as ChatService
+  participant Ch as ChannelController
+  participant Svc as ChannelService
   participant Int as RlsConnectionInterceptor
   participant DB as PostgreSQL
 
   User->>SPA: Open /w/workspaceId/c/channelId
-  SPA->>Sec: GET /api/chat/workspaces/{id}/recent Cookie
+  SPA->>Sec: GET /api/workspaces/{id}/channels Cookie
   Sec->>RLSF: userId from session
   RLSF->>RLSF: RlsContext.setCurrentUserId
   RLSF->>Guard: proceed
-  Guard->>Chat: RLS present
-  Chat->>Chat: requireVerifiedUser
-  Chat->>Svc: getRecentChats(userId, workspaceId)
+  Guard->>Ch: RLS present
+  Ch->>Ch: requireVerifiedUser
+  Ch->>Svc: listChannels(workspaceId, user)
   Svc->>Int: @Transactional
   Int->>DB: SET LOCAL app.current_user_id = userId
   Svc->>DB: workspace_members for user+workspace
   alt not a member
-    Svc-->>SPA: 403 ACCESS_DENIED
+    Svc-->>SPA: 403 USER_NOT_MEMBER 13002
   else member
-    Svc->>DB: channels user is member of in workspace
+    Svc->>DB: named channels where is_private=false OR user in channel_members
+    Note over DB: DMs omitted. Enum maps to channel_type.
     DB-->>Svc: Channel rows
     Svc-->>SPA: 200 { channels: [ ChannelResponse ] }
   end
   RLSF->>RLSF: RlsContext.clear
 ```
 
-Open: `GET /api/chat/channels/{channelId}` (SPA). Create named: `POST /api/chat/group`. DMs: `POST /api/chat/dm`. API also has `GET|POST /api/workspaces/{id}/channels` and public auto-join `GET /api/channels/{id}`.
+Open: `GET /api/channels/{channelId}` (auto-join public). Create named: `POST /api/workspaces/{id}/channels`. DMs: `POST /api/chat/dm` plus `GET /api/chat/workspaces/{id}/recent` for the DM sidebar.
 
 ---
 

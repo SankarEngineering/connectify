@@ -13,7 +13,7 @@ The Slack-like three-pane UI is **Implemented**. It talks to the REST contract i
 | `/w/:workspaceId` | `AuthGuard` | Redirects into `#general` / last channel |
 | `/w/:workspaceId/c/:channelId` | `AuthGuard` | `AppShell`: sidebar, transcript, composer, member panel |
 
-Logout is the sidebar footer (`POST /api/auth/logout`). Channel create and start-DM are dialogs on the shell. Forgot-password and social buttons remain **disabled placeholders**.
+Logout is the sidebar footer (`POST /api/auth/logout`). Channel create and start-DM are dialogs on the shell. Named rooms come from `GET /api/workspaces/{id}/channels` (directory 500 from Hibernate vs `channel_type` is **fixed**). `GET /api/chat/workspaces/{id}/recent` supplies DMs only. Forgot-password and social buttons remain **disabled placeholders**.
 
 ## Development
 

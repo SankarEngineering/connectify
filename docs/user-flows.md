@@ -87,7 +87,9 @@ flowchart TB
 
 ## 4. Join or open a channel — Implemented (SPA + API)
 
-SPA shell: `/w/:workspaceId/c/:channelId` — sidebar (`ChannelNav`), transcript, composer, members. Create channel and start DM are dialogs. Channel list currently uses `GET /api/chat/workspaces/{id}/recent`; create named channel uses `POST /api/chat/group`; open uses `GET /api/chat/channels/{id}`. Backend also exposes the named-channel directory/join APIs in [api-contract.md](./api-contract.md).
+SPA shell: `/w/:workspaceId/c/:channelId` — sidebar (`ChannelNav`), transcript, composer, members. Create channel and start DM are dialogs.
+
+Named channel list: `GET /api/workspaces/{id}/channels` (fixed Hibernate/`channel_type` 500 in `3622638`). Create: `POST /api/workspaces/{id}/channels`. Open: `GET /api/channels/{id}`. DMs: `POST /api/chat/dm` and `GET /api/chat/workspaces/{id}/recent` (DM list only).
 
 **Join a workspace** (then its channels): accept email invite `POST /api/invites/{id}/accept` or invite link `POST /api/invite-links/{token}/join` (**API Implemented**; no invite UI in the SPA yet — **Beyond first UI**).
 
@@ -95,11 +97,11 @@ SPA shell: `/w/:workspaceId/c/:channelId` — sidebar (`ChannelNav`), transcript
 flowchart TB
   start([Signed-in verified]) --> gate[WorkspaceGate]
   gate --> shell["/w/workspaceId/c/channelId"]
-  shell --> list["GET /api/chat/workspaces/{id}/recent"]
+  shell --> list["GET /api/workspaces/{id}/channels"]
   list --> pick{Pick existing?}
-  pick -->|yes| open["GET /api/chat/channels/{channelId}"]
+  pick -->|yes| open["GET /api/channels/{channelId}"]
   open --> thread[Transcript + composer]
-  pick -->|new named| create["POST /api/chat/group"]
+  pick -->|new named| create["POST /api/workspaces/{id}/channels"]
   pick -->|new DM| dm["POST /api/chat/dm"]
   create --> thread
   dm --> thread

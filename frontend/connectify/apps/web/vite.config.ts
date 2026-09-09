@@ -7,7 +7,9 @@ import { defineConfig, loadEnv } from "vite"
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "")
   // Spring Boot listens on 10000 by default (see src/main/resources/application-dev.yml).
-  const backendUrl = env.VITE_BACKEND_URL ?? "http://localhost:10000"
+  // Prefer IPv4 loopback so the proxy does not fail when "localhost" resolves to ::1
+  // while the API is only reachable on 127.0.0.1 (or vice versa).
+  const backendUrl = env.VITE_BACKEND_URL ?? "http://127.0.0.1:10000"
 
   return {
     plugins: [react(), tailwindcss()],
@@ -18,6 +20,7 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       // Matches frontend.url on the backend so OAuth redirects and CORS line up.
+      host: true,
       port: 3000,
       proxy: {
         // Same-origin API calls keep the JSESSIONID cookie first-party.

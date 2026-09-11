@@ -179,8 +179,18 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
         String cleanFrontendUrl = frontendUrl != null ? frontendUrl.trim() : "";
-        configuration.setAllowedOrigins(List.of(cleanFrontendUrl));
-        log.info("CORS allowed origin (FRONTEND_URL): {}", cleanFrontendUrl);
+        // Browsers (and Vite) may use localhost or 127.0.0.1; treat them as the same SPA origin.
+        java.util.LinkedHashSet<String> origins = new java.util.LinkedHashSet<>();
+        if (!cleanFrontendUrl.isEmpty()) {
+            origins.add(cleanFrontendUrl);
+            if (cleanFrontendUrl.contains("://localhost")) {
+                origins.add(cleanFrontendUrl.replace("://localhost", "://127.0.0.1"));
+            } else if (cleanFrontendUrl.contains("://127.0.0.1")) {
+                origins.add(cleanFrontendUrl.replace("://127.0.0.1", "://localhost"));
+            }
+        }
+        configuration.setAllowedOrigins(List.copyOf(origins));
+        log.info("CORS allowed origins (FRONTEND_URL): {}", origins);
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setExposedHeaders(List.of("Authorization", "Set-Cookie"));

@@ -1,7 +1,11 @@
-import { MessageSquare } from "lucide-react"
 import { useEffect, useState, type FormEvent } from "react"
 import { Navigate, useNavigate } from "react-router"
 
+import { BrandLockup } from "@/components/brand/BrandMark.tsx"
+import {
+  PrimaryButton,
+  TextField,
+} from "@/components/ui/FormControls.tsx"
 import { ErrorState, LoadingState } from "@/components/ui/StatusViews.tsx"
 import { useAuth } from "@/context/AuthProvider.tsx"
 import { errorMessage } from "@/lib/api.ts"
@@ -56,7 +60,7 @@ export function WorkspaceGate() {
                 setError(null)
                 setAttempt((n) => n + 1)
               }}
-              className="h-8 rounded-md bg-shell-accent px-3 text-sm text-white"
+              className="h-8 rounded-md bg-shell-accent px-3 text-sm text-white hover:bg-shell-accent-hover"
             >
               Retry
             </button>
@@ -111,45 +115,31 @@ function CreateWorkspaceScreen({
   return (
     <div className="flex h-full items-center justify-center bg-shell px-6 text-shell-fg">
       <div className="w-full max-w-md">
-        <div className="mb-8 flex items-center gap-2 text-lg font-semibold">
-          <span className="flex size-9 items-center justify-center rounded-lg bg-shell-accent">
-            <MessageSquare className="size-5" aria-hidden />
-          </span>
-          Connectify
-        </div>
-        <h1 className="text-2xl font-bold">
+        <BrandLockup size="lg" className="mb-8" />
+        <h1 className="font-heading text-2xl font-bold tracking-tight">
           {displayName ? `Welcome, ${displayName}` : "Create a workspace"}
         </h1>
         <p className="mt-2 text-sm text-shell-muted">
           A workspace is your team’s home. You can invite people after it’s set up.
         </p>
         <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-3">
-          <div>
-            <label htmlFor="first-workspace" className="text-sm font-medium">
-              Workspace name
-            </label>
-            <input
-              id="first-workspace"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Acme"
-              maxLength={100}
-              autoFocus
-              className="mt-1.5 h-11 w-full rounded-lg border border-shell-border bg-transparent px-3 text-sm outline-none placeholder:text-shell-subtle focus-visible:border-shell-accent"
-            />
-          </div>
-          {error ? (
-            <p role="alert" className="text-sm text-red-400">
-              {error}
-            </p>
-          ) : null}
-          <button
-            type="submit"
+          <TextField
+            id="first-workspace"
+            label="Workspace name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="e.g. Acme"
+            maxLength={100}
+            autoFocus
+            error={error}
+            className="h-10 border-shell-border bg-shell-panel/60 text-shell-fg placeholder:text-shell-subtle focus-visible:border-shell-accent focus-visible:ring-shell-accent/30"
+          />
+          <PrimaryButton
             disabled={submitting}
-            className="h-11 rounded-lg bg-shell-accent text-sm font-medium text-white hover:bg-shell-accent-hover disabled:opacity-60"
+            className="h-10 w-full bg-shell-accent text-white hover:bg-shell-accent-hover"
           >
             {submitting ? "Creating…" : "Create workspace"}
-          </button>
+          </PrimaryButton>
         </form>
       </div>
     </div>

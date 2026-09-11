@@ -1,3 +1,5 @@
+import { Users } from "lucide-react"
+import { useState } from "react"
 import { useNavigate } from "react-router"
 
 import { Avatar } from "@/components/ui/Avatar.tsx"
@@ -5,7 +7,6 @@ import { EmptyState, ErrorState, LoadingState } from "@/components/ui/StatusView
 import { useAuth } from "@/context/AuthProvider.tsx"
 import { useWorkspace } from "@/context/WorkspaceProvider.tsx"
 import { errorMessage } from "@/lib/api.ts"
-import { useState } from "react"
 
 export function MemberPanel() {
   const { user } = useAuth()
@@ -53,7 +54,7 @@ export function MemberPanel() {
           }
         />
       ) : members.length === 0 ? (
-        <EmptyState title="No members yet" description="This workspace has no members to show." />
+        <EmptyState title="No members yet" description="This workspace has no members to show." icon={Users} />
       ) : (
         <ul className="flex-1 overflow-y-auto px-1 py-2">
           {members.map((member) => {

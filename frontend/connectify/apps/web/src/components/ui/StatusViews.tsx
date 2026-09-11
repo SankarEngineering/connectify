@@ -1,4 +1,4 @@
-import { AlertCircle, Loader2 } from "lucide-react"
+import { AlertCircle, Inbox, Loader2, type LucideIcon } from "lucide-react"
 import type { ReactNode } from "react"
 
 import { cn } from "@workspace/ui/lib/utils"
@@ -8,6 +8,7 @@ interface StatusProps {
   description?: string
   action?: ReactNode
   className?: string
+  icon?: LucideIcon
 }
 
 export function LoadingState({
@@ -21,17 +22,20 @@ export function LoadingState({
     <div
       role="status"
       aria-label={label}
-      className={cn("flex flex-1 items-center justify-center py-16 text-muted-foreground", className)}
+      className={cn("flex flex-1 items-center justify-center gap-2 py-16 text-sm text-muted-foreground", className)}
     >
-      <Loader2 className="size-5 animate-spin" aria-hidden />
-      <span className="sr-only">{label}</span>
+      <Loader2 className="size-4 animate-spin" aria-hidden />
+      <span>{label}…</span>
     </div>
   )
 }
 
-export function EmptyState({ title, description, action, className }: StatusProps) {
+export function EmptyState({ title, description, action, className, icon: Icon = Inbox }: StatusProps) {
   return (
     <div className={cn("flex flex-1 flex-col items-center justify-center px-6 py-16 text-center", className)}>
+      <span className="mb-3 flex size-10 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+        <Icon className="size-5" aria-hidden />
+      </span>
       <p className="text-sm font-medium text-foreground">{title}</p>
       {description ? (
         <p className="mt-1 max-w-sm text-sm text-muted-foreground">{description}</p>
@@ -47,7 +51,9 @@ export function ErrorState({ title, description, action, className }: StatusProp
       role="alert"
       className={cn("flex flex-1 flex-col items-center justify-center px-6 py-16 text-center", className)}
     >
-      <AlertCircle className="mb-2 size-5 text-destructive" aria-hidden />
+      <span className="mb-3 flex size-10 items-center justify-center rounded-lg bg-destructive/10 text-destructive">
+        <AlertCircle className="size-5" aria-hidden />
+      </span>
       <p className="text-sm font-medium text-foreground">{title}</p>
       {description ? (
         <p className="mt-1 max-w-sm text-sm text-muted-foreground">{description}</p>
@@ -59,7 +65,7 @@ export function ErrorState({ title, description, action, className }: StatusProp
 
 export function InlineError({ children }: { children: ReactNode }) {
   return (
-    <p role="alert" className="px-3 py-2 text-xs text-red-300">
+    <p role="alert" className="px-3 py-2 text-xs text-destructive">
       {children}
     </p>
   )

@@ -5,7 +5,7 @@ import { useOutletContext, useParams } from "react-router"
 import { Composer } from "@/components/chat/Composer.tsx"
 import { MessageList } from "@/components/chat/MessageList.tsx"
 import type { ShellOutletContext } from "@/components/shell/AppShell.tsx"
-import { ErrorState, LoadingState } from "@/components/ui/StatusViews.tsx"
+import { EmptyState, ErrorState, LoadingState } from "@/components/ui/StatusViews.tsx"
 import { useWorkspace } from "@/context/WorkspaceProvider.tsx"
 import { errorMessage } from "@/lib/api.ts"
 import { chatApi, isWorkspaceChannel, type Channel, type ChatMessage } from "@/lib/chat-api.ts"
@@ -244,14 +244,14 @@ export function ChannelPlaceholder() {
         {status === "loading" ? (
           <LoadingState label="Loading channels" />
         ) : (
-          <div className="max-w-sm text-center">
-            <p className="text-sm font-medium">Pick a conversation</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {channels.length === 0
+          <EmptyState
+            title="Pick a conversation"
+            description={
+              channels.length === 0
                 ? "Create a channel from the sidebar to start talking."
-                : "Choose a channel or direct message from the left."}
-            </p>
-          </div>
+                : "Choose a channel or direct message from the left."
+            }
+          />
         )}
       </div>
     </section>

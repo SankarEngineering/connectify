@@ -16,6 +16,7 @@ import org.springframework.web.socket.messaging.SessionConnectedEvent;
 import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 
 import java.security.Principal;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -54,22 +55,40 @@ public class WebSocketMessageBrokerConfig implements WebSocketMessageBrokerConfi
 
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
-        String origin = frontendUrl == null ? "" : frontendUrl.trim();
+        String[] origins = allowedOrigins();
         registry.addEndpoint("/ws/chat")
-                .setAllowedOrigins(origin)
+                .setAllowedOrigins(origins)
                 .setHandshakeHandler(webSocketHandshakeHandler)
                 .addInterceptors(webSocketAuthHandshakeInterceptor)
                 .withSockJS();
         registry.addEndpoint("/ws")
-                .setAllowedOrigins(origin)
+                .setAllowedOrigins(origins)
                 .setHandshakeHandler(webSocketHandshakeHandler)
                 .addInterceptors(webSocketAuthHandshakeInterceptor)
                 .withSockJS();
         // Raw STOMP for the SPA. SockJS stays on /ws and /ws/chat.
         registry.addEndpoint("/ws/stomp")
-                .setAllowedOrigins(origin)
+                .setAllowedOrigins(origins)
                 .setHandshakeHandler(webSocketHandshakeHandler)
                 .addInterceptors(webSocketAuthHandshakeInterceptor);
+    }
+
+    /**
+     * Browsers treat localhost and 127.0.0.1 as different origins. The SPA is
+     * opened on either one during local development.
+     */
+    private String[] allowedOrigins() {
+        String clean = frontendUrl == null ? "" : frontendUrl.trim();
+        LinkedHashSet<String> origins = new LinkedHashSet<>();
+        if (!clean.isEmpty()) {
+            origins.add(clean);
+            if (clean.contains("://localhost")) {
+                origins.add(clean.replace("://localhost", "://127.0.0.1"));
+            } else if (clean.contains("://127.0.0.1")) {
+                origins.add(clean.replace("://127.0.0.1", "://localhost"));
+            }
+        }
+        return origins.toArray(String[]::new);
     }
 
     @Override

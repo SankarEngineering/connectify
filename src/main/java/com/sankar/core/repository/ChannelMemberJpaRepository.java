@@ -29,7 +29,17 @@ public interface ChannelMemberJpaRepository extends JpaRepository<ChannelMember,
     void markAsRead(@Param("channelId") Long channelId, @Param("userId") Long userId, @Param("lastReadAt") OffsetDateTime lastReadAt);
 
     @Modifying
-    @Query("UPDATE ChannelMember cm SET cm.unreadCount = cm.unreadCount + 1 WHERE cm.channel.id = :channelId AND cm.user.id != :senderId")
-    void incrementUnreadCount(@Param("channelId") Long channelId, @Param("senderId") Long senderId);
+    @Query("""
+            UPDATE ChannelMember cm
+            SET cm.unreadCount = cm.unreadCount + 1
+            WHERE cm.channel.id = :channelId
+              AND cm.user.id != :senderId
+              AND (cm.lastReadAt IS NULL OR cm.lastReadAt < :sentAt)
+            """)
+    void incrementUnreadCount(
+            @Param("channelId") Long channelId,
+            @Param("senderId") Long senderId,
+            @Param("sentAt") OffsetDateTime sentAt
+    );
 }
 

@@ -65,6 +65,11 @@ public class WebSocketMessageBrokerConfig implements WebSocketMessageBrokerConfi
                 .setHandshakeHandler(webSocketHandshakeHandler)
                 .addInterceptors(webSocketAuthHandshakeInterceptor)
                 .withSockJS();
+        // Raw STOMP for the SPA. SockJS stays on /ws and /ws/chat.
+        registry.addEndpoint("/ws/stomp")
+                .setAllowedOrigins(origin)
+                .setHandshakeHandler(webSocketHandshakeHandler)
+                .addInterceptors(webSocketAuthHandshakeInterceptor);
     }
 
     @Override

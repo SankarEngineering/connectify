@@ -18,6 +18,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.OffsetDateTime;
 import java.util.Arrays;
@@ -92,7 +94,28 @@ public class ChatService {
                 .build();
         eventQueueRepository.save(queueItem);
 
-        return toMessageResponse(message);
+        MessageResponse response = toMessageResponse(message);
+        publishNewMessage(response);
+        return response;
+    }
+
+    /**
+     * Live delivery goes out after the message row commits. The event queue still
+     * handles unread counts and offline notifications, which must not sit on this path.
+     */
+    private void publishNewMessage(MessageResponse response) {
+        String destination = "/topic/channel." + response.channelId();
+        WebSocketMessage frame = new WebSocketMessage("NEW_MESSAGE", response);
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    messagingTemplate.convertAndSend(destination, frame);
+                }
+            });
+            return;
+        }
+        messagingTemplate.convertAndSend(destination, frame);
     }
 
     @Transactional

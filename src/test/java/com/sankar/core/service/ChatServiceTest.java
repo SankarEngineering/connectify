@@ -6,6 +6,7 @@ import com.sankar.core.dto.ChatDTOs.CreateDMRequest;
 import com.sankar.core.dto.ChatDTOs.MessageListResponse;
 import com.sankar.core.dto.ChatDTOs.MessageResponse;
 import com.sankar.core.dto.ChatDTOs.SendMessageRequest;
+import com.sankar.core.dto.ChatDTOs.WebSocketMessage;
 import com.sankar.core.entity.Channel;
 import com.sankar.core.entity.ChannelMember;
 import com.sankar.core.entity.Message;
@@ -33,6 +34,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -43,7 +46,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -113,6 +118,57 @@ class ChatServiceTest {
         assertThat(page.messages()).hasSize(1);
         assertThat(page.messages().get(0).content()).isEqualTo("hello team");
         assertThat(page.hasMore()).isFalse();
+        verify(messagingTemplate).convertAndSend(eq("/topic/channel.100"), any(WebSocketMessage.class));
+    }
+
+    @Test
+    void sendMessagePublishesOnlyAfterTheTransactionCommits() {
+        User sender = User.builder().id(1L).displayName("Ada").username("ada").email("ada@example.com").build();
+        Workspace workspace = Workspace.builder().id(10L).name("Acme").createdBy(sender).build();
+        Channel channel = Channel.builder()
+                .id(100L)
+                .workspace(workspace)
+                .name("general")
+                .type(ChannelType.CHANNEL)
+                .isPrivate(false)
+                .createdBy(sender)
+                .build();
+
+        when(userRepository.findById(1L)).thenReturn(Optional.of(sender));
+        when(channelRepository.findById(100L)).thenReturn(Optional.of(channel));
+        when(channelMemberRepository.existsByChannelIdAndUserId(100L, 1L)).thenReturn(true);
+        when(messageRepository.save(any(Message.class))).thenAnswer(invocation -> {
+            Message message = invocation.getArgument(0);
+            message.setId(500L);
+            message.setSentAt(OffsetDateTime.parse("2026-09-09T10:00:00Z"));
+            message.setStatus(MessageStatus.SENT);
+            message.setAttachments(new ArrayList<>());
+            return message;
+        });
+        when(eventQueueRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.clearSynchronization();
+        }
+        TransactionSynchronizationManager.initSynchronization();
+        try {
+            chatService.sendMessage(1L, new SendMessageRequest(100L, "hello team", null, null, List.of()));
+            verify(messagingTemplate, never()).convertAndSend(eq("/topic/channel.100"), any(WebSocketMessage.class));
+
+            for (TransactionSynchronization synchronization : TransactionSynchronizationManager.getSynchronizations()) {
+                synchronization.afterCommit();
+            }
+
+            verify(messagingTemplate).convertAndSend(
+                    eq("/topic/channel.100"),
+                    argThat((WebSocketMessage frame) ->
+                            "NEW_MESSAGE".equals(frame.type())
+                                    && frame.payload() instanceof MessageResponse message
+                                    && Long.valueOf(500L).equals(message.id()))
+            );
+        } finally {
+            TransactionSynchronizationManager.clearSynchronization();
+        }
     }
 
     @Test

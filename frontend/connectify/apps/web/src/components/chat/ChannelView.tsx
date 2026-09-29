@@ -9,9 +9,10 @@ import { ErrorState, LoadingState } from "@/components/ui/StatusViews.tsx"
 import { useWorkspace } from "@/context/WorkspaceProvider.tsx"
 import { errorMessage } from "@/lib/api.ts"
 import { chatApi, isWorkspaceChannel, type Channel, type ChatMessage } from "@/lib/chat-api.ts"
+import { onChatConnection, onChatMessage, setViewedChannel } from "@/lib/chat-socket.ts"
 import { sessionPrefs } from "@/lib/storage.ts"
 
-const MESSAGE_POLL_MS = 6_000
+const DISCONNECT_POLL_MS = 6_000
 const PAGE_SIZE = 50
 
 export function ChannelView() {
@@ -84,12 +85,42 @@ function ChannelPane() {
   }, [loadLatest])
 
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      if (document.visibilityState === "visible") {
-        void loadLatest(undefined, true)
+    if (!Number.isFinite(numericChannelId)) return
+    setViewedChannel(numericChannelId)
+    return () => setViewedChannel(null)
+  }, [numericChannelId])
+
+  useEffect(() => {
+    if (!Number.isFinite(numericChannelId)) return
+    return onChatMessage((message) => {
+      if (message.channelId !== numericChannelId) return
+      setMessages((current) => mergeMessages(current, [message]))
+      setStickToken((token) => token + 1)
+      void chatApi.markRead(numericChannelId).catch(() => undefined)
+    })
+  }, [numericChannelId])
+
+  useEffect(() => {
+    let timer: number | undefined
+    const stop = onChatConnection((connected) => {
+      if (timer !== undefined) {
+        window.clearInterval(timer)
+        timer = undefined
       }
-    }, MESSAGE_POLL_MS)
-    return () => window.clearInterval(timer)
+      if (connected) {
+        void loadLatest(undefined, true)
+        return
+      }
+      timer = window.setInterval(() => {
+        if (document.visibilityState === "visible") {
+          void loadLatest(undefined, true)
+        }
+      }, DISCONNECT_POLL_MS)
+    })
+    return () => {
+      stop()
+      if (timer !== undefined) window.clearInterval(timer)
+    }
   }, [loadLatest])
 
   async function handleLoadOlder() {

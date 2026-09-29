@@ -1,6 +1,5 @@
 package com.sankar.core.service;
 
-import com.sankar.core.dto.ChatDTOs.*;
 import com.sankar.core.entity.ChannelMember;
 import com.sankar.core.entity.EventQueue;
 import com.sankar.core.entity.Message;
@@ -10,7 +9,6 @@ import com.sankar.core.repository.ChannelMemberJpaRepository;
 import com.sankar.core.repository.EventQueueJpaRepository;
 import com.sankar.core.repository.MessageJpaRepository;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,7 +21,6 @@ public class MessageQueueProcessor extends AbstractEventQueueProcessor {
     private final MessageJpaRepository messageRepository;
     private final ChannelMemberJpaRepository channelMemberRepository;
     private final NotificationService notificationService;
-    private final SimpMessagingTemplate messagingTemplate;
 
     private static final int BATCH_SIZE = 50;
 
@@ -31,14 +28,12 @@ public class MessageQueueProcessor extends AbstractEventQueueProcessor {
             EventQueueJpaRepository eventQueueRepository,
             MessageJpaRepository messageRepository,
             ChannelMemberJpaRepository channelMemberRepository,
-            NotificationService notificationService,
-            SimpMessagingTemplate messagingTemplate
+            NotificationService notificationService
     ) {
         super(eventQueueRepository);
         this.messageRepository = messageRepository;
         this.channelMemberRepository = channelMemberRepository;
         this.notificationService = notificationService;
-        this.messagingTemplate = messagingTemplate;
     }
 
     @Scheduled(fixedDelay = 1000) // Process every second
@@ -55,59 +50,13 @@ public class MessageQueueProcessor extends AbstractEventQueueProcessor {
         Long channelId = message.getChannel().getId();
         Long senderId = message.getSender().getId();
 
-        // 1. Broadcast message to channel subscribers via WebSocket
-        broadcastMessage(message);
+        // Live NEW_MESSAGE frames are published from ChatService after commit.
+        // Skip members who already marked the channel read after this message was sent.
+        channelMemberRepository.incrementUnreadCount(channelId, senderId, message.getSentAt());
 
-        // 2. Increment unread count for all channel members except sender
-        channelMemberRepository.incrementUnreadCount(channelId, senderId);
-
-        // 3. Create notifications for offline users
         createNotificationsForOfflineUsers(message);
 
         log.debug("Processed message queue item {} for message {}", queueItem.getId(), message.getId());
-    }
-
-    private void broadcastMessage(Message message) {
-        // Convert attachments to response DTOs
-        java.util.List<AttachmentResponse> attachments = message.getAttachments().stream()
-                .map(a -> {
-                    String thumbnailUrl = a.getThumbnailStorageKey() != null
-                            ? "/api/attachments/" + a.getId() + "/thumbnail"
-                            : null;
-                    return new AttachmentResponse(
-                            a.getId(),
-                            a.getUrl(),
-                            thumbnailUrl,
-                            a.getFileName(),
-                            a.getMimeType(),
-                            a.getSizeBytes(),
-                            a.isImage(),
-                            a.isVideo(),
-                            a.isAudio(),
-                            a.getUploadedAt()
-                    );
-                })
-                .collect(java.util.stream.Collectors.toList());
-
-        MessageResponse messageResponse = new MessageResponse(
-                message.getId(),
-                message.getChannel().getId(),
-                message.getSender().getId(),
-                message.getSender().getDisplayName(),
-                message.getSender().getUsername(),
-                message.getContent(),
-                message.getSentAt(),
-                message.getReplyTo() != null ? message.getReplyTo().getId() : null,
-                message.getReplyTo() != null ? truncateContent(message.getReplyTo().getContent(), 100) : null,
-                message.getStatus(),
-                attachments
-        );
-
-        // Send to channel topic
-        messagingTemplate.convertAndSend(
-                "/topic/channel." + message.getChannel().getId(),
-                new WebSocketMessage("NEW_MESSAGE", messageResponse)
-        );
     }
 
     private void createNotificationsForOfflineUsers(Message message) {

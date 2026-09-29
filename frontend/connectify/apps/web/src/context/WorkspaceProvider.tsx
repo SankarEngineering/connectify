@@ -5,11 +5,13 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react"
 import { useNavigate } from "react-router"
 
+import { useAuth } from "@/context/AuthProvider.tsx"
 import { ApiError, errorMessage } from "@/lib/api.ts"
 import {
   chatApi,
@@ -19,6 +21,13 @@ import {
   pickDefaultChannel,
   type Channel,
 } from "@/lib/chat-api.ts"
+import {
+  connectChatSocket,
+  onChatMessage,
+  onViewedChannel,
+  viewedChannel,
+  type ChatSocketHandle,
+} from "@/lib/chat-socket.ts"
 import { sessionPrefs } from "@/lib/storage.ts"
 import {
   workspaceApi,
@@ -54,6 +63,10 @@ const CHANNEL_POLL_MS = 12_000
 
 export function WorkspaceProvider({ workspaceId, children }: ProviderProps) {
   const navigate = useNavigate()
+  const { user } = useAuth()
+  const userIdRef = useRef<number | null>(null)
+  const channelsRef = useRef<Channel[]>([])
+  const socketRef = useRef<ChatSocketHandle | null>(null)
 
   const [workspaces, setWorkspaces] = useState<Workspace[]>([])
   const [workspace, setWorkspace] = useState<Workspace | null>(null)
@@ -94,7 +107,10 @@ export function WorkspaceProvider({ workspaceId, children }: ProviderProps) {
           const conversations = fromRecent.filter(
             (channel) => isDirectMessage(channel) || isGroupConversation(channel)
           )
-          const merged = mergeChannels(rooms, conversations)
+          const openId = viewedChannel()
+          const merged = mergeChannels(rooms, conversations).map((channel) =>
+            channel.id === openId ? { ...channel, unreadCount: 0 } : channel
+          )
           applyPayload(list.workspaces, detail.workspace, detail.members, merged)
           const last = sessionPrefs.getLastChannelId(workspaceId)
           if (last && !merged.some((channel) => channel.id === last)) {
@@ -127,6 +143,55 @@ export function WorkspaceProvider({ workspaceId, children }: ProviderProps) {
     }, CHANNEL_POLL_MS)
     return () => window.clearInterval(timer)
   }, [load])
+
+  useEffect(() => {
+    userIdRef.current = user?.id ?? null
+  }, [user])
+
+  useEffect(() => {
+    channelsRef.current = channels
+  }, [channels])
+
+  useEffect(() => {
+    const socket = connectChatSocket(() => channelsRef.current.map((channel) => channel.id))
+    socketRef.current = socket
+    const stop = onChatMessage((message) => {
+      const viewing = viewedChannel() === message.channelId
+      const own = message.senderId === userIdRef.current
+      setChannels((current) =>
+        current.map((channel) => {
+          if (channel.id !== message.channelId) return channel
+          return {
+            ...channel,
+            lastMessageAt: message.sentAt,
+            lastMessageContent: message.content,
+            lastMessageSenderName: message.senderName,
+            unreadCount: viewing || own ? 0 : channel.unreadCount + 1,
+          }
+        })
+      )
+    })
+    return () => {
+      stop()
+      socket.close()
+      socketRef.current = null
+    }
+  }, [workspaceId])
+
+  useEffect(() => {
+    socketRef.current?.sync()
+  }, [channels])
+
+  useEffect(() => {
+    return onViewedChannel((channelId) => {
+      if (channelId == null) return
+      setChannels((current) =>
+        current.map((channel) =>
+          channel.id === channelId ? { ...channel, unreadCount: 0 } : channel
+        )
+      )
+    })
+  }, [])
 
   const refresh = useCallback(() => load(undefined, true), [load])
 

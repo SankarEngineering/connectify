@@ -56,7 +56,7 @@ export function WorkspaceGate() {
                 setError(null)
                 setAttempt((n) => n + 1)
               }}
-              className="h-8 rounded-md bg-shell-accent px-3 text-sm text-white"
+              className="ui-btn ui-btn-primary"
             >
               Retry
             </button>
@@ -110,22 +110,22 @@ function CreateWorkspaceScreen({
 
   return (
     <div className="flex h-full items-center justify-center bg-shell px-6 text-shell-fg">
-      <div className="w-full max-w-md">
-        <div className="mb-8 flex items-center gap-2 text-lg font-semibold">
-          <span className="flex size-9 items-center justify-center rounded-lg bg-shell-accent">
+      <div className="w-full max-w-md rounded-lg border border-shell-border bg-shell-elevated p-6">
+        <div className="mb-6 flex items-center gap-2 text-base font-semibold">
+          <span className="flex size-9 items-center justify-center rounded-md bg-shell-accent text-shell-on-accent">
             <MessageSquare className="size-5" aria-hidden />
           </span>
           Connectify
         </div>
-        <h1 className="text-2xl font-bold">
+        <h1 className="text-[1.75rem] leading-9 font-semibold">
           {displayName ? `Welcome, ${displayName}` : "Create a workspace"}
         </h1>
-        <p className="mt-2 text-sm text-shell-muted">
+        <p className="mt-2 text-sm leading-6 text-shell-muted">
           A workspace is your team’s home. You can invite people after it’s set up.
         </p>
-        <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-3">
+        <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
           <div>
-            <label htmlFor="first-workspace" className="text-sm font-medium">
+            <label htmlFor="first-workspace" className="text-[13px] leading-[18px] font-medium">
               Workspace name
             </label>
             <input
@@ -135,19 +135,15 @@ function CreateWorkspaceScreen({
               placeholder="e.g. Acme"
               maxLength={100}
               autoFocus
-              className="mt-1.5 h-11 w-full rounded-lg border border-shell-border bg-transparent px-3 text-sm outline-none placeholder:text-shell-subtle focus-visible:border-shell-accent"
+              className="ui-field ui-field-lg mt-1.5"
             />
           </div>
           {error ? (
-            <p role="alert" className="text-sm text-red-400">
+            <p role="alert" className="text-sm text-destructive">
               {error}
             </p>
           ) : null}
-          <button
-            type="submit"
-            disabled={submitting}
-            className="h-11 rounded-lg bg-shell-accent text-sm font-medium text-white hover:bg-shell-accent-hover disabled:opacity-60"
-          >
+          <button type="submit" disabled={submitting} className="ui-btn ui-btn-primary ui-btn-lg">
             {submitting ? "Creating…" : "Create workspace"}
           </button>
         </form>

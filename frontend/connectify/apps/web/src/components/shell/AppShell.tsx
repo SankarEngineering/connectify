@@ -78,7 +78,7 @@ export function AppShell() {
             className="absolute inset-0 bg-black/40"
             onClick={() => setMembersOpen(false)}
           />
-          <div className="relative h-full shadow-xl">
+          <div className="relative h-full shadow-lg">
             <MemberPanel />
           </div>
         </div>

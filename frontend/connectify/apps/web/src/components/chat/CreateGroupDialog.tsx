@@ -103,7 +103,7 @@ export function CreateGroupDialog({ open, onClose }: CreateGroupDialogProps) {
               placeholder="e.g. project leads"
               autoComplete="off"
               maxLength={80}
-              className="mt-1.5 h-9 w-full rounded-md border border-input bg-transparent px-2.5 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40"
+              className="ui-field mt-1.5"
             />
           </div>
           <fieldset>
@@ -118,7 +118,7 @@ export function CreateGroupDialog({ open, onClose }: CreateGroupDialogProps) {
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleMember(member.userId)}
-                        className="size-4 accent-indigo-600"
+                        className="size-4 accent-primary"
                       />
                       <Avatar name={member.userDisplayName} seed={member.userId} size="sm" />
                       <span className="min-w-0 flex-1 truncate">{member.userDisplayName}</span>
@@ -140,14 +140,14 @@ export function CreateGroupDialog({ open, onClose }: CreateGroupDialogProps) {
                 reset()
                 onClose()
               }}
-              className="h-8 rounded-md px-3 text-sm text-muted-foreground hover:bg-muted"
+              className="ui-btn ui-btn-ghost"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="h-8 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+              className="ui-btn ui-btn-primary"
             >
               {submitting ? "Creating…" : "Create group"}
             </button>

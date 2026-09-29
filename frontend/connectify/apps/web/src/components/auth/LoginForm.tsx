@@ -99,16 +99,16 @@ export function LoginForm({ onNeedsVerification }: LoginFormProps) {
             type="checkbox"
             checked={rememberMe}
             onChange={(e) => setRememberMe(e.target.checked)}
-            className="size-4 accent-indigo-600 sm:size-5"
+            className="size-4 accent-primary"
           />
-          <span className="text-xs text-shell-muted sm:text-sm">Remember me</span>
+          <span className="text-sm text-shell-muted">Remember me</span>
         </label>
 
         <button
           type="button"
           disabled
           title="Coming soon"
-          className="text-xs text-indigo-400 hover:text-indigo-300 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
+          className="text-sm text-shell-accent disabled:cursor-not-allowed disabled:opacity-50"
         >
           Forgot password?
         </button>

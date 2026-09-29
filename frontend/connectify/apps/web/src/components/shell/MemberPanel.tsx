@@ -47,7 +47,7 @@ export function MemberPanel() {
           title="Couldn’t load members"
           description={error ?? undefined}
           action={
-            <button type="button" onClick={() => void refresh()} className="text-sm text-primary">
+            <button type="button" onClick={() => void refresh()} className="ui-btn ui-btn-secondary">
               Retry
             </button>
           }

@@ -66,7 +66,7 @@ export function ChannelNav({
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
             placeholder="Find a conversation"
-            className="h-8 w-full rounded-md border border-shell-border bg-shell-panel pr-2 pl-7 text-xs text-shell-fg outline-none placeholder:text-shell-subtle focus-visible:border-shell-accent"
+            className="ui-field ui-field-sm ui-field-search bg-shell-panel text-xs"
           />
         </label>
       </div>
@@ -147,7 +147,7 @@ function SectionHeader({
 }) {
   return (
     <div className="mt-3 mb-1 flex items-center justify-between px-2">
-      <p className="text-[11px] font-semibold tracking-wide text-shell-subtle uppercase">
+      <p className="text-xs font-medium tracking-wide text-shell-subtle uppercase">
         {label}
       </p>
       <button
@@ -188,8 +188,8 @@ function ChannelLink({
       aria-current={selected ? "page" : undefined}
       onClick={onNavigate}
       className={cn(
-        "flex items-center gap-2 rounded-md px-2 py-1 text-[13px] text-shell-muted hover:bg-shell-hover hover:text-shell-fg",
-        selected && "bg-shell-active font-medium text-shell-fg"
+        "flex h-8 items-center gap-2 rounded-md px-2 text-[13px] leading-5 text-shell-muted hover:bg-shell-hover hover:text-shell-fg",
+        selected && "bg-shell-active font-medium text-shell-accent hover:text-shell-accent"
       )}
     >
       {dm ? (
@@ -206,7 +206,7 @@ function ChannelLink({
       )}
       <span className="min-w-0 flex-1 truncate">{channel.name}</span>
       {channel.unreadCount > 0 ? (
-        <span className="rounded-full bg-shell-accent px-1.5 text-[10px] font-semibold text-white">
+        <span className="min-w-4 rounded-full bg-shell-accent px-1.5 text-center text-[10px] leading-4 font-semibold text-shell-on-accent">
           {channel.unreadCount > 99 ? "99+" : channel.unreadCount}
         </span>
       ) : null}

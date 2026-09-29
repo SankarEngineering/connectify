@@ -1,22 +1,101 @@
 @import "@workspace/ui/globals.css";
 
 /*
- * Product tokens for the Slack-like shell. The sidebar stays navy in both
- * themes (classic messenger chrome); the transcript pane follows --background.
+ * Quiet workspace. Sidebar and canvas share one family of surfaces.
+ * Accent is reserved for the primary action, the current conversation, and focus.
  */
+:root {
+  --shell: #f7f7f5;
+  --shell-sidebar: #f3f3f1;
+  --shell-elevated: #ffffff;
+  --shell-panel: #ffffff;
+  --shell-hover: #e8e8e4;
+  --shell-active: #e7e9f6;
+  --shell-border: #e4e4e0;
+  --shell-accent: #3a46c4;
+  --shell-accent-hover: #2f3ab0;
+  --shell-on-accent: #ffffff;
+  --shell-fg: #1c1c1a;
+  --shell-muted: #5c5c56;
+  --shell-subtle: #5c5c56;
+}
+
+.dark {
+  --shell: #141413;
+  --shell-sidebar: #191918;
+  --shell-elevated: #1c1c1a;
+  --shell-panel: #1c1c1a;
+  --shell-hover: #242422;
+  --shell-active: #2c2e42;
+  --shell-border: #2e2e2b;
+  --shell-accent: #a5b0ff;
+  --shell-accent-hover: #c4cbff;
+  --shell-on-accent: #141413;
+  --shell-fg: #f4f4f1;
+  --shell-muted: #a8a89f;
+  --shell-subtle: #a8a89f;
+}
+
 @theme inline {
-  --color-shell: #070d17;
-  --color-shell-sidebar: #0b1220;
-  --color-shell-elevated: #101a2b;
-  --color-shell-panel: #0e1624;
-  --color-shell-hover: #162033;
-  --color-shell-active: #1c2c44;
-  --color-shell-border: rgb(51 65 85 / 0.65);
-  --color-shell-accent: #4f46e5;
-  --color-shell-accent-hover: #4338ca;
-  --color-shell-fg: #f8fafc;
-  --color-shell-muted: #94a3b8;
-  --color-shell-subtle: #64748b;
+  --color-shell: var(--shell);
+  --color-shell-sidebar: var(--shell-sidebar);
+  --color-shell-elevated: var(--shell-elevated);
+  --color-shell-panel: var(--shell-panel);
+  --color-shell-hover: var(--shell-hover);
+  --color-shell-active: var(--shell-active);
+  --color-shell-border: var(--shell-border);
+  --color-shell-accent: var(--shell-accent);
+  --color-shell-accent-hover: var(--shell-accent-hover);
+  --color-shell-on-accent: var(--shell-on-accent);
+  --color-shell-fg: var(--shell-fg);
+  --color-shell-muted: var(--shell-muted);
+  --color-shell-subtle: var(--shell-subtle);
+}
+
+@layer components {
+  .ui-field {
+    @apply w-full rounded-md border border-input bg-transparent px-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring;
+    height: 2.25rem;
+  }
+
+  .ui-field-sm {
+    height: 2rem;
+  }
+
+  .ui-field-lg {
+    height: 2.5rem;
+  }
+
+  .ui-field-search {
+    padding-right: 0.5rem;
+    padding-left: 1.75rem;
+  }
+
+  .ui-btn {
+    @apply inline-flex items-center justify-center rounded-md px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50;
+    height: 2rem;
+  }
+
+  .ui-btn-lg {
+    height: 2.5rem;
+  }
+
+  .ui-btn-icon {
+    width: 2rem;
+    padding-inline: 0;
+  }
+
+  .ui-btn-primary {
+    @apply bg-shell-accent text-shell-on-accent hover:bg-shell-accent-hover;
+  }
+
+  .ui-btn-secondary {
+    @apply border border-border bg-transparent text-foreground hover:bg-muted;
+  }
+
+  .ui-btn-ghost {
+    @apply text-muted-foreground hover:bg-muted hover:text-foreground;
+  }
 }
 
 @layer base {
@@ -31,6 +110,6 @@
   }
 
   dialog::backdrop {
-    background: rgb(2 6 23 / 0.72);
+    background: rgb(20 20 19 / 0.48);
   }
 }

@@ -72,9 +72,9 @@ export function VerifyEmailForm({ email, onBack }: VerifyEmailFormProps) {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="w-full text-shell-fg">
-      <p className="mt-8 text-sm text-shell-muted">
+      <p className="mt-4 text-sm leading-6 text-shell-muted">
         We sent a {CODE_LENGTH}-digit code to{" "}
-        <span className="font-medium text-white">{email}</span>. Enter it below to
+        <span className="font-medium text-shell-fg">{email}</span>. Enter it below to
         finish setting up your account.
       </p>
 
@@ -113,7 +113,7 @@ export function VerifyEmailForm({ email, onBack }: VerifyEmailFormProps) {
           type="button"
           onClick={handleResend}
           disabled={resending}
-          className="text-indigo-400 hover:text-indigo-300 disabled:opacity-60"
+          className="font-medium text-shell-accent disabled:opacity-50"
         >
           {resending ? "Sending…" : "Resend code"}
         </button>

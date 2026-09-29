@@ -63,7 +63,7 @@ export function StartDmDialog({ open, onClose }: StartDmDialogProps) {
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Search members"
         aria-label="Search members"
-        className="h-9 w-full rounded-md border border-input bg-transparent px-2.5 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40"
+        className="ui-field"
       />
       {error ? (
         <p role="alert" className="mt-2 text-xs text-destructive">

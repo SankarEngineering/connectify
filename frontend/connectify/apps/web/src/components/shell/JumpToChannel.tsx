@@ -61,7 +61,7 @@ export function JumpToChannel({ open, onClose }: JumpToChannelProps) {
         placeholder="Find a channel or DM"
         aria-label="Jump to channel"
         autoFocus
-        className="h-9 w-full rounded-md border border-input bg-transparent px-2.5 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40"
+        className="ui-field"
       />
       <ul role="listbox" aria-label="Results" className="mt-2 max-h-72 overflow-y-auto">
         {filtered.length === 0 ? (
@@ -76,7 +76,7 @@ export function JumpToChannel({ open, onClose }: JumpToChannelProps) {
                 onMouseEnter={() => setIndex(i)}
                 onClick={() => select(channel.id)}
                 className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm ${
-                  i === active ? "bg-muted" : ""
+                  i === active ? "bg-accent text-accent-foreground" : ""
                 }`}
               >
                 <Hash className="size-3.5 text-muted-foreground" aria-hidden />

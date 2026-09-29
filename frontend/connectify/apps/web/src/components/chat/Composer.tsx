@@ -52,7 +52,12 @@ export function Composer({ channelName, disabled, sending, error, onSend }: Comp
       <label htmlFor="message-composer" className="sr-only">
         Message {channelName}
       </label>
-      <div className="flex items-end gap-2 rounded-lg border border-input bg-background px-3 py-2 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/30">
+      {error ? (
+        <p role="alert" className="mb-2 text-xs text-destructive">
+          {error}
+        </p>
+      ) : null}
+      <div className="flex items-end gap-2 rounded-lg border border-input bg-background px-3 py-2 focus-within:border-ring">
         <textarea
           id="message-composer"
           ref={textareaRef}
@@ -62,25 +67,20 @@ export function Composer({ channelName, disabled, sending, error, onSend }: Comp
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder={`Message ${channelName}`}
-          className="max-h-40 min-h-8 flex-1 resize-none bg-transparent py-1.5 text-sm outline-none placeholder:text-muted-foreground disabled:opacity-60"
+          className="max-h-40 min-h-8 flex-1 resize-none bg-transparent py-1 text-sm leading-[22px] outline-none placeholder:text-muted-foreground disabled:opacity-50"
         />
         <button
           type="submit"
           disabled={disabled || sending || !value.trim()}
           aria-label="Send message"
-          className="mb-0.5 flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-40"
+          className="ui-btn ui-btn-primary ui-btn-icon mb-0.5"
         >
           <SendHorizonal className="size-4" aria-hidden />
         </button>
       </div>
-      <p className="mt-1.5 text-[11px] text-muted-foreground">
+      <p className="mt-1.5 text-xs text-muted-foreground">
         <kbd className="rounded border border-border px-1 font-sans">Enter</kbd> to send ·{" "}
         <kbd className="rounded border border-border px-1 font-sans">Shift+Enter</kbd> for a new line
-        {error ? (
-          <span role="alert" className="ml-2 text-destructive">
-            {error}
-          </span>
-        ) : null}
       </p>
     </form>
   )

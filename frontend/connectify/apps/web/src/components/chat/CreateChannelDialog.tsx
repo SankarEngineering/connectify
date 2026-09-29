@@ -73,7 +73,7 @@ export function CreateChannelDialog({ open, onClose }: CreateChannelDialogProps)
             placeholder="e.g. product-updates"
             autoComplete="off"
             maxLength={80}
-            className="mt-1.5 h-9 w-full rounded-md border border-input bg-transparent px-2.5 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40"
+            className="ui-field mt-1.5"
           />
         </div>
         <label className="flex items-center gap-2 text-sm">
@@ -82,7 +82,7 @@ export function CreateChannelDialog({ open, onClose }: CreateChannelDialogProps)
             name="isPrivate"
             checked={isPrivate}
             onChange={(e) => setIsPrivate(e.target.checked)}
-            className="size-4 accent-indigo-600"
+            className="size-4 accent-primary"
           />
           Make private
         </label>
@@ -95,14 +95,14 @@ export function CreateChannelDialog({ open, onClose }: CreateChannelDialogProps)
           <button
             type="button"
             onClick={onClose}
-            className="h-8 rounded-md px-3 text-sm text-muted-foreground hover:bg-muted"
+            className="ui-btn ui-btn-ghost"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={submitting}
-            className="h-8 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
+            className="ui-btn ui-btn-primary"
           >
             {submitting ? "Creating…" : "Create"}
           </button>

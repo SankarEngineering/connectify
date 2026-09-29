@@ -59,7 +59,7 @@ export function ErrorState({ title, description, action, className }: StatusProp
 
 export function InlineError({ children }: { children: ReactNode }) {
   return (
-    <p role="alert" className="px-3 py-2 text-xs text-red-300">
+    <p role="alert" className="px-3 py-2 text-xs text-destructive">
       {children}
     </p>
   )

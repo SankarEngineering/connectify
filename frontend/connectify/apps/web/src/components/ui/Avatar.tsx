@@ -21,7 +21,7 @@ export function Avatar({ name, seed, size = "md", online, className }: AvatarPro
       <span
         aria-hidden
         className={cn(
-          "flex items-center justify-center rounded-md font-semibold text-white",
+          "flex items-center justify-center rounded-full font-semibold text-white",
           SIZE[size]
         )}
         style={{ backgroundColor: avatarColor(seed) }}

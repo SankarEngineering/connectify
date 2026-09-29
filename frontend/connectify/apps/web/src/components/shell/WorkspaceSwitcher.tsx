@@ -44,7 +44,7 @@ export function WorkspaceSwitcher() {
       >
         <span
           aria-hidden
-          className="flex size-8 shrink-0 items-center justify-center rounded-md bg-shell-accent text-xs font-bold text-white"
+          className="flex size-8 shrink-0 items-center justify-center rounded-md bg-shell-accent text-xs font-semibold text-shell-on-accent"
         >
           {workspaceInitials(workspace.name)}
         </span>
@@ -62,7 +62,7 @@ export function WorkspaceSwitcher() {
           id={menuId}
           role="listbox"
           aria-label="Workspaces"
-          className="absolute top-full right-2 left-2 z-30 mt-1 overflow-hidden rounded-md border border-shell-border bg-shell-elevated py-1 shadow-xl"
+          className="absolute top-full right-2 left-2 z-30 mt-1 overflow-hidden rounded-lg border border-shell-border bg-shell-elevated py-1 shadow-lg"
         >
           {workspaces.map((item) => {
             const selected = item.id === workspace.id
@@ -81,7 +81,7 @@ export function WorkspaceSwitcher() {
                   selected && "bg-shell-active"
                 )}
               >
-                <span className="flex size-6 items-center justify-center rounded bg-shell-accent/80 text-[10px] font-bold">
+                <span className="flex size-6 items-center justify-center rounded-md bg-shell-accent text-[10px] font-semibold text-shell-on-accent">
                   {workspaceInitials(item.name)}
                 </span>
                 <span className="min-w-0 flex-1 truncate">{item.name}</span>
@@ -161,7 +161,7 @@ function CreateWorkspaceDialog({
             onChange={(e) => setName(e.target.value)}
             placeholder="Acme Engineering"
             maxLength={100}
-            className="mt-1.5 h-9 w-full rounded-md border border-input bg-transparent px-2.5 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40"
+            className="ui-field mt-1.5"
           />
         </div>
         {error ? (
@@ -173,14 +173,14 @@ function CreateWorkspaceDialog({
           <button
             type="button"
             onClick={onClose}
-            className="h-8 rounded-md px-3 text-sm text-muted-foreground hover:bg-muted"
+            className="ui-btn ui-btn-ghost"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={submitting}
-            className="h-8 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground disabled:opacity-60"
+            className="ui-btn ui-btn-primary"
           >
             {submitting ? "Creating…" : "Create"}
           </button>

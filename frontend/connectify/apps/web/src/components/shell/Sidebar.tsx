@@ -26,7 +26,7 @@ export function Sidebar({ className, onNavigate }: SidebarProps) {
   return (
     <aside
       className={cn(
-        "flex h-full w-[260px] shrink-0 flex-col bg-shell-sidebar text-shell-fg",
+        "flex h-full w-[248px] shrink-0 flex-col border-r border-shell-border bg-shell-sidebar text-shell-fg",
         className
       )}
     >
@@ -44,7 +44,7 @@ export function Sidebar({ className, onNavigate }: SidebarProps) {
             <button
               type="button"
               onClick={() => void refresh()}
-              className="h-8 rounded-md bg-shell-hover px-3 text-xs text-shell-fg"
+              className="ui-btn ui-btn-secondary"
             >
               Retry
             </button>

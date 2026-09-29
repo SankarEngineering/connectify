@@ -152,7 +152,7 @@ function ChannelPane() {
           <Menu className="size-4" aria-hidden />
         </button>
         <ChannelIcon className="size-4 text-muted-foreground" aria-hidden />
-        <h1 className="min-w-0 flex-1 truncate text-sm font-semibold">{title}</h1>
+        <h1 className="min-w-0 flex-1 truncate text-[15px] leading-5 font-semibold">{title}</h1>
         {workspace ? (
           <p className="hidden text-xs text-muted-foreground sm:block">{workspace.name}</p>
         ) : null}
@@ -173,7 +173,7 @@ function ChannelPane() {
             title="Channel not found"
             description={channelError}
             action={
-              <button type="button" onClick={() => void loadLatest()} className="text-sm text-primary">
+              <button type="button" onClick={() => void loadLatest()} className="ui-btn ui-btn-secondary">
                 Retry
               </button>
             }
@@ -229,7 +229,7 @@ export function ChannelPlaceholder() {
         >
           <Menu className="size-4" aria-hidden />
         </button>
-        <h1 className="flex-1 text-sm font-semibold">Select a channel</h1>
+        <h1 className="flex-1 text-[15px] leading-5 font-semibold">Select a channel</h1>
         <button
           type="button"
           aria-pressed={membersOpen}
